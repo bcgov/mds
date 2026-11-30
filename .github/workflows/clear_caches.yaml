@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
   # Manual trigger
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   clean-cache:
     runs-on: ubuntu-24.04
