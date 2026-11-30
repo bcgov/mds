@@ -3,11 +3,11 @@ from app.api.mines.response_models import PERMIT_CONDITION_TEMPLATE_MODEL
 from app.api.mines.permits.permit.models.permit import Permit
 from app.api.mines.mine.models.mine import Mine
 from app.api.mines.permits.permit_amendment.models.permit_amendment import PermitAmendment
-from app.api.constants import MAJOR_MINES_OFFICE_EMAIL
+from app.api.constants import MAJOR_MINES_OFFICE_EMAIL, MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE
 from app.api.parties.party.models.party import Party
 from datetime import datetime
 from flask_restx import marshal
-from werkzeug.exceptions import NotFound
+from werkzeug.exceptions import BadRequest, NotFound
 from app.api.utils.helpers import create_image_with_aspect_ratio, format_datetime_to_string, format_currency
 
 SIGNATURE_IMAGE_HEIGHT_INCHES = 0.8
@@ -257,6 +257,24 @@ def validate_issuing_inspector(now_application):
     if not now_application.issuing_inspector.signature:
         raise Exception('No signature for the Issuing Inspector has been provided')
 
+def find_condition_beyond_max_level(conditions, level=1):
+    """Returns the first condition nested deeper than the permit template can render, or None."""
+    for condition in conditions:
+        if level > MAX_PERMIT_CONDITION_LEVELS:
+            return condition
+        too_deep = find_condition_beyond_max_level(condition.sub_conditions, level + 1)
+        if too_deep:
+            return too_deep
+    return None
+
+def validate_permit_condition_levels(permit_amendment):
+    # Conditions deeper than the template supports would be silently left out of the permit document
+    too_deep = find_condition_beyond_max_level(permit_amendment.conditions)
+    if too_deep:
+        text = (too_deep.condition or '').strip()
+        snippet = text if len(text) <= 80 else f'{text[:80]}...'
+        raise BadRequest(f'{MAX_PERMIT_CONDITION_LEVELS_MESSAGE}. Please restructure the condition "{snippet}" before generating the permit.')
+
 def replace_nested_conditions(section_data, condition_variables, label_map=None):
     for sub_condition in section_data['sub_conditions']:
         sub_condition['condition'] = replace_condition_value_with_data(
@@ -278,6 +296,7 @@ def transform_permit(template_data, now_application):
         raise Exception('Notice of Work has no permit')
 
     validate_issuing_inspector(now_application)
+    validate_permit_condition_levels(permit_amendment)
 
     if not is_draft:
         template_data['images'] = {

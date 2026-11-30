@@ -6,8 +6,10 @@ from regex import template
 from app.api.now_applications import now_template_transformer as now_template_transformer
 from app.api.now_applications.models.now_application_document_xref import NOWApplicationDocumentXref
 from app.api.now_applications.models.now_application_document_identity_xref import NOWApplicationDocumentIdentityXref
-from werkzeug.exceptions import NotFound
+from types import SimpleNamespace
+from werkzeug.exceptions import BadRequest, NotFound
 
+from app.api.constants import MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE
 from app.api.utils.helpers import format_currency
 from tests.factories import PartyFactory, PermitAmendmentFactory, PermitConditionsFactory, PermitFactory, create_mine_and_permit, MineDocumentFactory
 from tests.now_application_factories import NOWApplicationFactory, NOWApplicationIdentityFactory
@@ -137,6 +139,52 @@ def test_transform_template_data_permit(db_session):
     assert 'security_adjustment' in template_data
     assert 'conditions' in template_data
     assert template_data['is_draft'] == False
+
+def _now_application_with_condition_chain(db_session, levels):
+    """Sets up a NoW whose permit has one General condition nested `levels` deep."""
+    mine, permit = create_mine_and_permit()
+    now_application = NOWApplicationFactory()
+    permit_amendment = PermitAmendmentFactory(mine=mine, permit=permit, conditions=0)
+    now_application_identity = NOWApplicationIdentityFactory(now_application=now_application, mine=mine)
+    permit_amendment.now_application_guid = now_application_identity.now_application_guid
+    now_application.now_application_identity = now_application_identity
+    now_application.issuing_inspector.signature = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgYAAAAAMAASsJTYQAAAAASUVORK5CYII="
+
+    parent = None
+    for level in range(1, levels + 1):
+        parent = PermitConditionsFactory(
+            permit_amendment=permit_amendment, condition_category_code='GEC', condition=f'Level {level}', parent=parent)
+    db_session.flush()
+    db_session.expire(permit_amendment, ['conditions'])
+    return now_application
+
+def test_transform_permit_allows_conditions_at_max_level(db_session):
+    now_application = _now_application_with_condition_chain(db_session, MAX_PERMIT_CONDITION_LEVELS)
+
+    template_data = now_template_transformer.transform_permit({'preamble_text': ''}, now_application)
+
+    deepest = template_data['conditions']['GEC'][0]
+    for _ in range(MAX_PERMIT_CONDITION_LEVELS - 1):
+        deepest = deepest['sub_conditions'][0]
+    assert deepest['condition'] == f'Level {MAX_PERMIT_CONDITION_LEVELS}'
+
+def test_transform_permit_rejects_conditions_beyond_max_level(db_session):
+    now_application = _now_application_with_condition_chain(db_session, MAX_PERMIT_CONDITION_LEVELS + 1)
+
+    with pytest.raises(BadRequest) as exc:
+        now_template_transformer.transform_permit({'preamble_text': ''}, now_application)
+    assert MAX_PERMIT_CONDITION_LEVELS_MESSAGE in exc.value.description
+    assert f'"Level {MAX_PERMIT_CONDITION_LEVELS + 1}"' in exc.value.description
+
+def test_validate_permit_condition_levels_truncates_long_condition_text():
+    too_deep = SimpleNamespace(condition='x' * 100, sub_conditions=[])
+    conditions = [too_deep]
+    for _ in range(MAX_PERMIT_CONDITION_LEVELS):
+        conditions = [SimpleNamespace(condition='parent', sub_conditions=conditions)]
+
+    with pytest.raises(BadRequest) as exc:
+        now_template_transformer.validate_permit_condition_levels(SimpleNamespace(conditions=conditions))
+    assert f'"{"x" * 80}..."' in exc.value.description
 
 def test_replace_condition_value_with_data_on_nested_permit_conditions(db_session):
     """The recursive resolution pattern used at issuance should substitute tokens

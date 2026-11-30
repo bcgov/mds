@@ -4,7 +4,39 @@ from app.api.mines.permits.permit_conditions.models.permit_conditions import Per
 from app.api.mines.reports.models.mine_report_permit_requirement import (
     MineReportPermitRequirement,
 )
-from tests.factories import create_mine_and_permit, MineReportPermitRequirementFactory, MineReportReqPermitConditionXrefFactory
+from app.api.constants import MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE
+from tests.factories import create_mine_and_permit, MineReportPermitRequirementFactory, MineReportReqPermitConditionXrefFactory, PermitConditionsFactory
+from tests.now_application_factories import NOWApplicationIdentityFactory
+
+
+def _create_condition_chain(db_session, permit_amendment, levels):
+    """Creates conditions nested `levels` deep and returns the deepest one."""
+    parent = None
+    for level in range(1, levels + 1):
+        parent = PermitConditionsFactory(
+            permit_amendment=permit_amendment,
+            condition_category_code='GEC',
+            condition=f'Level {level}',
+            parent=parent)
+    db_session.flush()
+    return parent
+
+
+def _post_sub_condition(test_client, auth_headers, permit_amendment, parent, condition_text):
+    data = {
+        "permit_condition": {
+            "condition": condition_text,
+            "condition_category_code": "GEC",
+            "parent_permit_condition_id": parent.permit_condition_id,
+            "top_level_parent_permit_condition_id": None,
+            "display_order": 1,
+            "condition_type_code": "LIS"
+        }
+    }
+    return test_client.post(
+        f'/mines/{permit_amendment.mine_guid}/permits/{permit_amendment.permit_guid}/amendments/{permit_amendment.permit_amendment_guid}/conditions',
+        headers=auth_headers['full_auth_header'],
+        json=data)
 
 # POST
 def test_get_permit_conditions_by_permit_amendment_by_guid(test_client, db_session, auth_headers):
@@ -28,6 +60,51 @@ def test_get_permit_conditions_by_permit_amendment_by_guid(test_client, db_sessi
     post_data = json.loads(post_resp.data.decode())
     assert post_resp.status_code == 201, post_resp.response
     assert str(post_data['permit_amendment_id']) == str(permit_amendment.permit_amendment_id)
+
+
+def _create_now_permit_amendment(db_session):
+    """Returns a permit amendment linked to a Notice of Work, so it renders through the permit template."""
+    mine, permit = create_mine_and_permit()
+    permit_amendment = permit.permit_amendments[0]
+    permit_amendment.now_application_guid = NOWApplicationIdentityFactory(mine=mine).now_application_guid
+    db_session.flush()
+    return permit_amendment
+
+
+def test_post_permit_condition_at_max_level(test_client, db_session, auth_headers):
+    permit_amendment = _create_now_permit_amendment(db_session)
+    parent = _create_condition_chain(db_session, permit_amendment, MAX_PERMIT_CONDITION_LEVELS - 1)
+
+    post_resp = _post_sub_condition(test_client, auth_headers, permit_amendment, parent, 'Deepest allowed level')
+
+    assert post_resp.status_code == 201, post_resp.response
+    created = PermitConditions.find_by_permit_condition_guid(json.loads(post_resp.data.decode())['permit_condition_guid'])
+    assert created.get_level() == MAX_PERMIT_CONDITION_LEVELS
+
+
+def test_post_permit_condition_beyond_max_level_is_rejected(test_client, db_session, auth_headers):
+    permit_amendment = _create_now_permit_amendment(db_session)
+    parent = _create_condition_chain(db_session, permit_amendment, MAX_PERMIT_CONDITION_LEVELS)
+
+    post_resp = _post_sub_condition(test_client, auth_headers, permit_amendment, parent, 'One level too deep')
+
+    assert post_resp.status_code == 400, post_resp.response
+    assert json.loads(post_resp.data.decode())['message'] == f'400 Bad Request: {MAX_PERMIT_CONDITION_LEVELS_MESSAGE}'
+    assert PermitConditions.query.filter_by(condition='One level too deep').count() == 0
+
+
+def test_post_permit_condition_beyond_max_level_allowed_without_notice_of_work(test_client, db_session, auth_headers):
+    # Extracted and uploaded permits aren't rendered through the permit template, so they can be nested deeper
+    mine, permit = create_mine_and_permit()
+    permit_amendment = permit.permit_amendments[0]
+    assert permit_amendment.now_application_guid is None
+    parent = _create_condition_chain(db_session, permit_amendment, MAX_PERMIT_CONDITION_LEVELS)
+
+    post_resp = _post_sub_condition(test_client, auth_headers, permit_amendment, parent, 'Deeper extracted level')
+
+    assert post_resp.status_code == 201, post_resp.response
+    created = PermitConditions.find_by_permit_condition_guid(json.loads(post_resp.data.decode())['permit_condition_guid'])
+    assert created.get_level() == MAX_PERMIT_CONDITION_LEVELS + 1
 
 # DELETE
 def test_delete_permit_condition(test_client, db_session, auth_headers):

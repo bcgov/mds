@@ -17,6 +17,7 @@ from app.api.mines.permits.permit.models.permit import Permit
 from app.api.mines.permits.permit_conditions.models.permit_condition_category import PermitConditionCategory
 from app.api.mines.mine.models.mine import Mine
 from app.api.utils.include.user_info import User
+from app.api.constants import MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE
 
 
 class PermitConditionsListResource(Resource, UserMixin):
@@ -38,6 +39,13 @@ class PermitConditionsListResource(Resource, UserMixin):
 
             if not PermitConditionCategory.find_by_permit_condition_category_code(permit_condition.condition_category_code):
                 raise BadRequest('condition_category_code is invalid')
+
+            # Only NoW permits are rendered through the permit template that has the level limit,
+            # extracted and uploaded permits can be nested deeper
+            if permit_amendment.now_application_guid and permit_condition.parent_permit_condition_id is not None:
+                parent = PermitConditions.find_by_permit_condition_id(permit_condition.parent_permit_condition_id)
+                if parent and parent.get_level() >= MAX_PERMIT_CONDITION_LEVELS:
+                    raise BadRequest(MAX_PERMIT_CONDITION_LEVELS_MESSAGE)
 
             if permit_condition.top_level_parent_permit_condition_id is not None:
                 top_condition = PermitConditions.find_by_permit_condition_id(permit_condition.top_level_parent_permit_condition_id)

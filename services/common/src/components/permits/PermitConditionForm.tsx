@@ -1,7 +1,7 @@
 import React, { FC, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 import { change, Field, isDirty, reset } from "@mds/common/components/forms/form";
-import { Row, Col, Button, Typography, Modal, Tag } from "antd";
+import { Row, Col, Button, Typography, Modal, Tag, Tooltip } from "antd";
 import Quill from "quill";
 import {
     faArrowDown,
@@ -30,6 +30,7 @@ import {
 import RenderField from "@mds/common/components/forms/RenderField";
 import { formatPermitConditionStep, parsePermitConditionStep } from "@mds/common/utils/helpers";
 import { FORM } from "@mds/common/constants/forms";
+import { MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE } from "@mds/common/constants/strings";
 import RenderGroupedSelect from "@mds/common/components/forms/RenderGroupedSelect";
 import { PermitConditionsProvider, usePermitConditions } from "@mds/common/components/permits/PermitConditionsContext";
 import { getMineReportPermitRequirementsByAmendment } from "@mds/common/redux/selectors/permitSelectors";
@@ -59,6 +60,8 @@ interface PermitConditionFormProps {
     isAddingListItem: boolean;
     categoryOptions?: IGroupedDropdownList[];
     isSubmittingConditionFamily?: boolean;
+    // Nesting depth of this condition, 0 for a top-level condition
+    level?: number;
 }
 const PermitConditionForm: FC<PermitConditionFormProps> = ({
     isExtracted,
@@ -75,6 +78,7 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
     isAddingListItem,
     categoryOptions,
     isSubmittingConditionFamily = false,
+    level = 0,
 }) => {
     const dispatch = useAppDispatch();
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
@@ -91,7 +95,8 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
         clearActiveConditionId,
         addSubmittingCondition,
         removeSubmittingCondition,
-        submittingConditionIds
+        submittingConditionIds,
+        currentAmendment,
     } = permitConditionsValue;
 
     const allPermitReqs = useAppSelector(getMineReportPermitRequirementsByAmendment(permitGuid, permitAmendmentGuid, isNowEditor));
@@ -311,6 +316,11 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
         "LIS": "List Item"
     };
     const childConditionType = childTypeMap[condition.condition_type_code];
+    // Only NoW permits and their standard conditions are rendered through the permit template that has the level limit,
+    // extracted permits can be nested deeper. Matches the backend, which checks the amendment's NoW link.
+    const hasLevelLimit =
+        isStandardConditionEditor || isNowEditor || Boolean(currentAmendment?.now_application_guid);
+    const isAtMaxLevel = hasLevelLimit && level + 1 >= MAX_PERMIT_CONDITION_LEVELS;
 
     return !isEditMode ? (
         <Col>
@@ -424,16 +434,18 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
                                 <Row gutter={8} className="condition-edit-buttons">
                                     {editingAllowed && (
                                         <Col>
-                                            <Button
-                                                loading={isSubmitting || isSubmittingConditionFamily || (loading && isAddingListItem)}
-                                                disabled={isSubmitting || isSubmittingConditionFamily}
-                                                className="fa-icon-container btn-sm-padding"
-                                                type="default"
-                                                icon={<FontAwesomeIcon icon={faPlus} />}
-                                                onClick={handleAddListItem}
-                                            >
-                                                {childConditionType}
-                                            </Button>
+                                            <Tooltip title={isAtMaxLevel ? MAX_PERMIT_CONDITION_LEVELS_MESSAGE : undefined}>
+                                                <Button
+                                                    loading={isSubmitting || isSubmittingConditionFamily || (loading && isAddingListItem)}
+                                                    disabled={isSubmitting || isSubmittingConditionFamily || isAtMaxLevel}
+                                                    className="fa-icon-container btn-sm-padding"
+                                                    type="default"
+                                                    icon={<FontAwesomeIcon icon={faPlus} />}
+                                                    onClick={handleAddListItem}
+                                                >
+                                                    {childConditionType}
+                                                </Button>
+                                            </Tooltip>
                                         </Col>
                                     )}
                                     <Col>
