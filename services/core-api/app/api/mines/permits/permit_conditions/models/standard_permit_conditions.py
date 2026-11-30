@@ -55,6 +55,15 @@ class StandardPermitConditions(SoftDeleteMixin, AuditMixin, Base):
     def sub_conditions(self):
         return [x for x in self.all_sub_conditions if x.deleted_ind == False]
 
+    def get_level(self):
+        """Returns 1 for a top-level condition, 2 for its sub-conditions, and so on."""
+        level = 1
+        condition = self
+        while condition.parent_standard_permit_condition_id is not None:
+            condition = condition.parent
+            level += 1
+        return level
+
     @hybrid_property
     def permit_condition_id(self):
         return self.standard_permit_condition_id

@@ -192,6 +192,7 @@ const PermitConditionLayer: FC<PermitConditionLayerProps> = ({
           isAddingListItem={isAddingListItem}
           categoryOptions={categoryOptions}
           isSubmittingConditionFamily={isConditionSubmitting || isInsideSubmittingCondition}
+          level={level}
         />
         {condition?.sub_conditions?.map((subCondition, idx) => {
           return (

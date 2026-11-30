@@ -4,6 +4,7 @@ from werkzeug.exceptions import BadRequest, NotFound
 from marshmallow.exceptions import MarshmallowError
 
 from app.extensions import api
+from app.api.constants import MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE
 from app.api.mines.response_models import STANDARD_PERMIT_CONDITION_MODEL
 from app.api.mines.permits.permit_conditions.models import StandardPermitConditions
 from app.api.utils.access_decorators import requires_role_edit_standard_permit_conditions, requires_role_edit_permit
@@ -33,6 +34,12 @@ class StandardPermitConditionsListResource(Resource, UserMixin):
                 request.json['standard_permit_condition'])
         except MarshmallowError as e:
             raise BadRequest(e)
+
+        if standard_permit_condition.parent_standard_permit_condition_id is not None:
+            parent = StandardPermitConditions.find_by_standard_permit_condition_id(
+                standard_permit_condition.parent_standard_permit_condition_id)
+            if parent and parent.get_level() >= MAX_PERMIT_CONDITION_LEVELS:
+                raise BadRequest(MAX_PERMIT_CONDITION_LEVELS_MESSAGE)
 
         standard_permit_condition.save()
 

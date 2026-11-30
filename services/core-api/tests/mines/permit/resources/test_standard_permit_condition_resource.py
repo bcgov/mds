@@ -1,6 +1,8 @@
 import json
 import uuid
 
+from app.api.constants import MAX_PERMIT_CONDITION_LEVELS, MAX_PERMIT_CONDITION_LEVELS_MESSAGE
+from app.api.mines.permits.permit_conditions.models.standard_permit_conditions import StandardPermitConditions
 from tests.factories import StandardPermitConditionsFactory, PermitConditionTagFactory, StandardPermitConditionTagXrefFactory
 
 NOTICE_OF_WORK_TYPE ='SAG'
@@ -47,7 +49,56 @@ def test_post_standard_permit_conditions(test_client, db_session, auth_headers):
         json=data)
 
     assert post_resp.status_code == 201, post_resp.response
-    
+
+
+def _create_standard_condition_chain(db_session, levels):
+    """Creates standard conditions nested `levels` deep and returns the deepest one."""
+    parent = None
+    for level in range(1, levels + 1):
+        parent = StandardPermitConditionsFactory(
+            notice_of_work_type=NOTICE_OF_WORK_TYPE,
+            condition_category_code='HSC',
+            condition=f'Level {level}',
+            parent=parent)
+    db_session.flush()
+    return parent
+
+
+def _post_standard_sub_condition(test_client, auth_headers, parent, condition_text):
+    # Mirrors the frontend payload, which sends the parent under both names
+    data = {
+        "standard_permit_condition": {
+            **STD_PERMIT_CONDITIONS_DATA,
+            'condition': condition_text,
+            'parent_permit_condition_id': parent.standard_permit_condition_id,
+            'parent_standard_permit_condition_id': parent.standard_permit_condition_id,
+        }
+    }
+    return test_client.post(
+        f'/mines/permits/standard-conditions/{NOTICE_OF_WORK_TYPE}',
+        headers=auth_headers['full_auth_header'],
+        json=data)
+
+
+def test_post_standard_permit_condition_at_max_level(test_client, db_session, auth_headers):
+    parent = _create_standard_condition_chain(db_session, MAX_PERMIT_CONDITION_LEVELS - 1)
+
+    post_resp = _post_standard_sub_condition(test_client, auth_headers, parent, 'Deepest allowed level')
+
+    assert post_resp.status_code == 201, post_resp.response
+    created = StandardPermitConditions.query.filter_by(condition='Deepest allowed level').one()
+    assert created.get_level() == MAX_PERMIT_CONDITION_LEVELS
+
+
+def test_post_standard_permit_condition_beyond_max_level_is_rejected(test_client, db_session, auth_headers):
+    parent = _create_standard_condition_chain(db_session, MAX_PERMIT_CONDITION_LEVELS)
+
+    post_resp = _post_standard_sub_condition(test_client, auth_headers, parent, 'One level too deep')
+
+    assert post_resp.status_code == 400, post_resp.response
+    assert json.loads(post_resp.data.decode())['message'] == f'400 Bad Request: {MAX_PERMIT_CONDITION_LEVELS_MESSAGE}'
+    assert StandardPermitConditions.query.filter_by(condition='One level too deep').count() == 0
+
 
 def test_put_standard_permit(test_client, db_session, auth_headers):
     standard_permit_condition = StandardPermitConditionsFactory()
