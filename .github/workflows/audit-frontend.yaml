@@ -21,6 +21,10 @@ on:
       - ./services/core-web/**
       - ./services/minespace-web/**
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   audit-frontend: # Audit for unused, vulnerable, and missing frontend packages
     runs-on: ubuntu-latest
