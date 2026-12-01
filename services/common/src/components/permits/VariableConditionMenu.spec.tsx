@@ -57,6 +57,29 @@ describe("VariableConditionMenu", () => {
     expect(screen.getByText("Permit Package Files")).toBeInTheDocument();
   });
 
+  it("can't be opened when disabled, and explains why on hover", async () => {
+    const { container } = render(
+      <ReduxWrapper>
+        <VariableConditionMenu
+          conditionForm="MOCK_CONDITION_FORM"
+          isManagementView
+          disabled
+          disabledReason="Save or cancel the new list item to use Condition Data Variables here"
+        />
+      </ReduxWrapper>
+    );
+    const button = container.querySelector("button");
+    expect(button).toBeDisabled();
+
+    fireEvent.click(button);
+    expect(screen.queryByText("Mine")).not.toBeInTheDocument();
+
+    fireEvent.mouseEnter(button.parentElement);
+    expect(
+      await screen.findByText("Save or cancel the new list item to use Condition Data Variables here")
+    ).toBeInTheDocument();
+  });
+
   it("builds the permit package file token as {permit_package_file:<guid>}", () => {
     expect(getPermitPackageFileToken("abc-123")).toBe("{permit_package_file:abc-123}");
   });
