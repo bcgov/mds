@@ -41,7 +41,6 @@
     "@syncfusion/ej2-pdfviewer": "31.2.18",
     "basic-ftp": "6.2.4",
     "uuid@^8.3.2": "11.1.1",
-    "decode-uri-component": "0.5.1",
     "follow-redirects": "1.16.2",
     "form-data": "4.0.6",
     "ip-address": "10.7.4",

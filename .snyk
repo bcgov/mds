@@ -2,6 +2,11 @@
 # Time-boxed ignores: re-evaluate before each expiry date.
 version: v1.25.1
 ignore:
+  SNYK-JS-DECODEURICOMPONENT-21802484:
+    - '*':
+        reason: Only fix (0.5.1) is ESM-only and breaks query-string 5.x under Jest and CommonJS consumers. Query strings parsed are app-generated; follow-up to migrate off query-string 5.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-01T00:00:00.000Z'
   SNYK-JS-SYNCFUSIONEJ2BASE-18265165:
     - '*':
         reason: Fix requires Syncfusion 34.x major upgrade, which needs new version-specific license keys. Tracked as a separate task.
