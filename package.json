@@ -4,7 +4,7 @@
   "private": true,
   "description": "Mines Digital Services Packages",
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": "^22.22.2 || ^24.15.0"
   },
   "workspaces": {
     "packages": [
