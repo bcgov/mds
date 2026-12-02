@@ -23,7 +23,7 @@
     "filepond-plugin-file-validate-size": "2.2.8",
     "filepond-plugin-file-validate-type": "1.2.8",
     "filepond-polyfill": "1.0.4",
-    "fork-ts-checker-webpack-plugin": "9.1.0",
+    "fork-ts-checker-webpack-plugin": "9.2.3",
     "hoist-non-react-statics": "3.3.2",
     "jsonwebtoken": "9.0.2",
     "keycloak-js": "26.2.0",

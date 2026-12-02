@@ -69,7 +69,9 @@
     "minimatch@^10.2.2": "11.0.10",
     "parse5@^7.0.0": "8.1.1",
     "nth-check@~1.0.1": "2.1.1",
-    "uglify-js@^2.7.3": "3.19.3"
+    "uglify-js@^2.7.3": "3.19.3",
+    "fast-uri": "3.1.9",
+    "minimatch@^9.0.9": "11.0.10"
   },
   "scripts": {
     "postinstall": "husky install"
