@@ -35,7 +35,7 @@ Mines Digital Services build features with these principles in mind:
   - Celery (Scheduled CRON jobs)
 - [Database](services/database/README.md)
   - [Flyway](migrations/README.md) (Database Migrations)
-  - CrunchyDB (Postgres image build, `services/crunchydb`)
+  - [CrunchyDB](docs/openshift/crunchydb.md) (PostgreSQL Operator)
 - [Document Manager](services/document-manager/backend/README.md)
   - [Document Manager Migrations](services/document-manager/backend/migrations/README.md)
 - [Fider](services/fider/README.md)
