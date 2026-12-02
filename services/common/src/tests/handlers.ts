@@ -258,7 +258,7 @@ const complianceReportHandler = http.get(
   "/%3CAPI_URL%3E/mines/reports/definitions",
   async ({ request }) => {
     const url = new URL(request.url);
-    const paramString = queryString.parse(url.searchParams.toString());
+    const paramString: Record<string, any> = queryString.parse(url.searchParams.toString());
     const { page = 1, per_page = MINE_REPORT_DEFINITION_OPTIONS.length } = paramString;
 
     const complianceReportData = MINE_REPORT_DEFINITION_OPTIONS.slice(0, per_page);
@@ -278,7 +278,7 @@ const reviewAssignmentHandler = http.get(
   "/%3CAPI_URL%3E/mines/permits/condition-category/assign-review-user",
   async ({ request }) => {
     const url = new URL(request.url);
-    const paramString = queryString.parse(url.searchParams.toString());
+    const paramString: Record<string, any> = queryString.parse(url.searchParams.toString());
     const { permit_amendment_id } = paramString;
 
     const assignments = PERMIT_CONDITION_REVIEW_ASSIGNMENTS.filter(

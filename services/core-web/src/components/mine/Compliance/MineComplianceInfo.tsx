@@ -62,7 +62,7 @@ const MineComplianceInfo: FC = () => {
   }, [location]);
 
   const renderDataFromURL = (params) => {
-    const { violation, ...remainingParams } = queryString.parse(params);
+    const { violation, ...remainingParams }: any = queryString.parse(params);
     const formattedParams = {
       violation: formatParamStringToArray(violation),
       ...remainingParams,
