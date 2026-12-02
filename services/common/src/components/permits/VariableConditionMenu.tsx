@@ -12,6 +12,7 @@ import { TextAreaRef } from "antd/lib/input/TextArea";
 import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import { Feature } from "@mds/common/utils/featureFlag";
 import {
+  getPermitPackageFileReferenceKey,
   getPermitPackageFilesByType,
   getPermitPackageFileTitle,
   resolvePermitPackageFileReference,
@@ -186,7 +187,7 @@ const VariableConditionMenu: FC<VariableConditionMenuProps> = ({
               key: "permitPackageDocuments",
               label: "Documents",
               children: documents.map((document) => ({
-                key: getPermitPackageFileToken(document.now_application_document_xref_guid),
+                key: getPermitPackageFileToken(getPermitPackageFileReferenceKey(document, noticeOfWork)),
                 label: `${document.orderLabel} ${getPermitPackageFileTitle(document)}`,
               })),
             },

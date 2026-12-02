@@ -1,6 +1,10 @@
 export const PERMIT_PACKAGE_FILE_TOKEN_PREFIX = "permit_package_file";
 export const getPermitPackageFileToken = (guid: string) => `{${PERMIT_PACKAGE_FILE_TOKEN_PREFIX}:${guid}}`;
 
+// The reference is used to indicate the current system-generated Notice of Work Application document
+// Should be the same as NOW_APPLICATION_FILE_REFERENCE in now_template_transformer.py
+export const NOW_APPLICATION_FILE_REFERENCE = "now-application";
+
 export const CONDITION_VARIABLE_REGEX = /{(.*?)}/g;
 
 export type ConditionToken =

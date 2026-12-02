@@ -2,10 +2,12 @@ import {
   compareByTypeThenOrder,
   getNowApplicationDocument,
   getOrderedPermitPackageDocuments,
+  getPermitPackageFileReferenceKey,
   getPermitPackageFilesByType,
   getPermitPackageFileTitle,
   getPermitPackageOrderLabel,
   isApplicationCoreDocument,
+  isActiveSystemGeneratedNowDocument,
   isFileReferencedInConditions,
   isIssuedPermitDocument,
   isReviewDocument,
@@ -15,6 +17,7 @@ import {
   splitPermitPackageCoreDocuments,
   truncatePermitPackageLabel,
 } from "../../utils/permitPackageDocuments";
+import { NOW_APPLICATION_FILE_REFERENCE } from "../../utils/conditionTokenParser";
 
 const makeCoreDoc = (overrides = {}) => ({
   now_application_document_type_code: "GDO",
@@ -226,7 +229,7 @@ describe("getOrderedPermitPackageDocuments", () => {
 });
 
 describe("getPermitPackageFilesByType", () => {
-  it("returns only core documents matching the requested type, excludes the locked row", () => {
+  it("returns only core documents matching the requested type, with the locked row listed first as a Document", () => {
     const ntr = makeNtrDoc();
     const figure = makeCoreDoc({
       now_application_document_xref_guid: "fig-1",
@@ -256,12 +259,66 @@ describe("getPermitPackageFilesByType", () => {
     });
 
     const documents = getPermitPackageFilesByType(noticeOfWork, {}, "DOCUMENT");
-    expect(documents).toHaveLength(1);
+    expect(documents).toHaveLength(2);
     expect(documents[0]).toMatchObject({
+      now_application_document_xref_guid: "ntr-guid",
+      orderLabel: "1.1",
+      isLockedApplicationForm: true,
+    });
+    expect(documents[1]).toMatchObject({
       now_application_document_xref_guid: "doc-1",
       orderLabel: "1.2",
       preamble_title: "Application Form",
     });
+  });
+
+  it("lists the original NoW document as a Document before Technical Review, even when it has no type", () => {
+    const original = makeNtrDoc({
+      now_application_document_xref_guid: "original-guid",
+      description: "This document was automatically created when Verification was completed.",
+      preamble_title: "Notice of Work Application",
+      permit_package_document_type_code: null,
+    });
+    const document = makeCoreDoc({ now_application_document_xref_guid: "doc-1", final_package_order: 1 });
+    const noticeOfWork = {
+      application_type_code: "NOW",
+      documents: [original, document],
+      locked_ntr_guid: "original-guid",
+      filtered_submission_documents: [],
+    };
+
+    const documents = getPermitPackageFilesByType(noticeOfWork, {}, "DOCUMENT");
+    expect(documents.map((d) => [d.now_application_document_xref_guid, d.orderLabel])).toEqual([
+      ["original-guid", "1.2"],
+      ["doc-1", "1.3"],
+    ]);
+    expect(getPermitPackageFilesByType(noticeOfWork, {}, "FIGURE")).toEqual([]);
+  });
+
+  it("lists an older system-generated NoW document added back to the package as a normal file", () => {
+    const latest = makeNtrDoc();
+    const readded = makeNtrDoc({
+      now_application_document_xref_guid: "older-ntr-guid",
+      final_package_order: 1,
+      preamble_title: "Original Notice of Work Application",
+      permit_package_document_type_code: "DOCUMENT",
+    });
+    const noticeOfWork = {
+      application_type_code: "NOW",
+      documents: [latest, readded],
+      locked_ntr_guid: "ntr-guid",
+      filtered_submission_documents: [],
+    };
+
+    const documents = getPermitPackageFilesByType(noticeOfWork, {}, "DOCUMENT");
+    expect(documents.map((d) => [d.now_application_document_xref_guid, d.orderLabel])).toEqual([
+      ["ntr-guid", "1.1"],
+      ["older-ntr-guid", "1.2"],
+    ]);
+    expect(documents.map((d) => getPermitPackageFileReferenceKey(d, noticeOfWork))).toEqual([
+      NOW_APPLICATION_FILE_REFERENCE,
+      "older-ntr-guid",
+    ]);
   });
 
   it("numbers Figures and Documents independently even when they share the same final_package_order", () => {
@@ -425,6 +482,111 @@ describe("resolvePermitPackageFileReference", () => {
     expect(resolvePermitPackageFileReference("doc-1", noticeOfWork, {})).toEqual({
       found: true,
       label: "Permit Document 1.2, untitled.pdf",
+    });
+  });
+});
+
+describe("isActiveSystemGeneratedNowDocument", () => {
+  it("is true only for the document matching locked_ntr_guid", () => {
+    const noticeOfWork = { documents: [], locked_ntr_guid: "ntr-guid" };
+
+    expect(isActiveSystemGeneratedNowDocument(makeNtrDoc(), noticeOfWork)).toBe(true);
+    expect(
+      isActiveSystemGeneratedNowDocument(makeNtrDoc({ now_application_document_xref_guid: "other" }), noticeOfWork)
+    ).toBe(false);
+  });
+
+  it("is false for every document when there's no current NoW document", () => {
+    expect(
+      isActiveSystemGeneratedNowDocument(makeNtrDoc(), { documents: [], locked_ntr_guid: null })
+    ).toBe(false);
+    expect(
+      isActiveSystemGeneratedNowDocument(
+        { now_application_document_xref_guid: undefined },
+        { documents: [], locked_ntr_guid: undefined }
+      )
+    ).toBe(false);
+  });
+});
+
+describe("getPermitPackageFileReferenceKey", () => {
+  it("references the current NoW document with NOW_APPLICATION_FILE_REFERENCE and every other file by guid", () => {
+    const noticeOfWork = { documents: [], locked_ntr_guid: "ntr-guid" };
+
+    expect(getPermitPackageFileReferenceKey(makeNtrDoc(), noticeOfWork)).toBe(
+      NOW_APPLICATION_FILE_REFERENCE
+    );
+    expect(
+      getPermitPackageFileReferenceKey(makeCoreDoc({ now_application_document_xref_guid: "doc-1" }), noticeOfWork)
+    ).toBe("doc-1");
+  });
+});
+
+describe("resolvePermitPackageFileReference with NOW_APPLICATION_FILE_REFERENCE", () => {
+  it("resolves to the locked 1.1 row after Technical Review", () => {
+    const noticeOfWork = {
+      application_type_code: "NOW",
+      documents: [makeNtrDoc(), makeCoreDoc({ final_package_order: 1 })],
+      locked_ntr_guid: "ntr-guid",
+      filtered_submission_documents: [],
+    };
+
+    expect(resolvePermitPackageFileReference(NOW_APPLICATION_FILE_REFERENCE, noticeOfWork, {})).toEqual({
+      found: true,
+      label: "Permit Document 1.1, Notice of Work Application",
+    });
+  });
+
+  it("resolves to the original NoW document before Technical Review", () => {
+    const original = makeNtrDoc({
+      now_application_document_xref_guid: "original-guid",
+      description: "This document was automatically created when Verification was completed.",
+      preamble_title: "Notice of Work Application",
+    });
+    const noticeOfWork = {
+      application_type_code: "NOW",
+      documents: [original],
+      locked_ntr_guid: "original-guid",
+      filtered_submission_documents: [],
+    };
+
+    expect(resolvePermitPackageFileReference(NOW_APPLICATION_FILE_REFERENCE, noticeOfWork, {})).toEqual({
+      found: true,
+      label: "Permit Document 1.2, Notice of Work Application",
+    });
+  });
+
+  it("follows the newest NoW document when the form is regenerated", () => {
+    const previous = makeNtrDoc({ is_final_package: false, final_package_order: null });
+    const latest = makeNtrDoc({
+      now_application_document_xref_guid: "new-ntr-guid",
+      preamble_title: "Notice of Work Application (updated)",
+    });
+    const noticeOfWork = {
+      application_type_code: "NOW",
+      documents: [previous, latest],
+      locked_ntr_guid: "new-ntr-guid",
+      filtered_submission_documents: [],
+    };
+
+    expect(resolvePermitPackageFileReference(NOW_APPLICATION_FILE_REFERENCE, noticeOfWork, {})).toEqual({
+      found: true,
+      label: "Permit Document 1.1, Notice of Work Application (updated)",
+    });
+    // A guid reference to the previous document is broken, which is what NOW_APPLICATION_FILE_REFERENCE avoids
+    expect(resolvePermitPackageFileReference("ntr-guid", noticeOfWork, {})).toEqual({ found: false });
+  });
+
+  it("returns found: false when there's no current NoW document", () => {
+    const noticeOfWork = {
+      application_type_code: "NOW",
+      documents: [makeCoreDoc()],
+      locked_ntr_guid: null,
+      filtered_submission_documents: [],
+    };
+
+    expect(resolvePermitPackageFileReference(NOW_APPLICATION_FILE_REFERENCE, noticeOfWork, {})).toEqual({
+      found: false,
     });
   });
 });
