@@ -1,4 +1,4 @@
-FROM postgres:16.15-bookworm
+FROM postgres:16-bookworm
 
 # =================================== # 
 # Packages for PostGIS
