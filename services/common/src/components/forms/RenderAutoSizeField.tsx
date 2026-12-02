@@ -12,7 +12,7 @@ interface AutoSizeProps extends BaseInputProps {
   minRows?: number;
   maximumCharacters: number;
   inputRef?: React.Ref<TextAreaRef>;
-  // Accessible name for when the visible label is on a wrapping Form.Item instead of this field
+  // Accessible name for when the visible label is on a wrapping Form.Item instead of this field.
   ariaLabel?: string;
 }
 
