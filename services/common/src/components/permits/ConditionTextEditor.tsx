@@ -82,6 +82,7 @@ const ConditionTextEditor: FC<ConditionTextEditorProps> = ({
           autoFocus={autoFocus}
           disabled={disabled}
           inputRef={conditionInputRef}
+          ariaLabel={ariaLabel}
           validate={validate}
         />
       )}

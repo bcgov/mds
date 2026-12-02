@@ -215,7 +215,7 @@ const VariableConditionMenu: FC<VariableConditionMenuProps> = ({
             placement="topLeft"
             getPopupContainer={triggerNode => triggerNode.parentNode as HTMLElement}
           >
-            <Button disabled={disabled} style={disabled ? { pointerEvents: "none" } : undefined}>
+            <Button disabled={disabled}>
               Condition Data Variables
               <Tooltip title={"Click to open the menu, then hover over the categories until you find the variable data you'd like to enter. Put it into your edited Permit Condition by clicking on it. This will populate the edited condition with a variable in the Draft permit screen. The Data from the Application tab will show up correctly in the PDF Draft permit in place of the variable. Please ensure all variable data fields you select have the correct information in the Application tab before adding these fields to your draft permit."}
                 placement="right" mouseEnterDelay={0.3} overlayClassName="core-tooltip" >
