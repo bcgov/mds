@@ -1,70 +1,161 @@
 # Snyk policy file (MDS-7098)
 # Time-boxed ignores: re-evaluate before each expiry date.
+# Note: the CLI applies this file with --policy-path=.snyk when scanning from the repo root.
 version: v1.25.1
 ignore:
   SNYK-JS-SYNCFUSIONEJ2BASE-18265165:
     - '*':
-        reason: Fix requires Syncfusion 34.x major upgrade, which needs new version-specific license keys. Tracked as a separate task.
+        reason: Fix requires the Syncfusion 34.x major upgrade, which needs new version-specific license keys. Tracked as a separate task.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-CSSOM-19964070:
     - '*':
-        reason: No fix published. cssom is a transitive dependency of jsdom (test environment only); not shipped to production.
+        reason: No fix published. Transitive dependency of jest-environment-jsdom 29 (test environment only, not shipped). Fixed by moving to Jest 30/jsdom 26, which needs a test-setup migration (window.location redefinition) and rewrites all snapshot headers; planned as a separate PR.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-GLOB-23184399:
-    - '*':
-        reason: Fix requires glob 14 (major). Transitive via node-gyp/sass/pm2 build and process-manager tooling; no user-controlled glob patterns.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-MINIMATCH-22111072:
-    - '*':
-        reason: Fix requires minimatch 11 (major). Transitive via node-gyp/sass/pm2 and fork-ts-checker (build tooling); no user-controlled patterns.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-MINIMATCH-23184402:
-    - '*':
-        reason: Fix requires minimatch 11 (major). Transitive via node-gyp/sass/pm2 (build tooling); no user-controlled patterns.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-NTHCHECK-1586032:
-    - '*':
-        reason: Fix requires nth-check 2.x but parent css-select 1.x (via enzyme/cheerio) is incompatible. Test-only dependency.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-PARSE5-22742152:
-    - '*':
-        reason: Fix requires parse5 8.x. Pulled in only via @types/jsdom (type definitions, no runtime code).
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-PICOMATCH-23050693:
-    - '*':
-        reason: No fix published. Transitive via anymatch/node-gyp/sass/ts-loader/pm2; patterns are developer-controlled build config, not user input.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-LEAFLET-16427276:
     - '*':
-        reason: No fix published for leaflet 1.5.1. Needs an evaluation of upgrading leaflet and its plugins; follow-up ticket required.
+        reason: No fix published for leaflet 1.5.1. Needs evaluation of upgrading leaflet and its plugins; follow-up ticket required.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-UGLIFYJS-1727251:
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-PARSE5-22742152:
     - '*':
-        reason: Fix requires uglify-js 3.x but parent leaflet.wms 0.2.0 is unmaintained. Build-time minification dependency only.
+        reason: Fix requires parse5 8.x, but jsdom 20 (via jest-environment-jsdom 29) requires parse5 7 at runtime. Test environment only. Resolved by the same Jest 30 upgrade planned as a separate PR.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-URIJS-19963961:
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-PICOMATCH-23050693:
     - '*':
-        reason: No fix published. Transitive via ajv 6 in fork-ts-checker-webpack-plugin (build tooling only).
+        reason: No fix published. Transitive via anymatch/sass/ts-loader build tooling; patterns are developer-controlled build config, not user input.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-URIJS-19963963:
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314539:
     - '*':
-        reason: No fix published. Transitive via ajv 6 in fork-ts-checker-webpack-plugin (build tooling only).
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
-  SNYK-JS-URIJS-20341609:
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314541:
     - '*':
-        reason: No fix published. Transitive via ajv 6 in fork-ts-checker-webpack-plugin (build tooling only).
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
         expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314544:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314548:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314552:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314556:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314559:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314562:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314566:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314568:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314571:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314575:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314577:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314581:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314582:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314585:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314589:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314592:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314595:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314599:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314602:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314605:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314608:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314611:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314614:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-TAR-23314617:
+    - '*':
+        reason: Fix requires tar 8, which needs Node >= 22; our images run Node 20. Transitive via node-gyp (sass/native module builds), which only extracts trusted Node header tarballs at build time.
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-02T00:00:00.000Z'
 patch: {}
