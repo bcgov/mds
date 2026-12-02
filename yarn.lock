@@ -2926,7 +2926,7 @@ __metadata:
     postcss: 8.4.47
     postcss-loader: 8.1.1
     prettier: 3.3.3
-    query-string: 5.1.1
+    query-string: 10.0.0
     react-hot-loader: 4.12.21
     sass-embedded: ^1.86.0
     sharp: ^0.33.3
@@ -3058,7 +3058,7 @@ __metadata:
     prettier: 3.3.3
     promise.prototype.finally: 3.1.2
     prop-types: 15.7.2
-    query-string: 5.1.1
+    query-string: 10.0.0
     react: 16.13.1
     react-async-script-loader: 0.3.0
     react-dom: 16.13.1
@@ -3199,7 +3199,7 @@ __metadata:
     prettier: 3.3.3
     promise.prototype.finally: 3.1.2
     prop-types: 15.7.2
-    query-string: 5.1.1
+    query-string: 10.0.0
     react: 16.13.1
     react-dom: 16.13.1
     react-filepond: 7.1.0
@@ -11046,6 +11046,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"filter-obj@npm:^6.1.0":
+  version: 6.1.0
+  resolution: "filter-obj@npm:6.1.0"
+  checksum: 6d70508c5c2126fccae0e1d79a99eb3e3dc442b20e6ab0b8c0b0c801de73901b187f3ec8bec62c3d9fd4b1b4cfc67561469f3354a7369d2f1141217e08f0c56f
+  languageName: node
+  linkType: hard
+
 "finalhandler@npm:~1.3.1":
   version: 1.3.2
   resolution: "finalhandler@npm:1.3.2"
@@ -18625,7 +18632,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"query-string@npm:5.1.1, query-string@npm:^5.0.1":
+"query-string@npm:10.0.0":
+  version: 10.0.0
+  resolution: "query-string@npm:10.0.0"
+  dependencies:
+    filter-obj: ^6.1.0
+    split-on-first: ^4.0.0
+  checksum: 48332bd78fec3640a1a9aa27f4fdebbc6997a5ad5ef556fec22d421197dfd0d3cfd8818ec2834c7ebc619151a226a515a036f4d6da80b407c47cd9a20745f519
+  languageName: node
+  linkType: hard
+
+"query-string@npm:^5.0.1":
   version: 5.1.1
   resolution: "query-string@npm:5.1.1"
   dependencies:
@@ -21364,6 +21381,13 @@ __metadata:
   peerDependencies:
     webpack: ^1 || ^2 || ^3 || ^4 || ^5
   checksum: 1a2c9f28617f515fe35dfce3f9b48862553545cf62a98be6c9bec720eb0bee75ce4c7376fc05aa8c0345809f2015538e83edc44280e77f1404a51d7220e0f0ed
+  languageName: node
+  linkType: hard
+
+"split-on-first@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "split-on-first@npm:4.0.0"
+  checksum: c87761a8c50f55b0a3b317a50679b3c9e27b8ecaa751552a3a7e92eb46315f79d699dcf6ab3b07aee9b9d786bf590776ca594248ea7a5d6d9616b8d3e5d969be
   languageName: node
   linkType: hard
 

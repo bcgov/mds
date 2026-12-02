@@ -48,9 +48,8 @@ module.exports = {
   },
 
   transformIgnorePatterns: [
-    "node_modules",
-    "../../node_modules",
-    "../common/node_modules",
+    // query-string v10 and its dependencies are ESM-only and must be transformed
+    "/node_modules/(?!(query-string|filter-obj|split-on-first)/)",
     "vendor",
   ],
   snapshotSerializers: ["enzyme-to-json/serializer"],
