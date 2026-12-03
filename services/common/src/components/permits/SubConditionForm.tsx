@@ -1,6 +1,6 @@
 import React, { FC, useState } from "react";
-import { Field, getFormValues } from "@mds/common/components/forms/form";
-import { Row, Col } from "antd";
+import { Field, getFormMeta, getFormSyncErrors, getFormValues } from "@mds/common/components/forms/form";
+import { Row, Col, Form } from "antd";
 import { faCheck, faXmark } from "@fortawesome/pro-regular-svg-icons";
 import {
   IFormattedConditionCategory,
@@ -9,7 +9,6 @@ import {
 } from "@mds/common/interfaces";
 import { ERROR } from "@mds/common/constants/actionTypes";
 import FormWrapper from "@mds/common/components/forms/FormWrapper";
-import RenderAutoSizeField from "@mds/common/components/forms/RenderAutoSizeField";
 import RenderCancelButton from "@mds/common/components/forms/RenderCancelButton";
 import RenderSubmitButton from "@mds/common/components/forms/RenderSubmitButton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -19,6 +18,8 @@ import { FORM } from "@mds/common/constants/forms";
 import RenderGroupedSelect from "@mds/common/components/forms/RenderGroupedSelect";
 import { usePermitConditions } from "./PermitConditionsContext";
 import { required } from "@mds/common/redux/utils/Validate";
+import { getFormItemLabel } from "@mds/common/components/forms/BaseInput";
+import ConditionTextEditor, { useRichTextConditionEditor } from "./ConditionTextEditor";
 
 interface SubConditionFormProps {
   level?: number;
@@ -44,10 +45,13 @@ const SubConditionForm: FC<SubConditionFormProps> = ({
     addSubmittingCondition,
     removeSubmittingCondition,
     standardConditionType,
-    isStandardConditionEditor
+    isStandardConditionEditor,
   } = usePermitConditions();
   const formValues = useAppSelector(getFormValues(FORM.EDIT_PERMIT_CONDITION)) as IPermitCondition;
+  const formMeta = useAppSelector(getFormMeta(FORM.EDIT_PERMIT_CONDITION)) as { condition?: { touched?: boolean } };
+  const formErrors = useAppSelector(getFormSyncErrors(FORM.EDIT_PERMIT_CONDITION)) as { condition?: string };
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const richTextConditionEditorEnabled = useRichTextConditionEditor();
 
   const handleSubmit = async (values) => {
     const parentId = parentCondition?.permit_condition_id;
@@ -119,6 +123,11 @@ const SubConditionForm: FC<SubConditionFormProps> = ({
       condition_type_code: getConditionTypeCode(),
       display_order: conditionCategory.conditions.length + 1,
     };
+  const conditionLabel = getPlaceHolderText(emptyCondition.condition_type_code);
+  // ConditionRichTextEditor has no Form.Item of its own, so its required error is shown on the wrapper above.
+  // RenderAutoSizeField already shows its own error.
+  const richTextConditionError =
+    richTextConditionEditorEnabled && formMeta?.condition?.touched ? formErrors?.condition : undefined;
   return (
     <FormWrapper
       name={FORM.EDIT_PERMIT_CONDITION}
@@ -148,15 +157,21 @@ const SubConditionForm: FC<SubConditionFormProps> = ({
         )}
         <Row wrap={false}>
           <Col span={24}>
-            <Field
-              label={getPlaceHolderText(emptyCondition.condition_type_code)}
-              name="condition"
-              component={RenderAutoSizeField}
-              autoFocus
-              disabled={isSubmitting}
+            {/* Label sits above the CDV menu, which is styled as the top edge of the editor */}
+            <Form.Item
+              label={getFormItemLabel(conditionLabel, true)}
               required
-              validate={[required]}
-            />
+              validateStatus={richTextConditionError ? "error" : ""}
+              help={richTextConditionError}
+            >
+              <ConditionTextEditor
+                formName={FORM.EDIT_PERMIT_CONDITION}
+                disabled={isSubmitting}
+                autoFocus
+                validate={[required]}
+                ariaLabel={conditionLabel}
+              />
+            </Form.Item>
           </Col>
         </Row>
         <Row gutter={8} className="condition-edit-buttons">

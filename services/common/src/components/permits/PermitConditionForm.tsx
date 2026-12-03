@@ -2,7 +2,6 @@ import React, { FC, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 import { change, Field, isDirty, reset } from "@mds/common/components/forms/form";
 import { Row, Col, Button, Typography, Modal, Tag, Tooltip } from "antd";
-import Quill from "quill";
 import {
     faArrowDown,
     faArrowUp,
@@ -15,7 +14,6 @@ import {
 import { IPermitCondition, IGroupedDropdownList, IPermitConditionTag, IStandardPermitCondition } from "@mds/common/interfaces";
 import { ERROR } from "@mds/common/constants/actionTypes";
 import FormWrapper from "@mds/common/components/forms/FormWrapper";
-import RenderAutoSizeField from "@mds/common/components/forms/RenderAutoSizeField";
 import RenderCancelButton from "@mds/common/components/forms/RenderCancelButton";
 import RenderSubmitButton from "@mds/common/components/forms/RenderSubmitButton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -40,10 +38,8 @@ import RenderMultiSelect from "../forms/RenderMultiSelect";
 import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import { Feature } from "@mds/common/utils";
 import { getPermitConditionTags } from "@mds/common/redux/slices/permitConditionTagSlice";
-import VariableConditionMenu from "./VariableConditionMenu";
 import ConditionVariableText from "./ConditionVariableText";
-import ConditionRichTextEditor from "./ConditionRichTextEditor";
-import { TextAreaRef } from "antd/lib/input/TextArea";
+import ConditionTextEditor from "./ConditionTextEditor";
 
 interface PermitConditionFormProps {
     isExtracted: boolean;
@@ -113,11 +109,7 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
     const listItemFormDirty = useAppSelector(isDirty(FORM.EDIT_PERMIT_CONDITION));
     const conditionTags: IPermitConditionTag[] = useAppSelector(getPermitConditionTags);
     const stepEditDisabled = isStandardConditionEditor || isNowEditor;
-    const showVariableConditionMenu = stepEditDisabled;
     const enablePermitConditionTags = isFeatureEnabled(Feature.PERMIT_CONDITION_TAGS);
-    const richTextConditionEditorEnabled = isFeatureEnabled(Feature.CDV_PERMIT_PACKAGE_FILES);
-    const conditionInputRef = useRef<TextAreaRef | null>(null);
-    const conditionQuillRef = useRef<Quill | null>(null);
 
     const editingFormNameRef = useRef(editingFormName);
     useEffect(() => {
@@ -403,31 +395,12 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
                     />
                 </Col>
                 <Col className="condition-column" {...editableProps}>
-                    <Col className="condition-editor">
-                        {showVariableConditionMenu && (
-                            <VariableConditionMenu
-                                inputRef={richTextConditionEditorEnabled ? undefined : conditionInputRef}
-                                quillRef={richTextConditionEditorEnabled ? conditionQuillRef : undefined}
-                                isManagementView={isStandardConditionEditor}
-                                conditionForm={editingFormName}
-                            />
-                        )}
-                        {richTextConditionEditorEnabled ? (
-                            <Field
-                                name="condition"
-                                component={ConditionRichTextEditor}
-                                disabled={isAddingListItem || isSubmitting || isSubmittingConditionFamily}
-                                quillEditorRef={conditionQuillRef}
-                            />
-                        ) : (
-                            <Field
-                                name="condition"
-                                component={RenderAutoSizeField}
-                                disabled={isAddingListItem || isSubmitting || isSubmittingConditionFamily}
-                                inputRef={conditionInputRef}
-                            />
-                        )}
-                    </Col>
+                    <ConditionTextEditor
+                        formName={editingFormName}
+                        disabled={isAddingListItem || isSubmitting || isSubmittingConditionFamily}
+                        menuDisabled={isAddingListItem}
+                        menuDisabledReason={`Save or cancel the new ${childConditionType?.toLowerCase() ?? "list item"} to use Condition Data Variables here`}
+                    />
                     {isEditMode && !isAddingListItem && (
                         <Row justify="space-between" align="top" wrap={false}>
                             <Col>

@@ -12,6 +12,8 @@ interface AutoSizeProps extends BaseInputProps {
   minRows?: number;
   maximumCharacters: number;
   inputRef?: React.Ref<TextAreaRef>;
+  // Accessible name for when the visible label is on a wrapping Form.Item instead of this field.
+  ariaLabel?: string;
 }
 
 const RenderAutoSizeField: FC<AutoSizeProps> = ({
@@ -23,6 +25,7 @@ const RenderAutoSizeField: FC<AutoSizeProps> = ({
   minRows = 3,
   required = false,
   inputRef,
+  ariaLabel,
   ...props
 }) => {
   return (
@@ -57,6 +60,7 @@ const RenderAutoSizeField: FC<AutoSizeProps> = ({
                 placeholder={props.placeholder}
                 autoFocus={props.autoFocus}
                 ref={inputRef}
+                aria-label={ariaLabel}
               />
               {showHelp && <Row
                 justify="space-between"

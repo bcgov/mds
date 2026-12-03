@@ -100,6 +100,46 @@ describe("PermitConditionForm", () => {
         })
     });
 
+    describe("Condition Data Variables menu", () => {
+        const renderNowEditorInEditMode = async (isAddingListItem: boolean) => {
+            const utils = render(<ReduxWrapper initialState={initialState}>
+                <PermitConditionsProvider value={{ ...params, isNowEditor: true }}>
+                    <PermitConditionForm
+                        isExtracted={false}
+                        permitAmendmentGuid={MOCK.PERMITS[0].permit_amendments[0].permit_amendment_guid}
+                        condition={condition}
+                        canEditPermitConditions={true}
+                        onEdit={jest.fn()}
+                        setEditingFormName={jest.fn()}
+                        editingFormName={undefined}
+                        moveUp={jest.fn()}
+                        moveDown={jest.fn()}
+                        refreshData={jest.fn()}
+                        setIsAddingListItem={jest.fn()}
+                        isAddingListItem={isAddingListItem}
+                    />
+                </PermitConditionsProvider>
+            </ReduxWrapper>);
+            fireEvent.click(utils.container.querySelector(`[aria-label='Edit Condition ${condition.stepPath}']`));
+            const menuButton = (await utils.findByText("Condition Data Variables")).closest("button");
+            return { ...utils, menuButton };
+        };
+
+        it("is enabled while editing the condition", async () => {
+            const { menuButton } = await renderNowEditorInEditMode(false);
+            expect(menuButton).not.toBeDisabled();
+        });
+
+        it("is disabled while a new list item is being added, and explains why", async () => {
+            // The new list item has its own menu, and this condition's editor is read-only meanwhile
+            const { menuButton, findByText } = await renderNowEditorInEditMode(true);
+            expect(menuButton).toBeDisabled();
+
+            fireEvent.mouseEnter(menuButton.parentElement);
+            expect(await findByText(/to use Condition Data Variables here/)).toBeInTheDocument();
+        });
+    });
+
     describe("maximum condition levels", () => {
         type Editor = "now" | "standard" | "extracted" | "nowLinkedOnPermitPage";
         const editorContext: Record<Editor, object> = {
