@@ -16,7 +16,7 @@ exports[`SubConditionForm renders properly for adding list item 1`] = `
           class="ant-col ant-col-24"
         >
           <div
-            class="ant-form-item ant-form-item-with-help"
+            class="ant-form-item"
           >
             <div
               class="ant-row ant-form-item-row"
@@ -26,7 +26,6 @@ exports[`SubConditionForm renders properly for adding list item 1`] = `
               >
                 <label
                   class="ant-form-item-required"
-                  for="EDIT_PERMIT_CONDITION_condition"
                   title=""
                 >
                   <div
@@ -45,24 +44,35 @@ exports[`SubConditionForm renders properly for adding list item 1`] = `
                   <div
                     class="ant-form-item-control-input-content"
                   >
-                    <textarea
-                      class="ant-input"
-                      name="condition"
-                      style="height: 0px; resize: none; min-height: -12px;"
-                    />
-                  </div>
-                </div>
-                <div
-                  style="display: flex; flex-wrap: nowrap;"
-                >
-                  <div
-                    class="ant-form-item-explain ant-form-item-explain-connected"
-                    id="EDIT_PERMIT_CONDITION_condition_help"
-                    role="alert"
-                  >
                     <div
-                      class=""
-                    />
+                      class="ant-col condition-editor"
+                    >
+                      <div
+                        class="quill condition-rich-text-editor"
+                      >
+                        <div
+                          class="ql-container ql-snow"
+                        >
+                          <div
+                            aria-label="Enter condition text for "
+                            aria-multiline="true"
+                            class="ql-editor ql-blank"
+                            contenteditable="true"
+                            data-gramm="false"
+                            role="textbox"
+                          >
+                            <p>
+                              <br />
+                            </p>
+                          </div>
+                          <div
+                            class="ql-clipboard"
+                            contenteditable="true"
+                            tabindex="-1"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

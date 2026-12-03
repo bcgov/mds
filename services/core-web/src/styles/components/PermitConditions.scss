@@ -194,6 +194,13 @@ div.condition-layer {
       border-right: 1px solid #ddd;
       background-color: #eee;
       color: #7c66ad;
+
+      // The colours above override antd's disabled styling, so restore it here
+      &[disabled] {
+        background-color: $disabled-grey;
+        color: $disabled-text;
+        cursor: not-allowed;
+      }
     }
 
   }

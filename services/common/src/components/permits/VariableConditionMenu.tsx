@@ -31,13 +31,18 @@ interface VariableConditionMenuProps {
   // Exactly one of the two is expected to be provided by a given caller (cannot be both).
   inputRef?: MutableRefObject<TextAreaRef | null>,
   quillRef?: MutableRefObject<Quill | null>,
+  // Greys out the menu, e.g. on a parent condition while a new list item is being added under it
+  disabled?: boolean,
+  disabledReason?: string,
 };
 
 const VariableConditionMenu: FC<VariableConditionMenuProps> = ({
   isManagementView = false,
   conditionForm,
   inputRef,
-  quillRef
+  quillRef,
+  disabled = false,
+  disabledReason,
 }) => {
   const dispatch = useAppDispatch();
   const conditionFormValues = useSelector(getFormValues(conditionForm)) as IConditionSection | INoWGeneratedPermit;
@@ -199,22 +204,28 @@ const VariableConditionMenu: FC<VariableConditionMenuProps> = ({
 
   return (
     <Row className="condition-editor-toolbar">
-      <Dropdown
-        menu={{ items, onClick: handleClick }}
-        trigger={["click"]}
-        open={open}
-        onOpenChange={(nextOpen) => setOpen(nextOpen)}
-        placement="topLeft"
-        getPopupContainer={triggerNode => triggerNode.parentNode as HTMLElement}
-      >
-        <Button>
-          Condition Data Variables
-          <Tooltip title={"Click to open the menu, then hover over the categories until you find the variable data you'd like to enter. Put it into your edited Permit Condition by clicking on it. This will populate the edited condition with a variable in the Draft permit screen. The Data from the Application tab will show up correctly in the PDF Draft permit in place of the variable. Please ensure all variable data fields you select have the correct information in the Application tab before adding these fields to your draft permit."}
-            placement="right" mouseEnterDelay={0.3} overlayClassName="core-tooltip" >
-            <QuestionCircleOutlined className="icon-sm" style={{ marginLeft: 8 }} />
-          </Tooltip>
-        </Button>
-      </Dropdown>
+      {/* Disabled buttons don't fire mouse events, so the tooltip goes on a wrapper span */}
+      <Tooltip title={disabled ? disabledReason : undefined} placement="topLeft">
+        <span>
+          <Dropdown
+            menu={{ items, onClick: handleClick }}
+            trigger={["click"]}
+            open={open && !disabled}
+            disabled={disabled}
+            onOpenChange={(nextOpen) => setOpen(nextOpen)}
+            placement="topLeft"
+            getPopupContainer={triggerNode => triggerNode.parentNode as HTMLElement}
+          >
+            <Button disabled={disabled}>
+              Condition Data Variables
+              <Tooltip title={"Click to open the menu, then hover over the categories until you find the variable data you'd like to enter. Put it into your edited Permit Condition by clicking on it. This will populate the edited condition with a variable in the Draft permit screen. The Data from the Application tab will show up correctly in the PDF Draft permit in place of the variable. Please ensure all variable data fields you select have the correct information in the Application tab before adding these fields to your draft permit."}
+                placement="right" mouseEnterDelay={0.3} overlayClassName="core-tooltip" >
+                <QuestionCircleOutlined className="icon-sm" style={{ marginLeft: 8 }} />
+              </Tooltip>
+            </Button>
+          </Dropdown>
+        </span>
+      </Tooltip>
     </Row>
   )
 }
