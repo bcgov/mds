@@ -625,7 +625,7 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
         if (
           record.isLockedApplicationForm ||
           isVersionRow(record) ||
-          isActiveSystemGeneratedNowDocument(record, noticeOfWork)
+          (isFinalPackageTable && isActiveSystemGeneratedNowDocument(record, noticeOfWork))
         ) {
           return <div />;
         }
