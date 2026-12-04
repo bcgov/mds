@@ -7,4 +7,4 @@ It is used as a common image for the following workloads:
 - Fider
 - Metabase
 
-The main postgres 13 DB used by core-api is built a little different, including oracle fdw, which is not required for other application databases.
+The main database used by core-api uses a separate [Postgres image](../postgres/Dockerfile) for local development and the upstream BCGov Crunchy Postgres GIS image for [CrunchyDB deployments](../../docs/openshift/crunchydb.md), both with PostGIS support.
