@@ -97,14 +97,10 @@ export class AmazonS3Provider extends SampleBase {
           // Save the file locally using anchor tag
           const blob = new Blob([this.response], { type: xhr.getResponseHeader("Content-Type") });
           const anchorUrl = window.URL.createObjectURL(blob);
-          if (name) {
-            const anchor = document.createElement("a");
-            anchor.href = anchorUrl;
-            anchor.download = name;
-            anchor.click();
-          } else {
-            window.location.href = anchorUrl;
-          }
+          const anchor = document.createElement("a");
+          anchor.href = anchorUrl;
+          anchor.download = name || "download";
+          anchor.click();
           setTimeout(function () {
             URL.revokeObjectURL(anchorUrl);
           }, 100);

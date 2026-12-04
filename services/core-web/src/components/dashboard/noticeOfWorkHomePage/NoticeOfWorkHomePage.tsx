@@ -72,11 +72,11 @@ export const NoticeOfWorkHomePage = (props: NoticeOfWorkHomePageProps) => {
   const history = useHistory();
   const { search } = useLocation();
 
-  const initialParams = queryString.parse(search);
+  const initialParams: any = queryString.parse(search);
   const [params, setParams] = useState({ ...defaultParams, ...initialParams });
 
   const renderDataFromURL = (newParams: string) => {
-    const parsedParams = queryString.parse(newParams);
+    const parsedParams: any = queryString.parse(newParams);
     props.fetchNoticeOfWorkApplications(parsedParams).then(() => {
       setIsLoaded(true);
     });

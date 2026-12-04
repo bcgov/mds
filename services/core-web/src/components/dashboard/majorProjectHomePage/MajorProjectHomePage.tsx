@@ -62,7 +62,7 @@ export const MajorProjectHomePage: FC<MajorProjectHomePageProps> = ({
   }, [location])
 
   const renderDataFromURL = async (params) => {
-    const parsedParams = queryString.parse(params);
+    const parsedParams: any = queryString.parse(params);
     await dispatch(fetchProjects(parsedParams));
     setProjectsLoaded(true);
   };

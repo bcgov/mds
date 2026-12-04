@@ -100,12 +100,16 @@ exports[`TailingsSubmitSuccess renders properly 1`] = `
         style="padding: 8px 8px 8px 8px;"
       >
         <a
-          class="ant-btn ant-btn-primary"
           href="/mines/18133c75-49ad-4101-85f3-a43e35ae989a/dashboard/tailings"
         >
-          <span>
-            Back to Tailings and Dams
-          </span>
+          <button
+            class="ant-btn ant-btn-primary"
+            type="button"
+          >
+            <span>
+              Back to Tailings and Dams
+            </span>
+          </button>
         </a>
       </div>
       <div
@@ -113,12 +117,16 @@ exports[`TailingsSubmitSuccess renders properly 1`] = `
         style="padding: 8px 8px 8px 8px;"
       >
         <a
-          class="ant-btn ant-btn-default"
           href="/mines/18133c75-49ad-4101-85f3-a43e35ae989a/dashboard/reports"
         >
-          <span>
-            Submit Written Acknowledgement in Reports
-          </span>
+          <button
+            class="ant-btn ant-btn-default"
+            type="button"
+          >
+            <span>
+              Submit Written Acknowledgement in Reports
+            </span>
+          </button>
         </a>
       </div>
     </div>

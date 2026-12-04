@@ -80,14 +80,14 @@ const TailingsSubmitSuccess = () => {
           </Paragraph>
         </Col>
         <Col span={24} className="center">
-          <Button type="primary" href={MINE_TAILINGS.dynamicRoute(mineGuid)}>
-            Back to Tailings and Dams
-          </Button>
+          <Link to={MINE_TAILINGS.dynamicRoute(mineGuid)}>
+            <Button type="primary">Back to Tailings and Dams</Button>
+          </Link>
         </Col>
         <Col span={24} className="center">
-          <Button type="default" href={MINE_DASHBOARD.dynamicRoute(mineGuid, "reports")}>
-            Submit Written Acknowledgement in Reports
-          </Button>
+          <Link to={MINE_DASHBOARD.dynamicRoute(mineGuid, "reports")}>
+            <Button type="default">Submit Written Acknowledgement in Reports</Button>
+          </Link>
         </Col>
       </Row>
     </div>
