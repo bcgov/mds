@@ -1,6 +1,6 @@
 import { isEmpty } from "lodash";
 import { getLockedSystemNtrDoc } from "@mds/common/utils/helpers";
-import { parseConditionText } from "@mds/common/utils/conditionTokenParser";
+import { NOW_APPLICATION_FILE_REFERENCE, parseConditionText } from "@mds/common/utils/conditionTokenParser";
 import { IPermitCondition } from "@mds/common/interfaces";
 
 export interface PermitPackageDocumentRow {
@@ -239,8 +239,28 @@ export const getOrderedPermitPackageDocuments = (
   return [...labelledDocuments, ...labelledFigures];
 };
 
+export const isActiveSystemGeneratedNowDocument = (
+  doc: PermitPackageDocumentRow,
+  noticeOfWork: PermitPackageNoticeOfWork
+): boolean =>
+  !!noticeOfWork.locked_ntr_guid &&
+  doc.now_application_document_xref_guid === noticeOfWork.locked_ntr_guid;
+
+/**
+ * What a condition stores to reference this file: NOW_APPLICATION_FILE_REFERENCE for the active system-generated Notice of Work Application
+ * document, so the reference points to the latest system-generated Notice of Work Application when the NoW form is regenerated, and the file's own xref guid for every other file.
+ */
+export const getPermitPackageFileReferenceKey = (
+  doc: PermitPackageDocumentRow,
+  noticeOfWork: PermitPackageNoticeOfWork
+): string =>
+  isActiveSystemGeneratedNowDocument(doc, noticeOfWork)
+    ? NOW_APPLICATION_FILE_REFERENCE
+    : doc.now_application_document_xref_guid;
+
 /**
  * The core-uploaded (non-submission) permit package documents tagged as the given Figure/Document type, each with its live display order label.
+ * The active system-generated NoW document is always listed as a Document, even if it has no type.
  * This is the data source for the Condition Data Variable picker's "Permit Package Files" menu.
  */
 export const getPermitPackageFilesByType = (
@@ -248,12 +268,16 @@ export const getPermitPackageFilesByType = (
   progress: PermitPackageNowProgress,
   permitPackageDocumentTypeCode: "FIGURE" | "DOCUMENT"
 ) =>
-  getOrderedPermitPackageDocuments(noticeOfWork, progress).filter(
-    (doc) =>
+  getOrderedPermitPackageDocuments(noticeOfWork, progress).filter((doc) => {
+    if (isActiveSystemGeneratedNowDocument(doc, noticeOfWork)) {
+      return permitPackageDocumentTypeCode === "DOCUMENT";
+    }
+    return (
       !doc.isLockedApplicationForm &&
       doc.permit_package_document_type_code === permitPackageDocumentTypeCode &&
       doc.now_application_document_xref_guid
-  );
+    );
+  });
 
 /**
  * True if any condition (including nested sub-conditions) contains a live {permit_package_file:<guid>} reference to this file.
@@ -294,8 +318,12 @@ export const resolvePermitPackageFileReference = (
   noticeOfWork: PermitPackageNoticeOfWork,
   progress: PermitPackageNowProgress
 ): PermitPackageFileReference => {
-  const match = getOrderedPermitPackageDocuments(noticeOfWork, progress).find(
-    (doc) => !doc.isLockedApplicationForm && doc.now_application_document_xref_guid === guid
+  // The locked "1.1" row will now only be referenced through NOW_APPLICATION_FILE_REFERENCE, not by its own guid.
+  const isNowApplicationReference = guid === NOW_APPLICATION_FILE_REFERENCE;
+  const match = getOrderedPermitPackageDocuments(noticeOfWork, progress).find((doc) =>
+    isNowApplicationReference
+      ? isActiveSystemGeneratedNowDocument(doc, noticeOfWork)
+      : !doc.isLockedApplicationForm && doc.now_application_document_xref_guid === guid
   );
 
   if (!match) {

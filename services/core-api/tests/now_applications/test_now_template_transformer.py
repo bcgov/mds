@@ -358,6 +358,79 @@ def test_build_permit_package_file_label_map_prefixes_figures_and_documents(db_s
         'Permit Document 1.3, Legacy File'
 
 
+def _now_application_for_current_now_application_reference(db_session, technical_review_completed):
+    identity = NOWApplicationIdentityFactory(now_application=NOWApplicationFactory())
+    now_application = identity.now_application
+    identity.application_type_code = 'NOW'
+    if technical_review_completed:
+        now_application.application_progress[0].end_date = datetime.utcnow()
+    db_session.flush()
+    db_session.expire(now_application, ['now_application_identity'])
+    return identity, now_application
+
+
+def test_build_permit_package_file_label_map_resolves_now_application_reference_to_locked_row(db_session):
+    """After Technical Review, {permit_package_file:now-application} resolves to the locked "1.1" row."""
+    identity, now_application = _now_application_for_current_now_application_reference(db_session, True)
+    _add_permit_package_document(
+        db_session, now_application, identity.mine, preamble_title='Site Map', final_package_order=1)
+    locked = _add_permit_package_document(
+        db_session, now_application, identity.mine, preamble_title='Notice of Work Application',
+        final_package_order=-1, now_application_document_type_code='NTR', is_system_generated=True,
+        permit_package_document_type_code='DOCUMENT')
+
+    label_map = now_template_transformer.build_permit_package_file_label_map(now_application)
+
+    reference = now_template_transformer.NOW_APPLICATION_FILE_REFERENCE
+    assert label_map[reference] == 'Permit Document 1.1, Notice of Work Application'
+    assert label_map[reference] == label_map[str(locked.now_application_document_xref_guid)]
+
+
+def test_build_permit_package_file_label_map_resolves_now_application_reference_before_technical_review(db_session):
+    """Before Technical Review, the reference resolves to the original system-generated NoW document,
+    numbered like any other document."""
+    identity, now_application = _now_application_for_current_now_application_reference(db_session, False)
+    original = _add_permit_package_document(
+        db_session, now_application, identity.mine, preamble_title='Notice of Work Application',
+        final_package_order=-1, now_application_document_type_code='NTR', is_system_generated=True,
+        permit_package_document_type_code='DOCUMENT')
+
+    label_map = now_template_transformer.build_permit_package_file_label_map(now_application)
+
+    reference = now_template_transformer.NOW_APPLICATION_FILE_REFERENCE
+    assert label_map[reference] == label_map[str(original.now_application_document_xref_guid)]
+    assert label_map[reference] == 'Permit Document 1.2, Notice of Work Application'
+
+
+def test_build_permit_package_file_label_map_now_application_reference_follows_newest_document(db_session):
+    """When the NoW form is regenerated, the previous one leaves the package and the reference follows the new one."""
+    identity, now_application = _now_application_for_current_now_application_reference(db_session, True)
+    previous = _add_permit_package_document(
+        db_session, now_application, identity.mine, preamble_title='Old Notice of Work Application',
+        final_package_order=None, is_final_package=False, now_application_document_type_code='NTR',
+        is_system_generated=True)
+    latest = _add_permit_package_document(
+        db_session, now_application, identity.mine, preamble_title='Notice of Work Application',
+        final_package_order=-1, now_application_document_type_code='NTR', is_system_generated=True,
+        permit_package_document_type_code='DOCUMENT')
+
+    label_map = now_template_transformer.build_permit_package_file_label_map(now_application)
+
+    reference = now_template_transformer.NOW_APPLICATION_FILE_REFERENCE
+    assert str(previous.now_application_document_xref_guid) not in label_map
+    assert label_map[reference] == label_map[str(latest.now_application_document_xref_guid)]
+
+
+def test_build_permit_package_file_label_map_omits_now_application_reference_without_system_generated_document(db_session):
+    """With no system-generated NoW document in the package, the reference is left out, so it resolves as broken."""
+    identity, now_application = _now_application_for_current_now_application_reference(db_session, True)
+    _add_permit_package_document(
+        db_session, now_application, identity.mine, preamble_title='Site Map', final_package_order=1)
+
+    label_map = now_template_transformer.build_permit_package_file_label_map(now_application)
+
+    assert now_template_transformer.NOW_APPLICATION_FILE_REFERENCE not in label_map
+
 def test_resolve_permit_package_file_tokens_replaces_valid_and_broken_tokens(db_session):
     identity = NOWApplicationIdentityFactory(now_application=NOWApplicationFactory())
     now_application = identity.now_application

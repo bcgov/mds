@@ -22,6 +22,7 @@ import {
   comparePermitPackageDocuments,
   compareByTypeThenOrder,
   getPermitPackageOrderLabel,
+  isActiveSystemGeneratedNowDocument,
   isFileReferencedInConditions,
 } from "@mds/common/utils/permitPackageDocuments";
 import {
@@ -126,8 +127,8 @@ const transformDocuments = (
       upload_date: document.mine_document.upload_date,
       category:
         noticeOfWorkApplicationDocumentTypeOptionsHash?.[
-          document.now_application_document_type_code
-          ] ||
+        document.now_application_document_type_code
+        ] ||
         document.documenttype ||
         Strings.EMPTY_FIELD,
       description: document.description || Strings.EMPTY_FIELD,
@@ -332,10 +333,10 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
       };
     });
     return updateApplication(
-        { documents },
-        noticeOfWork.now_application_guid,
-        "Successfully added documents to this application."
-      )
+      { documents },
+      noticeOfWork.now_application_guid,
+      "Successfully added documents to this application."
+    )
       .then(() => {
         fetchApplication(
           noticeOfWork.now_application_guid
@@ -362,10 +363,10 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
 
   const handleEditDocument = (values) => {
     return editDocument(
-        noticeOfWork.now_application_guid,
-        values.mine_document_guid,
-        values
-      )
+      noticeOfWork.now_application_guid,
+      values.mine_document_guid,
+      values
+    )
       .then(() => {
         fetchApplication(
           noticeOfWork.now_application_guid
@@ -621,7 +622,11 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
       key: "isModificationAllowed",
       width: 170,
       render: (isModificationAllowed, record) => {
-        if (record.isLockedApplicationForm || isVersionRow(record)) {
+        if (
+          record.isLockedApplicationForm ||
+          isVersionRow(record) ||
+          (isFinalPackageTable && isActiveSystemGeneratedNowDocument(record, noticeOfWork))
+        ) {
           return <div />;
         }
         if (isFinalPackageTable && isViewMode) {
@@ -688,7 +693,7 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
                   <Button className="no-margin" ghost type="primary" size="small">
                     <img
                       className="lessOpacity"
-                     
+
                       src={TRASHCAN}
                       alt="Remove document"
                     />
@@ -703,7 +708,7 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
                   <Button className="no-margin" ghost type="primary" size="small">
                     <img
                       className="lessOpacity"
-                     
+
                       src={EDIT_OUTLINE_VIOLET}
                       alt="Edit document"
                     />
@@ -881,10 +886,10 @@ export const NOWDocuments: FC<NOWDocumentsProps> = (props) => {
   const defaultRowKey = isSortingAllowed ? "index" : "key";
   const packageExpandProps = isPackageModal
     ? getPermitPackageExpandProps({
-        selectedKeys: selectedRows?.selectedCoreRows,
-        lockedRowKeys,
-        packageTitles,
-      })
+      selectedKeys: selectedRows?.selectedCoreRows,
+      lockedRowKeys,
+      packageTitles,
+    })
     : null;
 
   return (

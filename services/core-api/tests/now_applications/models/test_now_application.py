@@ -91,6 +91,7 @@ class TestAddNowFormToFap:
         # System-generated NTR is evicted
         assert system_ntr.is_final_package is False
         assert system_ntr.final_package_order is None
+        assert system_ntr.permit_package_document_type_code is None
         system_ntr.save.assert_called_once()
         # User-uploaded NTR and other docs are untouched
         assert user_ntr.is_final_package is True
@@ -118,6 +119,25 @@ class TestAddNowFormToFap:
         assert mock_now_doc.description == 'My custom description'
         assert mock_now_doc.is_final_package is True
         mock_now_doc.save.assert_called_once()
+
+    @patch(_XREF_PATH)
+    @patch(_DOC_RESOURCE_PATH)
+    @patch(_EXPORT_PATH)
+    def test_sets_permit_package_document_type_to_document(self, mock_export, mock_doc_resource,
+                                                           mock_xref, app):
+        """The new system generated Notice of Work Application document is tagged as a Document, so it isn't left untyped."""
+        from app.api.now_applications.models.now_application import NOWApplication
+        mock_export.get_now_form_generate_token.return_value = 'token-abc'
+        mock_doc_resource.generate_now_document.return_value = {
+            'now_application_document_xref_guid': 'new-xref-guid'
+        }
+        mock_now_doc = MagicMock()
+        mock_xref.find_by_guid.return_value = mock_now_doc
+
+        instance = self._make_now_application(NOWApplication)
+        instance.add_now_form_to_fap('A description')
+
+        assert mock_now_doc.permit_package_document_type_code == 'DOCUMENT'
 
 
 def _make_ntr_doc(xref_guid, create_timestamp=None, is_final_package=True,
