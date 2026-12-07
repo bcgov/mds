@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`EnvApplicationPage renders properly 1`] = `
 <div>
@@ -95,7 +95,7 @@ exports[`EnvApplicationPage renders properly 1`] = `
                   >
                     <a
                       href="/mock-route/60300a07-376c-46f1-a984-88a813f91438"
-                      style="text-decoration: none;"
+                      style="text-decoration: none; color: inherit;"
                     />
                   </span>
                 </div>

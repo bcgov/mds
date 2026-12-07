@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`AuthenticationGuard should render the \`NullScreen\` if \`isAuthenticated\` && \`userAccessData !== role_view\` 1`] = `
 <div>

@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`TailingsTable renders properly 1`] = `
 <div>
@@ -22,7 +22,7 @@ exports[`TailingsTable renders properly 1`] = `
               style="overflow-x: auto; overflow-y: hidden;"
             >
               <table
-                style="min-width: 100%; table-layout: auto;"
+                style="width: max-content; min-width: 100%; table-layout: auto;"
               >
                 <colgroup>
                   <col

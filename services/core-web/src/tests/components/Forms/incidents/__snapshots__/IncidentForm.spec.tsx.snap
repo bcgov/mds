@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`IncidentForm renders properly 1`] = `
 <div>
@@ -19,7 +19,7 @@ exports[`IncidentForm renders properly 1`] = `
             class="ant-alert ant-alert-info ant-alert-with-description ant-alert-info ant-alert-info-custom-core-color-icon"
             data-show="true"
             role="alert"
-            style="background-color: rgb(255, 255, 255); border: 1.5px solid #5e46a1;"
+            style="background-color: rgb(255, 255, 255); border: 1.5px solid rgb(94, 70, 161);"
           >
             <span
               aria-label="info-circle"

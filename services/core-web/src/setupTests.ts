@@ -44,18 +44,6 @@ jest.mock("keycloak-js", () => {
 });
 
 window.scrollTo = jest.fn();
-const location = JSON.stringify(window.location);
-delete window.location;
-
-Object.defineProperty(window, "location", {
-  value: JSON.parse(location),
-});
-
-Object.defineProperty(global.location, "href", {
-  value: "http://localhost",
-  configurable: true,
-});
-
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: jest.fn().mockImplementation((query) => ({

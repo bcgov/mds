@@ -8,11 +8,6 @@ ignore:
         reason: Fix requires the Syncfusion 34.x major upgrade, which needs new version-specific license keys. Tracked as a separate task.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-02T00:00:00.000Z'
-  SNYK-JS-CSSOM-19964070:
-    - '*':
-        reason: No fix published. Transitive dependency of jest-environment-jsdom 29 (test environment only, not shipped). Fixed by moving to Jest 30/jsdom 26, which needs a test-setup migration (window.location redefinition) and rewrites all snapshot headers; planned as a separate PR.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-LEAFLET-16427276:
     - '*':
         reason: No fix published for leaflet 1.5.1. Needs evaluation of upgrading leaflet and its plugins; follow-up ticket required.
@@ -20,7 +15,7 @@ ignore:
         created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-PARSE5-22742152:
     - '*':
-        reason: Fix requires parse5 8.x, but jsdom 20 (via jest-environment-jsdom 29) requires parse5 7 at runtime. Test environment only. Resolved by the same Jest 30 upgrade planned as a separate PR.
+        reason: Fix requires parse5 8.x, but jsdom 26 (via jest-environment-jsdom 30) still requires parse5 ^7. Test environment only, not shipped.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-PICOMATCH-23050693:

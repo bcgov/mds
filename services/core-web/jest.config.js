@@ -14,7 +14,7 @@ module.exports = {
     url: "http://localhost",
     customExportConditions: [""],
   },
-  testEnvironment: "jest-environment-jsdom-global",
+  testEnvironment: "jest-environment-jsdom",
   setupFiles: ["./jest.polyfills.js", "jest-localstorage-mock", "jest-canvas-mock"],
   setupFilesAfterEnv: ["./src/setupTests.ts"],
   snapshotFormat: {
