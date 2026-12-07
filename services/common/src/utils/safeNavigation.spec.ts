@@ -32,4 +32,28 @@ describe("safeNavigation", () => {
     );
     open.mockRestore();
   });
+
+  it("navigates the current window when a new tab is not requested", () => {
+    // setupTests replaces window.location with a plain object, which has no assign()
+    const assign = jest.fn();
+    window.location.assign = assign;
+
+    navigateToSafeUrl("/file.csv");
+
+    expect(assign).toHaveBeenCalledWith(`${window.location.origin}/file.csv`);
+    delete (window.location as any).assign;
+  });
+
+  it("rejects URLs that cannot be parsed", () => {
+    expect(() => getSafeNavigationUrl("http://[")).toThrow("Invalid navigation URL");
+  });
+
+  it("ignores a configured origin that cannot be parsed", () => {
+    const { apiUrl } = ENVIRONMENT;
+    ENVIRONMENT.apiUrl = "http://[";
+
+    expect(getSafeNavigationUrl("/documents/1")).toBe(`${window.location.origin}/documents/1`);
+
+    ENVIRONMENT.apiUrl = apiUrl;
+  });
 });
