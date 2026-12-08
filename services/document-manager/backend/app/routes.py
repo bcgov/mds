@@ -1,4 +1,4 @@
-from flask_jwt_oidc.exceptions import AuthError
+from app.flask_jwt_oidc_local.exceptions import AuthError
 from flask import current_app
 from flask_restx import Resource
 
@@ -21,7 +21,7 @@ def register_routes(app):
     def jwt_oidc_auth_error_handler(error):
         return {
             'status': getattr(error, 'status_code', 401),
-            'message': str(error),
+            'message': (getattr(error, 'error', None) or {}).get('description') or str(error),
         }, getattr(error, 'status_code', 401)
 
     @api.errorhandler(Exception)
