@@ -245,6 +245,8 @@ const SpatialDocumentTable: FC<SpatialDocumentTableProps> = ({
         props: {
           title: "View Spatial Data",
           spatialDocuments,
+          validationChecks: record.validation_checks,
+          validationError: record.validation_error,
         },
         content: ViewSpatialDetailModal,
       })
@@ -303,133 +305,133 @@ const SpatialDocumentTable: FC<SpatialDocumentTableProps> = ({
     },
     ...(showBundleValidation
       ? [
-        {
-          key: "preview-shape",
-          label: "Preview Shape",
-          clickFunction: previewShape,
-        },
-        {
-          key: "details",
-          label: "Details",
-          clickFunction: openDetails,
-        },
-      ]
+          {
+            key: "preview-shape",
+            label: "Preview Shape",
+            clickFunction: previewShape,
+          },
+          {
+            key: "details",
+            label: "Details",
+            clickFunction: openDetails,
+          },
+        ]
       : []),
   ];
 
   const categoryColumn = categoryText
     ? [
-      {
-        key: "category",
-        title: "Category",
-        render: () => <div title="Category">{categoryText}</div>,
-      },
-    ]
+        {
+          key: "category",
+          title: "Category",
+          render: () => <div title="Category">{categoryText}</div>,
+        },
+      ]
     : [];
 
   const typeColumn = showBundleValidation
     ? [
-      {
-        key: "type",
-        title: "Type",
-        render: (_text, record) => (record.isParent ? getBundleType(record) : null),
-      },
-    ]
+        {
+          key: "type",
+          title: "Type",
+          render: (_text, record) => (record.isParent ? getBundleType(record) : null),
+        },
+      ]
     : [];
 
   const purposeColumn =
     purposeCodes?.length > 0
       ? [
-        {
-          key: "purposes",
-          title: purposeCodes.length === 1 ? purposeCodes[0].description : "Purpose",
-          render: (_text, record) => {
-            if (!record.isParent) {
-              return null;
-            }
-            return (
-              <div>
-                {purposeCodes.map((purpose) => {
-                  const checked = (record.purpose_codes || []).includes(
-                    purpose.spatial_bundle_purpose_code
-                  );
-                  return (
-                    <Checkbox
-                      key={purpose.spatial_bundle_purpose_code}
-                      checked={checked}
-                      disabled={!canEditPurposes}
-                      onChange={(e) =>
-                        togglePurpose(
-                          record,
-                          purpose.spatial_bundle_purpose_code,
-                          e.target.checked
-                        )
-                      }
-                    >
-                      {purpose.description}
-                    </Checkbox>
-                  );
-                })}
-              </div>
-            );
+          {
+            key: "purposes",
+            title: purposeCodes.length === 1 ? purposeCodes[0].description : "Purpose",
+            render: (_text, record) => {
+              if (!record.isParent) {
+                return null;
+              }
+              return (
+                <div>
+                  {purposeCodes.map((purpose) => {
+                    const checked = (record.purpose_codes || []).includes(
+                      purpose.spatial_bundle_purpose_code
+                    );
+                    return (
+                      <Checkbox
+                        key={purpose.spatial_bundle_purpose_code}
+                        checked={checked}
+                        disabled={!canEditPurposes}
+                        onChange={(e) =>
+                          togglePurpose(
+                            record,
+                            purpose.spatial_bundle_purpose_code,
+                            e.target.checked
+                          )
+                        }
+                      >
+                        {purpose.description}
+                      </Checkbox>
+                    );
+                  })}
+                </div>
+              );
+            },
           },
-        },
-      ]
+        ]
       : [];
 
   const validationColumn = showBundleValidation
     ? [
-      {
-        key: "validation",
-        title: "Validation",
-        render: (_text, record) => {
-          if (!record.isParent) {
-            return null;
-          }
-          const status = record.validation_status;
-          if (!status) {
-            return <Tag>Pending</Tag>;
-          }
-          const label = VALIDATION_LABEL[status] || status;
-          const reason = validationReason(record);
-          return (
-            <Tag color={VALIDATION_TAG_COLOR[status]} icon={VALIDATION_TAG_ICON[status]}>
-              {`${label}${reason}`}
-            </Tag>
-          );
+        {
+          key: "validation",
+          title: "Validation",
+          render: (_text, record) => {
+            if (!record.isParent) {
+              return null;
+            }
+            const status = record.validation_status;
+            if (!status) {
+              return <Tag>Pending</Tag>;
+            }
+            const label = VALIDATION_LABEL[status] || status;
+            const reason = validationReason(record);
+            return (
+              <Tag color={VALIDATION_TAG_COLOR[status]} icon={VALIDATION_TAG_ICON[status]}>
+                {`${label}${reason}`}
+              </Tag>
+            );
+          },
         },
-      },
-    ]
+      ]
     : [];
 
   const nameColumn = showBundleValidation
     ? {
-      key: "spatial_file",
-      title: "Spatial File",
-      render: (_text, record) => {
-        if (!record.isParent) {
-          return <div style={{ paddingLeft: NAME_COLUMN_INDENT }}>{record.document_name}</div>;
-        }
-        const prefix = record.isSingleFile ? "Single file" : "Shapefile bundle";
-        const extensions = (record.bundleFiles || [])
-          .map((f) => fileExtension(f.document_name))
-          .filter(Boolean);
-        const missing = (record.validation_checks?.missing_extensions || []).map((ext) =>
-          ext.startsWith(".") ? ext.toLowerCase() : `.${ext.toLowerCase()}`
-        );
-        const caption = bundleCaption(prefix, extensions, missing);
-        return (
-          <div style={{ paddingLeft: NAME_COLUMN_INDENT }}>
-            <div>{record.document_name || record.name}</div>
-            {caption && (
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {caption}
-              </Typography.Text>
-            )}
-          </div>
-        );
-      },
-    }
+        key: "spatial_file",
+        title: "Spatial File",
+        render: (_text, record) => {
+          if (!record.isParent) {
+            return <div style={{ paddingLeft: NAME_COLUMN_INDENT }}>{record.document_name}</div>;
+          }
+          const prefix = record.isSingleFile ? "Single file" : "Shapefile bundle";
+          const extensions = (record.bundleFiles || [])
+            .map((f) => fileExtension(f.document_name))
+            .filter(Boolean);
+          const missing = (record.validation_checks?.missing_extensions || []).map((ext) =>
+            ext.startsWith(".") ? ext.toLowerCase() : `.${ext.toLowerCase()}`
+          );
+          const caption = bundleCaption(prefix, extensions, missing);
+          return (
+            <div style={{ paddingLeft: NAME_COLUMN_INDENT }}>
+              <div>{record.document_name || record.name}</div>
+              {caption && (
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {caption}
+                </Typography.Text>
+              )}
+            </div>
+          );
+        },
+      }
     : renderTaggedColumn("document_name", "bundleSize", "File Name");
 
   const columns = [
@@ -441,9 +443,9 @@ const SpatialDocumentTable: FC<SpatialDocumentTableProps> = ({
     ...(showBundleValidation
       ? []
       : [
-        uploadDateColumn("upload_date", "Last Modified"),
-        uploadedByColumn("create_user", "Created By"),
-      ]),
+          uploadDateColumn("upload_date", "Last Modified"),
+          uploadedByColumn("create_user", "Created By"),
+        ]),
     renderActionsColumn({
       actions,
       recordActionsFilter,
