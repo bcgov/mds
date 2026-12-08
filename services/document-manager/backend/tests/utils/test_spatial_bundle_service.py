@@ -4,6 +4,11 @@ from unittest.mock import patch
 import pytest
 from app import create_app
 from app.config import TestConfig
+from app.docman.utils.spatial_validation import (
+    ValidationChecks,
+    can_verify_metadata,
+    evaluate_metadata,
+)
 from app.docman.utils.spatial_bundle_service import (
     VALIDATION_STATUS_INVALID,
     VALIDATION_STATUS_UNABLE_TO_VALIDATE,
@@ -94,23 +99,57 @@ class TestSpatialBundleServiceGrouping:
 
 class TestSpatialBundleServiceErrorMapping:
     def test_maps_bc_intersect_error(self):
-        checks = SpatialBundleService._map_geomark_error(
-            'Geomark must intersect the Province of British Columbia'
-        )
-        assert checks['in_bc'] is False
-        assert checks['bc_albers'] is None
+        checks = ValidationChecks()
+        checks.record_geomark_error('Geomark must intersect the Province of British Columbia')
+        assert checks.in_bc is False
+        assert checks.bc_albers is None
 
     def test_maps_out_of_area_error(self):
-        checks = SpatialBundleService._map_geomark_error(GEOMARK_OUT_OF_AREA_ERROR)
-        assert checks['bc_albers'] is False
-        assert checks['in_bc'] is None
+        checks = ValidationChecks()
+        checks.record_geomark_error(GEOMARK_OUT_OF_AREA_ERROR)
+        assert checks.bc_albers is False
+        assert checks.in_bc is None
 
     def test_unreadable_file_is_not_reported_as_a_projection_failure(self):
-        checks = SpatialBundleService._map_geomark_error(
+        checks = ValidationChecks()
+        checks.record_geomark_error(
             'Unable to read geometry. Check the file is a valid format=KML - Google Earth file.'
         )
-        assert checks['bc_albers'] is None
-        assert checks['in_bc'] is None
+        assert checks.bc_albers is None
+        assert checks.in_bc is None
+
+
+class TestMetadataRules:
+    def test_quality_findings_are_warnings_and_validity_findings_are_errors(self):
+        warnings, errors = evaluate_metadata({
+            'isValid': False,
+            'validationError': 'Self-intersection',
+            'isSimple': False,
+            'isRobust': False,
+            'area': 0,
+        })
+        assert warnings == ['Geometry is not simple.', 'Geometry is not robust.']
+        assert errors == ['Self-intersection', 'Total geometry area must be greater than 0.']
+
+    def test_clean_metadata_has_no_findings(self):
+        assert evaluate_metadata({'isValid': True, 'isSimple': True, 'area': 5}) == ([], [])
+
+    @pytest.mark.parametrize('metadata,expected', [
+        (None, False),
+        ({}, False),
+        ({'isValid': True}, False),
+        ({'isValid': True, 'area': 1}, True),
+        ({'isValid': False}, True),
+    ])
+    def test_can_verify_metadata(self, metadata, expected):
+        assert can_verify_metadata(metadata) is expected
+
+    def test_checks_to_dict_keeps_geomark_metadata_and_omits_unset_optional_keys(self):
+        checks = ValidationChecks(in_bc=True, metadata={'isValid': True})
+        result = checks.to_dict()
+        assert result['isValid'] is True
+        assert result['in_bc'] is True
+        assert 'source_srid' not in result
 
 
 class TestSpatialBundleServiceProcess:
@@ -150,6 +189,9 @@ class TestSpatialBundleServiceProcess:
         mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {
             'id': 'gm-test',
             'url': 'https://example/gm-test',
+            'srid': '3005',
+            'source_srid': '3005',
+            'source_bc_albers': True,
         }
         mock_geomark.return_value.fetch_geomark_metadata.return_value = {
             'geometryType': 'Polygon',
@@ -157,6 +199,8 @@ class TestSpatialBundleServiceProcess:
             'minY': 2,
             'maxX': 3,
             'maxY': 4,
+            'area': 10,
+            'isValid': True,
         }
 
         result = SpatialBundleService.process_document_group(docs, name='b', blocking=False)
@@ -272,6 +316,7 @@ class TestSpatialBundleServiceProcess:
         mock_geomark.return_value.fetch_geomark_metadata.return_value = {
             'isValid': False,
             'validationError': 'Self-intersection',
+            'area': 1,
         }
 
         result = SpatialBundleService.process_document_group(docs, name='b', blocking=False)
@@ -305,7 +350,10 @@ class TestSpatialBundleServiceProcess:
     ):
         bundle, docs = self._bundled_docs()
         mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-fresh'}
-        mock_geomark.return_value.fetch_geomark_metadata.return_value = {}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {
+            'area': 100,
+            'isValid': True,
+        }
 
         results = SpatialBundleService.process_all_spatial_documents(docs, blocking=False)
 
@@ -397,3 +445,99 @@ class TestSpatialBundleServiceProcess:
         assert result['validation_checks']['in_bc'] is False
         assert result['validation_error'] == (
             'Geomark must intersect the Province of British Columbia')
+
+    @patch('app.docman.utils.spatial_bundle_service.GeomarkHelper')
+    @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
+    @patch('app.docman.utils.spatial_bundle_service.db')
+    @patch('app.docman.utils.spatial_bundle_service.os.path.exists', return_value=True)
+    @patch('app.docman.utils.spatial_bundle_service.os.path.getsize', return_value=100)
+    @patch('app.docman.utils.spatial_bundle_service.os.makedirs')
+    def test_non_albers_projection_is_a_warning(
+        self, _makedirs, _getsize, _exists, _mock_db, _mock_upload, mock_geomark
+    ):
+        docs = [_doc(f'b.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
+        mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {
+            'id': 'gm-utm',
+            'srid': '32610',
+            'source_srid': '32610',
+            'source_bc_albers': False,
+        }
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {
+            'area': 100,
+            'isValid': True,
+        }
+
+        result = SpatialBundleService.process_document_group(docs, blocking=False)
+
+        assert result['validation_status'] == VALIDATION_STATUS_VALID
+        assert result['validation_checks']['bc_albers'] is False
+        assert result['validation_checks']['warnings'] == [
+            'BC Albers (EPSG:3005) is preferred; this file uses EPSG:32610.'
+        ]
+
+    @patch('app.docman.utils.spatial_bundle_service.GeomarkHelper')
+    @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
+    @patch('app.docman.utils.spatial_bundle_service.db')
+    @patch('app.docman.utils.spatial_bundle_service.os.path.exists', return_value=True)
+    @patch('app.docman.utils.spatial_bundle_service.os.path.getsize', return_value=100)
+    @patch('app.docman.utils.spatial_bundle_service.os.makedirs')
+    def test_zero_total_area_is_blocking(
+        self, _makedirs, _getsize, _exists, _mock_db, _mock_upload, mock_geomark
+    ):
+        docs = [_doc(f'line.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
+        mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-line'}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {
+            'geometryType': 'LineString',
+            'area': 0,
+            'isValid': True,
+        }
+
+        result = SpatialBundleService.process_document_group(docs, blocking=False)
+
+        assert result['validation_status'] == VALIDATION_STATUS_INVALID
+        assert result['validation_checks']['total_area_gt_0'] is False
+        assert result['validation_error'] == 'Total geometry area must be greater than 0.'
+
+    @patch('app.docman.utils.spatial_bundle_service.GeomarkHelper')
+    @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
+    @patch('app.docman.utils.spatial_bundle_service.db')
+    @patch('app.docman.utils.spatial_bundle_service.os.path.exists', return_value=True)
+    @patch('app.docman.utils.spatial_bundle_service.os.path.getsize', return_value=100)
+    @patch('app.docman.utils.spatial_bundle_service.os.makedirs')
+    def test_noncritical_geometry_quality_checks_are_warnings(
+        self, _makedirs, _getsize, _exists, _mock_db, _mock_upload, mock_geomark
+    ):
+        docs = [_doc(f'b.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
+        mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-test'}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {
+            'area': 100,
+            'isValid': True,
+            'isSimple': False,
+            'isRobust': False,
+        }
+
+        result = SpatialBundleService.process_document_group(docs, blocking=False)
+
+        assert result['validation_status'] == VALIDATION_STATUS_VALID
+        assert result['validation_checks']['warnings'] == [
+            'Geometry is not simple.',
+            'Geometry is not robust.',
+        ]
+
+    @patch('app.docman.utils.spatial_bundle_service.GeomarkHelper')
+    @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
+    @patch('app.docman.utils.spatial_bundle_service.db')
+    @patch('app.docman.utils.spatial_bundle_service.os.path.exists', return_value=True)
+    @patch('app.docman.utils.spatial_bundle_service.os.path.getsize', return_value=100)
+    @patch('app.docman.utils.spatial_bundle_service.os.makedirs')
+    def test_missing_area_or_validity_is_unable_to_validate(
+        self, _makedirs, _getsize, _exists, _mock_db, _mock_upload, mock_geomark
+    ):
+        docs = [_doc(f'b.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
+        mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-test'}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {'area': 10}
+
+        result = SpatialBundleService.process_document_group(docs, blocking=False)
+
+        assert result['validation_status'] == VALIDATION_STATUS_UNABLE_TO_VALIDATE
+        assert result['validation_checks']['total_area_gt_0'] is None

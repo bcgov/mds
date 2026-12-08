@@ -25,6 +25,8 @@ boto3==1.28.15
 celery==5.3.1
 kombu==5.6.2
 numpy==1.26.4
+pyshp==3.1.13
+pyproj==3.7.2
 flower==2.0.0
 
 requests-mock==1.12.1
