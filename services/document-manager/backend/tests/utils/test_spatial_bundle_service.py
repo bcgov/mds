@@ -5,17 +5,17 @@ import pytest
 import requests
 from app import create_app
 from app.config import TestConfig
-from app.docman.utils.spatial_validation import (
-    TEMPORARY_FAILURE_MESSAGE,
-    ValidationChecks,
-    can_verify_metadata,
-    evaluate_metadata,
-)
 from app.docman.utils.spatial_bundle_service import (
     VALIDATION_STATUS_INVALID,
     VALIDATION_STATUS_UNABLE_TO_VALIDATE,
     VALIDATION_STATUS_VALID,
     SpatialBundleService,
+)
+from app.docman.utils.spatial_validation import (
+    TEMPORARY_FAILURE_MESSAGE,
+    ValidationChecks,
+    can_verify_metadata,
+    evaluate_metadata,
 )
 from werkzeug.exceptions import BadRequest
 
