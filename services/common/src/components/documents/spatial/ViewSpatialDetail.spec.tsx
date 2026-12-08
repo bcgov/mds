@@ -44,6 +44,28 @@ describe("ViewSpatialDetail", () => {
     expect(container).toMatchSnapshot();
   });
 
+  it("shows the stored validation checks", () => {
+    render(
+      <ReduxWrapper
+        initialState={{
+          ...initialState,
+          [spatialDataReducerType]: {
+            ...initialState[spatialDataReducerType],
+            spatialBundle: {
+              ...spatialBundles[0],
+              validation_checks: { in_bc: true, bc_albers: false, warnings: ["Use BC Albers"] },
+            },
+          },
+        }}
+      >
+        <ViewSpatialDetail spatialDocuments={spatialBundles[0].bundleFiles} />
+      </ReduxWrapper>
+    );
+    expect(screen.getByText("Validation Checks")).toBeInTheDocument();
+    expect(screen.getByText("Location is within BC")).toBeInTheDocument();
+    expect(screen.getByText("Use BC Albers")).toBeInTheDocument();
+  });
+
   it("renders GeoMark geometry with the existing map component", async () => {
     const store = {
       getState: () => initialState,
