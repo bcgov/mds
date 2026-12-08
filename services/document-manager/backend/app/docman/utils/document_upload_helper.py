@@ -421,8 +421,10 @@ class DocumentUploadHelper:
     def complete_bundle_upload(cls, bundle_document_guids, name):
         from app.docman.utils.spatial_bundle_service import SpatialBundleService
 
+        # Validation failures are returned in the payload (not raised) so the client can show
+        # which checks passed or failed, and still render the map when a geometry exists.
         result = SpatialBundleService.process_document_guids(
-            bundle_document_guids, name=name, blocking=True)
+            bundle_document_guids, name=name, blocking=False)
 
         current_app.logger.info(f'Completed bundle upload: {result.get("geomark_id")}')
         return {

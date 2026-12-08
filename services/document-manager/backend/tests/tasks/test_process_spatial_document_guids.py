@@ -76,7 +76,10 @@ class TestProcessSpatialDocumentGuids:
         documents = [_doc('area.kml')]
         mock_document.query.filter.return_value.all.return_value = documents
         mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-kml'}
-        mock_geomark.return_value.fetch_geomark_metadata.return_value = {}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {
+            'isValid': True,
+            'area': 10,
+        }
         mock_sync.return_value = {'bundle_id': 1}
 
         result = _run(documents)
@@ -103,7 +106,10 @@ class TestProcessSpatialDocumentGuids:
         documents = [_doc(f'boundary.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
         mock_document.query.filter.return_value.all.return_value = documents
         mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-shp'}
-        mock_geomark.return_value.fetch_geomark_metadata.return_value = {}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = {
+            'isValid': True,
+            'area': 10,
+        }
         mock_sync.return_value = {'bundle_id': 2}
 
         result = _run(documents)
