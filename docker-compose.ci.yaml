@@ -150,6 +150,32 @@ services:
     ports:
       - 3030:3030
 
+  ####################### Document Manager Test Definitions #######################
+  # Docman tests create their own schema with db.create_all(), so an empty database is enough
+  docman-postgres:
+    image: postgres:16-bookworm
+    environment:
+      - POSTGRES_USER=docman
+      - POSTGRES_PASSWORD=docman_pass
+      - POSTGRES_DB=mds_test
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "docman", "-d", "mds_test" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  docman-backend:
+    user: root:root
+    build:
+      context: services/document-manager/backend
+      dockerfile: Dockerfile.ci
+    env_file: services/document-manager/backend/.env-example
+    environment:
+      - DB_HOST=docman-postgres
+    depends_on:
+      docman-postgres:
+        condition: service_healthy
+
 ####################### Networks Definition ######################
 networks:
   default:
