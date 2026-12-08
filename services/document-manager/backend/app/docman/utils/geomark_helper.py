@@ -11,12 +11,12 @@ from dataclasses import dataclass
 from typing import Optional
 
 import requests
-from app.docman.utils.shapefile_simplifier import (
+from app.docman.utils.shapefile_reproject import (
     UTM_10N_WGS84_SRID,
     WGS84_SRID,
     reproject_utm10n_to_wgs84,
-    simplify_shpz_if_needed,
 )
+from app.docman.utils.shapefile_simplifier import simplify_shpz_if_needed
 from flask import current_app
 from requests_toolbelt import MultipartEncoder
 from werkzeug.exceptions import InternalServerError

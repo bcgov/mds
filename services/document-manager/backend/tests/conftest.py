@@ -1,6 +1,8 @@
 import uuid
-import pytest
 from datetime import datetime, timedelta
+
+import pytest
+from sqlalchemy.orm import scoped_session, sessionmaker
 
 from app import create_app
 from app.config import TestConfig
@@ -63,8 +65,8 @@ def db_session(test_client):
     conn = db.engine.connect()
     txn = conn.begin()
 
-    options = dict(bind=conn, binds={})
-    sess = db.create_scoped_session(options=options)
+    original_session = db.session
+    sess = scoped_session(sessionmaker(bind=conn))
     db.session = sess
 
     for factory in FACTORY_LIST:
@@ -75,3 +77,4 @@ def db_session(test_client):
     sess.remove()
     txn.rollback()
     conn.close()
+    db.session = original_session

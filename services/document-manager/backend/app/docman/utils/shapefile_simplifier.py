@@ -1,16 +1,14 @@
-import io
 import math
-import os
-import shutil
-import tempfile
-import zipfile
 
 import shapefile
+from app.docman.utils.shpz_io import InvalidShpz, read_shpz, rewrite_shpz, serialize_shapes
 from flask import current_app
 
 # Geomark rejects geometries with more than 20,000 vertices.
 GEOMARK_MAX_VERTICES = 20000
+# Simplification aims below the hard limit to leave some headroom.
 TARGET_VERTICES = 19000
+INITIAL_TOLERANCE_RATIO = 1e-4  # of the bbox's largest dimension
 MAX_ITERATIONS = 40
 
 POLYGON_TYPES = {shapefile.POLYGON, shapefile.POLYGONZ, shapefile.POLYGONM}
@@ -18,7 +16,22 @@ POLYLINE_TYPES = {shapefile.POLYLINE, shapefile.POLYLINEZ, shapefile.POLYLINEM}
 
 
 def _douglas_peucker(points, tolerance):
-    """Indices of the points to keep; the first and last point are always kept."""
+    """Indices of the points to keep; the first and last point are always kept.
+
+    Douglas-Peucker line simplification
+    (https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm):
+
+    1. Draw a straight line from the first to the last point of a run of points.
+    2. Find the point farthest (perpendicular distance) from that line.
+    3. If it is farther than `tolerance`, keep it and repeat steps 1-3 on the two
+       sub-runs either side of it; otherwise every point in between is dropped.
+
+    The result never deviates from the original by more than `tolerance` (in the
+    coordinates' units), so a larger tolerance removes more vertices. This is
+    implemented iteratively with an explicit stack to avoid recursion limits on
+    large rings. If the first and last point coincide (a closed ring), the line has
+    zero length and distance falls back to the straight-line distance from that point.
+    """
     count = len(points)
     keep = [False] * count
     keep[0] = keep[-1] = True
@@ -75,27 +88,38 @@ def _simplify_shape(shape, shape_type, tolerance):
     )
 
 
+
+
 def _vertex_count(shapes):
     return sum(len(s.points) for s in shapes)
+
+
+def simplify_to_limit(shapes, shape_type, bbox, target=TARGET_VERTICES):
+    """Douglas-Peucker with a tolerance (in the data's units) that doubles until the shapes fit.
+
+    Returns (simplified_shapes, tolerance), or (None, tolerance) if the target was not reached.
+    """
+    tolerance = max(bbox[2] - bbox[0], bbox[3] - bbox[1]) * INITIAL_TOLERANCE_RATIO or 1e-9
+    for _ in range(MAX_ITERATIONS):
+        simplified = [_simplify_shape(s, shape_type, tolerance) for s in shapes]
+        if _vertex_count(simplified) <= target:
+            return simplified, tolerance
+        tolerance *= 2
+    return None, tolerance
 
 
 def simplify_shpz_if_needed(file_path, max_vertices=TARGET_VERTICES):
     """Reduce a zipped shapefile in place when it has too many vertices for Geomark.
 
-    Uses Douglas-Peucker with a tolerance (in the file's units) that doubles until the
-    vertex count fits. Z/M values of the retained vertices are preserved, and the .dbf,
-    .prj and other members are left untouched. Returns True if the file was modified.
+    Z/M values of the retained vertices are preserved, and the .dbf, .prj and other members
+    are left untouched. Returns True only if the file was modified; if the vertex target
+    cannot be reached the file is left as is (Geomark will report the limit itself).
     """
     try:
-        with zipfile.ZipFile(file_path) as zf:
-            names = {os.path.splitext(n)[1].lower(): n for n in zf.namelist()}
-            if '.shp' not in names or '.shx' not in names:
-                return False
-            shp_bytes, shx_bytes = zf.read(names['.shp']), zf.read(names['.shx'])
-    except zipfile.BadZipFile:
+        reader, _ = read_shpz(file_path)
+    except InvalidShpz:
         return False
 
-    reader = shapefile.Reader(shp=io.BytesIO(shp_bytes), shx=io.BytesIO(shx_bytes))
     shape_type = reader.shapeType
     if shape_type not in POLYGON_TYPES | POLYLINE_TYPES:
         return False
@@ -105,99 +129,17 @@ def simplify_shpz_if_needed(file_path, max_vertices=TARGET_VERTICES):
     if original_count <= GEOMARK_MAX_VERTICES:
         return False
 
-    bbox = reader.bbox
-    tolerance = max(bbox[2] - bbox[0], bbox[3] - bbox[1]) * 1e-6 or 1e-9
-    simplified = shapes
-    for _ in range(MAX_ITERATIONS):
-        simplified = [_simplify_shape(s, shape_type, tolerance) for s in shapes]
-        if _vertex_count(simplified) <= max_vertices:
-            break
-        tolerance *= 2
+    simplified, tolerance = simplify_to_limit(shapes, shape_type, reader.bbox, max_vertices)
+    if simplified is None:
+        current_app.logger.warning(
+            f'Unable to simplify shapefile below {max_vertices} vertices '
+            f'(started at {original_count}, final tolerance {tolerance})')
+        return False
 
-    shp_out, shx_out = io.BytesIO(), io.BytesIO()
-    writer = shapefile.Writer(shp=shp_out, shx=shx_out, dbf=io.BytesIO(), shapeType=shape_type)
-    writer.field('_', 'C', size=1)
-    for shape in simplified:
-        writer.shape(shape)
-        writer.record('')
-    writer.close()
-
-    fd, tmp_path = tempfile.mkstemp(suffix='.shpz')
-    os.close(fd)
-    try:
-        with zipfile.ZipFile(file_path) as zin, \
-                zipfile.ZipFile(tmp_path, 'w', zipfile.ZIP_DEFLATED) as zout:
-            for item in zin.infolist():
-                if item.filename == names['.shp']:
-                    zout.writestr(item.filename, shp_out.getvalue())
-                elif item.filename == names['.shx']:
-                    zout.writestr(item.filename, shx_out.getvalue())
-                else:
-                    zout.writestr(item, zin.read(item.filename))
-        shutil.move(tmp_path, file_path)
-    finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+    shp_bytes, shx_bytes = serialize_shapes(shape_type, simplified)
+    rewrite_shpz(file_path, {'.shp': shp_bytes, '.shx': shx_bytes})
 
     current_app.logger.warning(
         f'Simplified shapefile from {original_count} to {_vertex_count(simplified)} '
         f'vertices (tolerance {tolerance}) to satisfy Geomark vertex limit')
-    return True
-
-
-# WGS 84 / UTM zone 10N is not a Geomark-supported SRID. It shares the WGS 84 datum with
-# EPSG:4326, so the temporary validation copy is expressed in 4326 (no datum shift).
-UTM_10N_WGS84_SRID = '32610'
-WGS84_SRID = '4326'
-
-
-def reproject_utm10n_to_wgs84(file_path):
-    """Rewrite the temporary validation copy from EPSG:32610 to EPSG:4326 (XY only)."""
-    from pyproj import CRS, Transformer
-
-    with zipfile.ZipFile(file_path) as zf:
-        names = {os.path.splitext(n)[1].lower(): n for n in zf.namelist()}
-        shp_bytes, shx_bytes = zf.read(names['.shp']), zf.read(names['.shx'])
-
-    reader = shapefile.Reader(shp=io.BytesIO(shp_bytes), shx=io.BytesIO(shx_bytes))
-    shape_type = reader.shapeType
-    transformer = Transformer.from_crs(32610, 4326, always_xy=True)
-
-    shp_out, shx_out = io.BytesIO(), io.BytesIO()
-    writer = shapefile.Writer(shp=shp_out, shx=shx_out, dbf=io.BytesIO(), shapeType=shape_type)
-    writer.field('_', 'C', size=1)
-    for shape in reader.shapes():
-        points = [transformer.transform(x, y) for x, y in shape.points]
-        writer.shape(shapefile.Shape(
-            shapeType=shape_type,
-            points=points,
-            parts=shape.parts,
-            z=getattr(shape, 'z', None) or None,
-            m=getattr(shape, 'm', None) or None,
-        ))
-        writer.record('')
-    writer.close()
-
-    prj_wkt = CRS.from_epsg(4326).to_wkt(version='WKT1_ESRI')
-    fd, tmp_path = tempfile.mkstemp(suffix='.shpz')
-    os.close(fd)
-    try:
-        with zipfile.ZipFile(file_path) as zin, \
-                zipfile.ZipFile(tmp_path, 'w', zipfile.ZIP_DEFLATED) as zout:
-            for item in zin.infolist():
-                ext = os.path.splitext(item.filename)[1].lower()
-                if ext == '.shp':
-                    zout.writestr(item.filename, shp_out.getvalue())
-                elif ext == '.shx':
-                    zout.writestr(item.filename, shx_out.getvalue())
-                elif ext == '.prj':
-                    zout.writestr(item.filename, prj_wkt)
-                else:
-                    zout.writestr(item, zin.read(item.filename))
-        shutil.move(tmp_path, file_path)
-    finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-
-    current_app.logger.info('Re-expressed temporary validation copy from EPSG:32610 to EPSG:4326')
     return True

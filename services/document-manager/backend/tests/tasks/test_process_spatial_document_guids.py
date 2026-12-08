@@ -23,16 +23,20 @@ _SERVICE_PATH = 'app.docman.utils.spatial_bundle_service'
 
 
 @pytest.fixture(scope='module')
-def app_context():
+def task_app():
+    return create_app(TestConfig)
+
+
+@pytest.fixture
+def app_context(task_app):
     """The task runs on a worker, so it needs an app context but no request context."""
-    ctx = create_app(TestConfig).app_context()
-    ctx.push()
-    yield
-    ctx.pop()
+    with task_app.app_context():
+        yield
 
 
-def _doc(name, guid=None, path=None):
+def _doc(name, guid=None, path=None, document_id=None):
     return SimpleNamespace(
+        document_id=document_id,
         file_display_name=name,
         document_guid=guid or name,
         document_bundle_guid=None,
@@ -185,15 +189,16 @@ class TestApplicationDocumentsForSpatialProcessing:
     @patch(f'{_TASK_PATH}.ImportNowSubmissionDocumentsJob')
     def test_includes_imported_and_manually_uploaded_documents(
             self, mock_import_job, mock_document, app_context):
-        imported = _doc('imported.kml', guid='imported-guid')
-        manually_uploaded = _doc('manual.kml', guid='manual-guid')
+        imported = _doc('imported.kml', guid='imported-guid', document_id=1)
+        manually_uploaded = _doc('manual.kml', guid='manual-guid', document_id=2)
         import_job = SimpleNamespace(
             import_now_submission_documents=[
                 SimpleNamespace(document_id=1, document=imported)
             ]
         )
         mock_import_job.find_by_now_application_guid.return_value = [import_job]
-        mock_document.query.filter.return_value.all.return_value = [manually_uploaded]
+        # The imported document is also returned by the guid lookup; it must not be duplicated.
+        mock_document.query.filter.return_value.all.return_value = [imported, manually_uploaded]
 
         documents = application_documents_for_spatial_processing(
             'application-guid', ['imported-guid', 'manual-guid'])
