@@ -9,9 +9,18 @@ from app.docman.resources.document import (
     check_upload_authorization,
 )
 from app.docman.resources.document_upload_resource import DocumentUploadResource
+
+<<<<<<< HEAD
 from app.docman.resources.document_version_list_resource import (
     DocumentVersionListResource,
 )
+
+=======
+from app.docman.resources.document_version_list_resource import (
+    DocumentVersionListResource,
+)
+
+>>>>>>> 01e5e14e6 (MDS-7090 Upgrade docman to Flask 3.1 and fix test suite)
 from app.docman.resources.document_version_resource import DocumentVersionResource
 from app.docman.resources.tusd_hooks import TusdHooks
 from app.utils.access_decorators import DOCUMENT_UPLOAD_ROLES, VIEW_ALL
