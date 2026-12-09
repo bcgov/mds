@@ -41,6 +41,7 @@ def auth_headers(app):
     admin_only_auth_token = _jwt.create_jwt(ADMIN_ONLY_AUTH_CLAIMS, TOKEN_HEADER)
     proponent_only_auth_token = _jwt.create_jwt(PROPONENT_ONLY_AUTH_CLAIMS, TOKEN_HEADER)
     nros_vfcbc_only_auth_token = _jwt.create_jwt(NROS_VFCBC_AUTH_CLAIMS, TOKEN_HEADER)
+    mineshare_auth_token = _jwt.create_jwt(MINESHARE_AUTH_CLAIMS, TOKEN_HEADER)
     core_edit_parties_only_auth_token = _jwt.create_jwt(CORE_EDIT_PARTIES_AUTH_CLAIMS, TOKEN_HEADER)
     incorrect_aud_auth_token = _jwt.create_jwt(FULL_AUTH_CLAIMS | {'aud': 'invalid_aud'}, TOKEN_HEADER)
     incorrect_iss_auth_token = _jwt.create_jwt(FULL_AUTH_CLAIMS | {'iss': 'invalid_iss'}, TOKEN_HEADER)
@@ -68,6 +69,9 @@ def auth_headers(app):
         },
         'nros_vfcbc_auth_header': {
             'Authorization': 'Bearer ' + nros_vfcbc_only_auth_token
+        },
+        'mineshare_auth_header': {
+            'Authorization': 'Bearer ' + mineshare_auth_token
         },
         'core_edit_parties_only_auth_header': {
             'Authorization': 'Bearer ' + core_edit_parties_only_auth_token

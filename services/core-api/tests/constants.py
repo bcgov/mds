@@ -108,6 +108,19 @@ NROS_VFCBC_AUTH_CLAIMS = {
     "client_roles": ["core_edit_submissions"]
 }
 
+MINESHARE_AUTH_CLAIMS = {
+    "iss": "test_issuer",
+    "sub": "43e6a245-0bf7-4ccf-9bd0-e7fb85fd18cc",
+    "aud": "test_audience",
+    "exp": 21531718745,
+    "iat": 1531718745,
+    "jti": "flask-jwt-oidc-test-support",
+    "typ": "Bearer",
+    "preferred_username": "test-mineshare-client",
+    "username": "test-mineshare-client",
+    "client_roles": ["core_mineshare"]
+}
+
 CORE_EDIT_PARTIES_AUTH_CLAIMS = {
     "iss": "test_issuer",
     "sub": "43e6a245-0bf7-4ccf-9bd0-e7fb85fd18cc",

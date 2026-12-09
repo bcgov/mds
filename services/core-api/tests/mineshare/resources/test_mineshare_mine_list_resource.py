@@ -12,7 +12,7 @@ URL = '/mineshare/mines'
 
 
 def _get(test_client, auth_headers, query=''):
-    get_resp = test_client.get(f'{URL}?{query}', headers=auth_headers['full_auth_header'])
+    get_resp = test_client.get(f'{URL}?{query}', headers=auth_headers['mineshare_auth_header'])
     return get_resp.status_code, json.loads(get_resp.data.decode())
 
 
@@ -37,6 +37,11 @@ def _amendment(mine, permit, **kwargs):
 def _permittee(mine, permit, party, **kwargs):
     return MinePartyAppointmentFactory(
         mine=mine, permittee=True, permit_id=permit.permit_id, party=party, **kwargs)
+
+
+def test_get_without_mineshare_role_returns_403(test_client, db_session, auth_headers):
+    get_resp = test_client.get(f'{URL}?mine_no=1000001', headers=auth_headers['full_auth_header'])
+    assert get_resp.status_code == 403
 
 
 def test_get_without_filters_returns_400(test_client, db_session, auth_headers):
@@ -133,7 +138,8 @@ def test_get_by_lat_long_exact(test_client, db_session, auth_headers):
 
 def test_get_by_invalid_lat_long_returns_400(test_client, db_session, auth_headers):
     for query in ['latitude=49', 'latitude=abc&longitude=-123',
-                  'latitude=49&latitude=50&longitude=-123']:
+                  'latitude=49&latitude=50&longitude=-123', 'latitude=NaN&longitude=-123',
+                  'latitude=49&longitude=-Infinity']:
         status_code, _ = _get(test_client, auth_headers, query)
         assert status_code == 400, query
 
@@ -160,6 +166,14 @@ def test_get_excludes_deleted_mines_unless_requested(test_client, db_session, au
     assert _mine_nos(get_data) == ['1000001', '1000002']
     assert [record['deleted_ind'] for record in get_data['records']] == [False, True]
 
+    # Case-insensitive, e.g. a .NET client sends True
+    status_code, get_data = _get(test_client, auth_headers,
+                                 'mine_name=mineshare&include_deleted=True')
+    assert _mine_nos(get_data) == ['1000001', '1000002']
+
+    status_code, _ = _get(test_client, auth_headers, 'mine_name=mineshare&include_deleted=yes')
+    assert status_code == 400
+
 
 def test_get_sorts_by_mine_no_and_pages(test_client, db_session, auth_headers):
     _mine('1000003')
@@ -176,18 +190,36 @@ def test_get_sorts_by_mine_no_and_pages(test_client, db_session, auth_headers):
 
 
 def test_get_caps_per_page(test_client, db_session, auth_headers):
-    _mine('1000001')
+    # More mines than the cap, as items_per_page shrinks to the total when there are fewer
+    for mine_no in range(1000001, 1000001 + MAX_PER_PAGE + 1):
+        _mine(str(mine_no))
 
     status_code, get_data = _get(test_client, auth_headers,
                                  f'mine_name=mineshare&per_page={MAX_PER_PAGE + 1}')
     assert status_code == 200
-    assert get_data['total'] == 1
+    assert get_data['items_per_page'] == MAX_PER_PAGE
+    assert len(get_data['records']) == MAX_PER_PAGE
+    assert get_data['total'] == MAX_PER_PAGE + 1
 
 
 def test_get_with_invalid_page_returns_400(test_client, db_session, auth_headers):
-    for query in ['mine_name=mineshare&page=0', 'mine_name=mineshare&per_page=0']:
+    for query in [
+            'mine_name=mineshare&page=0', 'mine_name=mineshare&per_page=0',
+            'mine_name=mineshare&page=abc', 'mine_name=mineshare&per_page=abc',
+            'mine_name=mineshare&page=1&page=2', 'mine_name=mineshare&per_page=1&per_page=2',
+            'mine_name=mineshare&include_deleted=true&include_deleted=false'
+    ]:
         status_code, _ = _get(test_client, auth_headers, query)
         assert status_code == 400, query
+
+
+def test_get_with_unknown_param_returns_400(test_client, db_session, auth_headers):
+    _mine('1000001')
+
+    # A misspelled filter would otherwise be ignored and widen the results
+    status_code, get_data = _get(test_client, auth_headers, 'mine_name=mineshare&permitee_name=acme')
+    assert status_code == 400
+    assert 'Unknown parameter(s): permitee_name' in get_data['message']
 
 
 def test_get_returns_permit_details(test_client, db_session, auth_headers):
@@ -223,6 +255,40 @@ def test_get_returns_permit_details(test_client, db_session, auth_headers):
         'permittee_name': 'Acme Mining Ltd',
         'bc_registration_number': 'BC1234567',
     }]
+
+
+def test_get_permit_without_permittee_returns_nulls(test_client, db_session, auth_headers):
+    mine = _mine('1000001')
+    _permit(mine, permit_status_code='O')
+
+    status_code, get_data = _get(test_client, auth_headers, 'mine_no=1000001')
+    assert status_code == 200
+    permit_record = get_data['records'][0]['permits'][0]
+    assert permit_record['permittee_name'] is None
+    assert permit_record['bc_registration_number'] is None
+
+
+def test_get_permit_dates_with_null_issue_date(test_client, db_session, auth_headers):
+    mine = _mine('1000001')
+    permit = _permit(mine, permit_status_code='O')
+    _amendment(mine, permit, issue_date=date(2001, 1, 1), authorization_end_date=date(2030, 1, 1))
+    _amendment(mine, permit, issue_date=date(2010, 1, 1), authorization_end_date=date(2040, 1, 1))
+    # Sorted as newest, like Permit._all_permit_amendments
+    _amendment(mine, permit, issue_date=None, authorization_end_date=date(2050, 1, 1))
+
+    status_code, get_data = _get(test_client, auth_headers, 'mine_no=1000001')
+    assert status_code == 200
+    permit_record = get_data['records'][0]['permits'][0]
+    assert permit_record['first_issued_date'] == '2001-01-01'
+    assert permit_record['authorization_end_date'] == '2050-01-01'
+
+    # The date filters use the same amendments as the response
+    for query in [
+            'first_issued_date_from=2001-01-01&first_issued_date_to=2001-01-01',
+            'authorization_end_date_from=2050-01-01&authorization_end_date_to=2050-01-01'
+    ]:
+        status_code, get_data = _get(test_client, auth_headers, query)
+        assert _mine_nos(get_data) == ['1000001'], query
 
 
 def test_get_by_permit_no_partial_and_repeatable(test_client, db_session, auth_headers):

@@ -585,7 +585,7 @@ from app.api.utils.access_decorators import (
     MANAGE_ORGBOOK,
     MINE_ADMIN,
     MINE_EDIT,
-    MINESHARE_EAO,
+    MINESHARE,
     MINESPACE_PROPONENT,
     VIEW_ALL,
 )
@@ -781,8 +781,7 @@ EXPECTED_AUTH_TABLE = [
         (MineReportSubmissionStatusResource, 'get', [VIEW_ALL]),
         (MineResource, "get", [VIEW_ALL, MINESPACE_PROPONENT]),
         (MineResource, "put", [MINE_EDIT, MINESPACE_PROPONENT]),
-        # TODO MDS-7089: remove VIEW_ALL once the MINESHARE_EAO role exists in Keycloak
-        (MineshareMineListResource, 'get', [VIEW_ALL, MINESHARE_EAO]),
+        (MineshareMineListResource, 'get', [MINESHARE]),
         (MinespaceUserListResource, 'post', [MINE_ADMIN]),
         (MinespaceUserMineListResource, 'post', [MINE_ADMIN]),
         (MinespaceUserMineResource, 'delete', [MINE_ADMIN]),

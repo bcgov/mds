@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from flask import request
@@ -19,7 +20,7 @@ from app.api.parties.party.models.party import Party
 from app.api.parties.party.models.party_bc_registration import PartyBCRegistration
 from app.api.parties.party_appt.models.mine_party_appt import MinePartyAppointment
 from app.api.mineshare.response_models import MINESHARE_MINE_LIST_MODEL
-from app.api.utils.access_decorators import requires_any_of, VIEW_ALL, MINESHARE_EAO
+from app.api.utils.access_decorators import requires_any_of, MINESHARE
 
 PAGE_DEFAULT = 1
 PER_PAGE_DEFAULT = 25
@@ -56,6 +57,13 @@ OPTION_PARAMS = {
     'include_deleted': 'true to also return deleted mines (flagged with deleted_ind). Default: false',
 }
 
+PAGING_PARAMS = {
+    'page': f'The page number to return. Default: {PAGE_DEFAULT}',
+    'per_page': f'Records per page. Default: {PER_PAGE_DEFAULT}, max: {MAX_PER_PAGE}',
+}
+
+ALL_PARAMS = {**FILTER_PARAMS, **OPTION_PARAMS, **PAGING_PARAMS}
+
 
 def _filter_values(key):
     """A filter's values from the request, trimmed, ignoring blank ones"""
@@ -80,17 +88,53 @@ def _validate_codes(param, values, valid_codes):
             f'Invalid {param}. Valid options: {", ".join(valid_codes)}')
 
 
-def _single_value(filters, param):
-    if len(filters[param]) > 1:
+def _only_one(param, values):
+    if len(values) > 1:
         raise BadRequest(f'{param} can only be given once')
-    return filters[param][0]
+    return values[0]
+
+
+def _single_value(filters, param):
+    return _only_one(param, filters[param])
+
+
+def _single_arg(param, default):
+    """A paging or option param's value, which can only be given once"""
+    values = request.args.getlist(param)
+    return _only_one(param, values) if values else default
+
+
+def _validate_params():
+    """Reject unknown parameters, so a misspelled filter doesn't silently widen the results"""
+    unknown = [param for param in request.args if param not in ALL_PARAMS]
+    if unknown:
+        raise BadRequest(
+            f'Unknown parameter(s): {", ".join(unknown)}. Valid parameters: {", ".join(ALL_PARAMS)}')
+
+
+def _parse_int(param, value):
+    try:
+        return int(value)
+    except ValueError:
+        raise BadRequest(f'{param} must be a whole number')
 
 
 def _parse_decimal(param, value):
     try:
-        return Decimal(value)
+        number = Decimal(value)
+        # Decimal also parses NaN and Infinity
+        if number.is_finite():
+            return number
     except InvalidOperation:
-        raise BadRequest(f'{param} must be a number')
+        pass
+    raise BadRequest(f'{param} must be a number')
+
+
+def _parse_bool(param, value):
+    try:
+        return inputs.boolean(value)
+    except ValueError:
+        raise BadRequest(f'{param} must be true or false')
 
 
 def _mine_conditions(filters):
@@ -221,10 +265,11 @@ def _issued_amendments(mine, permit):
         if amendment.permit_id == permit.permit_id and not amendment.deleted_ind
         and amendment.permit_amendment_status_code != 'DFT'
     ]
-    # Same order as Permit._all_permit_amendments
+    # Same order as Permit._all_permit_amendments and the SQL subqueries (Postgres sorts null issue dates as newest)
     return sorted(
         amendments,
-        key=lambda amendment: (amendment.issue_date, amendment.permit_amendment_id),
+        key=lambda amendment: (amendment.issue_date is None, amendment.issue_date or date.min,
+                               amendment.permit_amendment_id),
         reverse=True)
 
 
@@ -237,7 +282,7 @@ def _permit_record(mine, permit):
         'permit_status_code': permit.permit_status_code,
         'first_issued_date': amendments[-1].issue_date if amendments else None,
         'authorization_end_date': amendments[0].authorization_end_date if amendments else None,
-        'permittee_name': permit.current_permittee,
+        'permittee_name': permittee.name if permittee else None,
         'bc_registration_number': bc_registration.registration_id if bc_registration else None,
     }
 
@@ -262,27 +307,23 @@ class MineshareMineListResource(Resource):
         description=
         'Search Core mines. At least one filter is required. A mine must match every filter given; '
         'permit filters must all match the same permit. Results are sorted by mine_no.',
-        params={
-            **FILTER_PARAMS,
-            **OPTION_PARAMS,
-            'page': f'The page number to return. Default: {PAGE_DEFAULT}',
-            'per_page': f'Records per page. Default: {PER_PAGE_DEFAULT}, max: {MAX_PER_PAGE}',
-        })
-    # TODO MDS-7089: remove VIEW_ALL once the MINESHARE_EAO role exists in Keycloak
-    @requires_any_of([VIEW_ALL, MINESHARE_EAO])
+        params=ALL_PARAMS)
+    @requires_any_of([MINESHARE])
     @api.marshal_with(MINESHARE_MINE_LIST_MODEL, code=200)
     def get(self):
+        _validate_params()
         filters = {key: values for key in FILTER_PARAMS if (values := _filter_values(key))}
         if not filters:
             raise BadRequest(f'At least one filter is required: {", ".join(FILTER_PARAMS)}')
 
-        page = request.args.get('page', PAGE_DEFAULT, type=int)
-        per_page = min(request.args.get('per_page', PER_PAGE_DEFAULT, type=int), MAX_PER_PAGE)
+        page = _parse_int('page', _single_arg('page', PAGE_DEFAULT))
+        per_page = min(_parse_int('per_page', _single_arg('per_page', PER_PAGE_DEFAULT)),
+                       MAX_PER_PAGE)
         if page < 1 or per_page < 1:
             raise BadRequest('page and per_page must be 1 or more')
 
         query = Mine.query.filter(*_mine_conditions(filters), *_permit_filter(filters))
-        if request.args.get('include_deleted') != 'true':
+        if not _parse_bool('include_deleted', _single_arg('include_deleted', 'false')):
             query = query.filter(Mine.deleted_ind == False)
 
         # Load related data a page at a time instead of one mine/permit at a time
