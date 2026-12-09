@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import { MineDashboard } from "@/components/mine/MineDashboard";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 
@@ -57,7 +57,7 @@ const reducerProps = {
 
 describe("MineDashboard", () => {
   it("renders properly", () => {
-    const component = shallow(
+    const component = shallowRender(
       <MineDashboard
         {...dispatchProps}
         {...reducerProps}

@@ -1,12 +1,12 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import Routes from "@/routes/Routes";
 
 const props = {};
 
 describe("Routes ", () => {
   it("renders properly", () => {
-    const component = shallow(<Routes {...props} />);
+    const component = shallowRender(<Routes {...props} />);
     expect(component).toMatchSnapshot();
   });
 });

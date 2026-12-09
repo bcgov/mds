@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import { ExplosivesPermitApplicationDecisionModal } from "@/components/modalContent/ExplosivesPermitApplicationDecisionModal";
 import { IExplosivesPermitDocumentType } from "@mds/common/interfaces";
 import { EXPLOSIVES_PERMITS } from "@mds/common/tests/mocks/dataMocks";
@@ -16,7 +16,7 @@ const props = {
 
 describe("ExplosivesPermitApplicationDecisionModal", () => {
   it("renders properly", () => {
-    const component = shallow(<ExplosivesPermitApplicationDecisionModal {...props} />);
+    const component = shallowRender(<ExplosivesPermitApplicationDecisionModal {...props} />);
     expect(component).toMatchSnapshot();
   });
 });

@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import ResponsivePagination from "@mds/common/components/common/ResponsivePagination";
 
 const props = {
@@ -13,7 +13,7 @@ const dispatchProps = {
 
 describe("ResponsivePagination", () => {
   it("renders properly", () => {
-    const wrapper = shallow(<ResponsivePagination {...props} {...dispatchProps} />);
+    const wrapper = shallowRender(<ResponsivePagination {...props} {...dispatchProps} />);
     expect(wrapper).toMatchSnapshot();
   });
 });

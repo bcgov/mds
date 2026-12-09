@@ -52,5 +52,4 @@ module.exports = {
     "/node_modules/(?!(query-string|filter-obj|split-on-first|uuid)/)",
     "vendor",
   ],
-  snapshotSerializers: ["enzyme-to-json/serializer"],
 };

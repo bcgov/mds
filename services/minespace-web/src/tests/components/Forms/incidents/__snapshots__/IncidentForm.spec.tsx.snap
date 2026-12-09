@@ -617,103 +617,105 @@ exports[`IncidentForm renders properly 1`] = `
           />
         </Col>
       </Row>
-      <br />
-      <Row
-        gutter={
-          Array [
-            16,
-          ]
-        }
-      >
-        <Col
-          span={24}
+      <React.Fragment>
+        <br />
+        <Row
+          gutter={
+            Array [
+              16,
+            ]
+          }
         >
-          <ForwardRef
-            id="ministry-follow-up"
-            level={3}
+          <Col
+            span={24}
           >
-            Ministry Follow Up
-          </ForwardRef>
-          <ForwardRef
-            level={4}
+            <ForwardRef
+              id="ministry-follow-up"
+              level={3}
+            >
+              Ministry Follow Up
+            </ForwardRef>
+            <ForwardRef
+              level={4}
+            >
+              Follow-Up Information
+            </ForwardRef>
+          </Col>
+          <Col
+            md={12}
+            xs={24}
           >
-            Follow-Up Information
-          </ForwardRef>
-        </Col>
-        <Col
-          md={12}
-          xs={24}
-        >
-          <FormField
-            component={[Function]}
-            disabled={true}
-            id="followup_inspection"
-            label="Was there a follow-up inspection?"
-            name="followup_inspection"
-          />
-        </Col>
-        <Col
-          md={12}
-          xs={24}
-        >
-          <FormField
-            component={
-              Object {
-                "$$typeof": Symbol(react.memo),
-                "WrappedComponent": [Function],
-                "compare": null,
-                "displayName": "Connect(RenderDateTimeTz)",
-                "type": [Function],
-              }
-            }
-            disabled={true}
-            id="followup_inspection_date"
-            label="Follow-up inspection date"
-            name="followup_inspection_date"
-            normalize={[Function]}
-            showTime={false}
-            timezone="Canada/Pacific"
-          />
-        </Col>
-        <Col
-          md={12}
-          xs={24}
-        >
-          <FormField
-            component={[Function]}
-            disabled={true}
-            id="followup_investigation_type_code"
-            label="Was it escalated to MCM investigation?"
-            name="followup_investigation_type_code"
-          />
-        </Col>
-        <Col
-          md={12}
-          xs={24}
-        >
-          <FormField
-            component={[Function]}
-            disabled={true}
-            id="status_code"
-            label="Incident Status"
-            name="status_code"
-          />
-        </Col>
-        <Col
-          span={24}
-        >
-          <InternalFormItem
-            label="Mine manager's recommendations"
-          >
-            <FormFieldArray
+            <FormField
               component={[Function]}
               disabled={true}
-              id="recommendations"
-              name="recommendations"
+              id="followup_inspection"
+              label="Was there a follow-up inspection?"
+              name="followup_inspection"
             />
-          </InternalFormItem>
-        </Col>
-      </Row>
+          </Col>
+          <Col
+            md={12}
+            xs={24}
+          >
+            <FormField
+              component={
+                Object {
+                  "$$typeof": Symbol(react.memo),
+                  "WrappedComponent": [Function],
+                  "compare": null,
+                  "displayName": "Connect(RenderDateTimeTz)",
+                  "type": [Function],
+                }
+              }
+              disabled={true}
+              id="followup_inspection_date"
+              label="Follow-up inspection date"
+              name="followup_inspection_date"
+              normalize={[Function]}
+              showTime={false}
+              timezone="Canada/Pacific"
+            />
+          </Col>
+          <Col
+            md={12}
+            xs={24}
+          >
+            <FormField
+              component={[Function]}
+              disabled={true}
+              id="followup_investigation_type_code"
+              label="Was it escalated to MCM investigation?"
+              name="followup_investigation_type_code"
+            />
+          </Col>
+          <Col
+            md={12}
+            xs={24}
+          >
+            <FormField
+              component={[Function]}
+              disabled={true}
+              id="status_code"
+              label="Incident Status"
+              name="status_code"
+            />
+          </Col>
+          <Col
+            span={24}
+          >
+            <InternalFormItem
+              label="Mine manager's recommendations"
+            >
+              <FormFieldArray
+                component={[Function]}
+                disabled={true}
+                id="recommendations"
+                name="recommendations"
+              />
+            </InternalFormItem>
+          </Col>
+        </Row>
+      </React.Fragment>
     </Col>
   </Row>
 </FormWrapper>

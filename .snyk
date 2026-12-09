@@ -13,6 +13,11 @@ ignore:
         reason: No fix published for leaflet 1.5.1. Needs evaluation of upgrading leaflet and its plugins; follow-up ticket required.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-02T00:00:00.000Z'
+  SNYK-JS-DIFF-24169313:
+    - '*':
+        reason: No fix published (fix is on jsdiff master but unreleased). Only applyPatches() is vulnerable, and we never call it; we only use diffWords() in DiffText. The other paths are test-only (uvu, ts-node).
+        expires: '2027-03-01T00:00:00.000Z'
+        created: '2026-12-09T00:00:00.000Z'
   SNYK-JS-PARSE5-22742152:
     - '*':
         reason: Fix requires parse5 8.x, but jsdom 26 (via jest-environment-jsdom 30) still requires parse5 ^7. Test environment only, not shipped.
@@ -155,32 +160,32 @@ ignore:
         created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-DOMUTILS-23745866:
     - '*':
-        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select, enzyme/cheerio). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
+        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-07T00:00:00.000Z'
   SNYK-JS-DOMUTILS-23745867:
     - '*':
-        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select, enzyme/cheerio). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
+        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-07T00:00:00.000Z'
   SNYK-JS-DOMUTILS-23745869:
     - '*':
-        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select, enzyme/cheerio). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
+        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-07T00:00:00.000Z'
   SNYK-JS-DOMUTILS-23745872:
     - '*':
-        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select, enzyme/cheerio). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
+        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-07T00:00:00.000Z'
   SNYK-JS-DOMUTILS-23745877:
     - '*':
-        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select, enzyme/cheerio). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
+        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-07T00:00:00.000Z'
   SNYK-JS-DOMUTILS-23745880:
     - '*':
-        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select, enzyme/cheerio). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
+        reason: Fix requires domutils 4.x (ESM-only major), incompatible with the parents that pull it in (htmlparser2, css-select). Not shipped to browsers (html-react-parser uses the native DOM parser there); otherwise build and test tooling only.
         expires: '2027-03-01T00:00:00.000Z'
         created: '2026-12-07T00:00:00.000Z'
 patch: {}

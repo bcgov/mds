@@ -18,17 +18,15 @@ exports[`UpdateStatusGenerateLetterModal renders properly 1`] = `
     current={0}
   >
     <Step
-      key="Generate Letter"
       title="Generate Letter"
     />
     <Step
-      key="Process"
       title="Process"
     />
   </Steps>
   <br />
   <div>
-    <Connect(GenerateDocumentForm)
+    <Memo(Connect(GenerateDocumentForm))
       additionalTitle="and Process"
       allowDocx={true}
       closeModal={[MockFunction]}

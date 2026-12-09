@@ -17,8 +17,6 @@
     "axios-mock-adapter": "1.17.0",
     "core-js": "3.38.1",
     "dotenv": "16.4.5",
-    "enzyme": "3.11.0",
-    "enzyme-to-json": "3.6.2",
     "filepond": "4.30.4",
     "filepond-plugin-file-validate-size": "2.2.8",
     "filepond-plugin-file-validate-type": "1.2.8",
@@ -95,6 +93,7 @@
     "postcss-loader": "8.1.1",
     "prettier": "3.3.3",
     "react-hot-loader": "4.12.21",
+    "react-test-renderer": "16.13.1",
     "speed-measure-webpack-plugin": "1.5.0",
     "style-loader": "4.0.0",
     "thread-loader": "4.0.4",
@@ -112,7 +111,6 @@
     "webpack-merge": "6.0.1"
   },
   "optionalDependencies": {
-    "enzyme-adapter-react-16": "1.15.8",
     "jest-canvas-mock": "2.5.2",
     "jest-environment-jsdom": "30.5.2",
     "jest-junit": "16.0.0",

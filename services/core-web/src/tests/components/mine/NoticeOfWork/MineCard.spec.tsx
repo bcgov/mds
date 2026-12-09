@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import { MineCard } from "@/components/mine/NoticeOfWork/MineCard";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 
@@ -12,7 +12,7 @@ const dispatchProps = {};
 
 describe("MineCard", () => {
   it("renders properly", () => {
-    const component = shallow(<MineCard {...props} {...dispatchProps} />);
+    const component = shallowRender(<MineCard {...props} {...dispatchProps} />);
     expect(component).toMatchSnapshot();
   });
 });

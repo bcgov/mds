@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRenderer } from "@/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { MineSecurityInfo } from "@/components/mine/Securities/MineSecurityInfo";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
@@ -34,8 +34,8 @@ describe("MineSecurityInfo", () => {
   });
 
   it("getAmountSum is called for invoice amounts", () => {
-    const component = shallow(<MineSecurityInfo {...dispatchProps} {...props} />);
-    const instance = component.instance();
+    const component = shallowRenderer(<MineSecurityInfo {...dispatchProps} {...props} />);
+    const instance = component.getMountedInstance();
     const getAmountSumSpy = jest.spyOn(instance, "getAmountSum");
     instance.getAmountSum(props.permits[0]);
     expect(getAmountSumSpy).toHaveBeenCalledWith(props.permits[0]);

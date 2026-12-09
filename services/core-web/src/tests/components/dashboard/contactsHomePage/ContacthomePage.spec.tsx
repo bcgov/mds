@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender, shallowRenderer } from "@/tests/utils/shallowRender";
 import * as String from "@mds/common/constants/strings";
 import { ContactHomePage } from "@/components/dashboard/contactsHomePage/ContactHomePage";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
@@ -32,14 +32,14 @@ const reducerProps = {
 //   > 82 |       party.mine_party_appt.length > 0
 describe("ContactHomePage", () => {
   it("renders properly", () => {
-    const component = shallow(<ContactHomePage {...dispatchProps} {...reducerProps} />);
+    const component = shallowRender(<ContactHomePage {...dispatchProps} {...reducerProps} />);
     expect(component).toMatchSnapshot();
   });
 
   describe("lifecycle methods", () => {
     it("componentDidMount with `params` from the URL", () => {
-      const component = shallow(<ContactHomePage {...dispatchProps} {...reducerProps} />);
-      const instance = component.instance();
+      const component = shallowRenderer(<ContactHomePage {...dispatchProps} {...reducerProps} />);
+      const instance = component.getMountedInstance();
       const renderDataFromURLSpy = jest.spyOn(instance, "renderDataFromURL");
       reducerProps.location.search = "?page=1&per_page=25";
       instance.renderDataFromURL();
@@ -47,8 +47,7 @@ describe("ContactHomePage", () => {
     });
 
     it("componentDidMount without `params` from the URL", () => {
-      const component = shallow(<ContactHomePage {...dispatchProps} {...reducerProps} />);
-      component.update();
+      const component = shallowRenderer(<ContactHomePage {...dispatchProps} {...reducerProps} />);
       reducerProps.history.replace(
         router.CONTACT_HOME_PAGE.dynamicRoute({
           page: String.DEFAULT_PAGE,

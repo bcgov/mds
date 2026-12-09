@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`PrivateRoutes  renders properly 1`] = `
-<Suspense
+<React.Suspense
   fallback={<Loading />}
 >
   <Switch>
@@ -176,5 +176,5 @@ exports[`PrivateRoutes  renders properly 1`] = `
       render={[Function]}
     />
   </Switch>
-</Suspense>
+</React.Suspense>
 `;

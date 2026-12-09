@@ -11,7 +11,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="blasting_operation"
     >
-      <Connect(Blasting)
+      <Memo(Connect(Blasting))
         isNewPermit={false}
         isViewMode={true}
         mineGuid=""
@@ -32,7 +32,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="camp"
     >
-      <Connect(Camps)
+      <Memo(Connect(Camps))
         isViewMode={true}
         renderOriginalValues={[MockFunction]}
       />
@@ -129,7 +129,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="underground_exploration"
     >
-      <Connect(UndergroundExploration)
+      <Memo(Connect(UndergroundExploration))
         isViewMode={true}
         renderOriginalValues={[MockFunction]}
       />
@@ -149,7 +149,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="placer_operation"
     >
-      <Connect(Placer)
+      <Memo(Connect(Placer))
         isViewMode={true}
         renderOriginalValues={[MockFunction]}
       />
@@ -168,7 +168,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="water_supply"
     >
-      <Connect(WaterSupply)
+      <Memo(Connect(WaterSupply))
         isViewMode={true}
       />
     </FormSection>
@@ -206,7 +206,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="settling_pond"
     >
-      <Connect(SettlingPonds)
+      <Memo(Connect(SettlingPonds))
         isViewMode={true}
         renderOriginalValues={[MockFunction]}
       />
@@ -226,7 +226,7 @@ exports[`ReviewActivities renders properly 1`] = `
     <FormSection
       name="sand_gravel_quarry_operation"
     >
-      <Connect(SandGravelQuarry)
+      <Memo(Connect(SandGravelQuarry))
         isViewMode={true}
         renderOriginalValues={[MockFunction]}
       />

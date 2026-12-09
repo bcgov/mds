@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender, shallowRenderer } from "@/tests/utils/shallowRender";
 import * as String from "@mds/common/constants/strings";
 import { Dashboard } from "@/components/dashboard/minesHomePage/Dashboard";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
@@ -41,14 +41,14 @@ const reducerProps = {
 //  TypeError: component.update is not a function
 describe("Dashboard", () => {
   it("renders properly", () => {
-    const component = shallow(<Dashboard {...dispatchProps} {...reducerProps} />);
+    const component = shallowRender(<Dashboard {...dispatchProps} {...reducerProps} />);
     expect(component).toMatchSnapshot();
   });
 
   describe("lifecycle methods", () => {
     it("componentDidMount with `params` from the URL", () => {
-      const component = shallow(<Dashboard {...dispatchProps} {...reducerProps} />);
-      const instance = component.instance();
+      const component = shallowRenderer(<Dashboard {...dispatchProps} {...reducerProps} />);
+      const instance = component.getMountedInstance();
       const renderDataFromURLSpy = jest.spyOn(instance, "renderDataFromURL");
       reducerProps.location.search = "?page=1&per_page=25";
       const params = reducerProps.location.search;
@@ -57,8 +57,7 @@ describe("Dashboard", () => {
     });
 
     it("componentDidMount without `params` from the URL", () => {
-      const component = shallow(<Dashboard {...dispatchProps} {...reducerProps} />);
-      component.update();
+      const component = shallowRenderer(<Dashboard {...dispatchProps} {...reducerProps} />);
       reducerProps.history.push(
         router.MINE_HOME_PAGE.dynamicRoute({
           page: String.DEFAULT_PAGE,

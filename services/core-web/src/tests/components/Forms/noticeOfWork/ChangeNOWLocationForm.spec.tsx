@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { ChangeNOWLocationForm } from "@/components/Forms/noticeOfWork/ChangeNOWLocationForm";
 import { NOW, MINES } from "@mds/common/tests/mocks/dataMocks";
@@ -33,7 +33,7 @@ describe.skip("ChangeNOWLocationForm", () => {
 
 describe("ChangeNOWLocationForm", () => {
   it("renders properly", () => {
-    const wrapper = shallow(<ChangeNOWLocationForm {...dispatchProps} {...props} />);
+    const wrapper = shallowRender(<ChangeNOWLocationForm {...dispatchProps} {...props} />);
     expect(wrapper).toMatchSnapshot();
   });
 });

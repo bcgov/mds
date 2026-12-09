@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import DashboardRoutes from "@/routes/DashboardRoutes";
 
 // authClient has not been assigned to ReactKeycloakProvider
@@ -13,7 +13,7 @@ import DashboardRoutes from "@/routes/DashboardRoutes";
 //       36 |       if (!keycloak.authenticated) {
 describe("DashboardRoutes ", () => {
   it("renders properly", () => {
-    const component = shallow(<DashboardRoutes />);
+    const component = shallowRender(<DashboardRoutes />);
     expect(component).toMatchSnapshot();
   });
 });

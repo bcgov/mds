@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@/tests/utils/shallowRender";
 import { UpdateStatusGenerateLetterModal } from "@/components/modalContent/UpdateStatusGenerateLetterModal";
 import * as NOW_MOCK from "@mds/common/tests/mocks/noticeOfWorkMock";
 
@@ -32,7 +32,7 @@ const props = {
 //       104 |         <RenderCancelButton />
 describe("UpdateStatusGenerateLetterModal", () => {
   it("renders properly", () => {
-    const component = shallow(<UpdateStatusGenerateLetterModal {...dispatchProps} {...props} />);
+    const component = shallowRender(<UpdateStatusGenerateLetterModal {...dispatchProps} {...props} />);
     expect(component).toMatchSnapshot();
   });
 });

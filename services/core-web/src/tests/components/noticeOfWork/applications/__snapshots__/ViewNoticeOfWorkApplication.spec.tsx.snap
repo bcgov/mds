@@ -420,7 +420,6 @@ exports[`ViewNoticeOfWorkApplication renders properly 1`] = `
     }
   >
     <DeprecatedTabPane
-      key="application"
       tab="Application"
     >
       <ApplicationTab
