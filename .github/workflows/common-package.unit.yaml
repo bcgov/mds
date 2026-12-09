@@ -29,9 +29,9 @@ jobs:
           key: common-package
           restore-keys: common-package
 
-      - uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18.x
+          node-version-file: '.nvmrc'
 
       - name: Upgrade yarn
         run: npm install -g yarn
