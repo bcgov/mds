@@ -1,10 +1,10 @@
 module.exports = {
+  globalSetup: "<rootDir>/jest.globalSetup.js",
   transform: {
     "^.+\\.(t|j)sx?$": [
       "ts-jest",
       {
         tsConfigFile: "./tsconfig.json",
-        isolatedModules: true,
       },
     ],
   },
