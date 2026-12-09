@@ -51,6 +51,7 @@
     "systeminformation": "5.33.16",
     "tar": "7.5.24",
     "glob@^13.0.0": "14.0.7",
+    "glob@^13.0.6": "14.0.7",
     "http-cache-semantics@^4.1.1": "4.3.0",
     "brace-expansion@^1.1.7": "1.1.21",
     "brace-expansion@^5.0.2": "5.0.12",
@@ -70,7 +71,8 @@
     "nth-check@~1.0.1": "2.1.1",
     "uglify-js@^2.7.3": "3.19.3",
     "fast-uri": "3.1.9",
-    "minimatch@^9.0.9": "11.0.10"
+    "minimatch@^9.0.9": "11.0.10",
+    "test-exclude@^7.0.1": "8.0.0"
   },
   "scripts": {
     "postinstall": "husky install"
