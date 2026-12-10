@@ -92,3 +92,37 @@ def test_permit_condition_section_combiner_run(combiner):
     assert condition3.meta == {
         "bounding_box": {"left": 1, "bottom": 2, "right": 3, "top": 4}
     }
+
+
+def _doc(doc_id, text, left, top):
+    return Document(
+        content=f'{{"text": "{text}", "id": "{doc_id}"}}',
+        meta={"bounding_box": {"left": left, "top": top, "bottom": top + 0.2, "right": 7}},
+    )
+
+
+def test_permit_condition_section_combiner_repeated_section_letter_creates_separate_sections(combiner):
+    """
+    A permit can (incorrectly) use the same letter for two sections. The second section's conditions
+    must not be merged into the first section's conditions that have the same section header.
+    """
+    documents = [
+        _doc("1", "D. Reclamation and Closure Plan", 1.0, 1.0),
+        _doc("2", "1. General", 1.0, 1.5),
+        _doc("3", "(a) The Permittee must implement reclamation.", 1.4, 2.0),
+        _doc("4", "D. SECURITY PAYMENTS", 1.0, 3.0),
+        _doc("5", "1. Reclamation Security", 1.0, 3.5),
+        _doc("6", "(a) The Permittee must deposit security.", 1.4, 4.0),
+    ]
+
+    conditions = combiner.run(documents)["conditions"].conditions
+    numbered = [(c.section, c.paragraph, c.subparagraph, c.condition_text) for c in conditions]
+
+    assert numbered == [
+        ("D", None, None, "Reclamation and Closure Plan"),
+        ("D", "1", None, "General"),
+        ("D", "1", "a", "The Permittee must implement reclamation."),
+        ("D", None, None, "SECURITY PAYMENTS"),
+        ("D", "1", None, "Reclamation Security"),
+        ("D", "1", "a", "The Permittee must deposit security."),
+    ]

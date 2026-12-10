@@ -163,13 +163,32 @@ def _exclude_paragraphs_not_in_conditions_section(paragraphs):
 
     return filtered_paragraphs
 
+# A top-level section heading: a single capital letter followed by ".", then text.
+# E.g. "C. PROTECTION OF LAND, WATERCOURSES..."
+TOP_LEVEL_SECTION_HEADING_PATTERN = re.compile(r"^[A-Z]\.\s+\S")
+
+def _looks_like_top_level_section_heading(p):
+    return bool(TOP_LEVEL_SECTION_HEADING_PATTERN.match((p.content.get("text") or "").strip()))
+
 def _exclude_paragraphs_with_non_paragraph_roles(paragraphs, max_page_header_y):
     filterf = ["pageNumber", "footnote", "pageFooter"]
 
     if max_page_header_y is not None:
         filterf.append("pageHeader")
 
-    return [p for p in paragraphs if p.content["role"] not in filterf]
+    kept = []
+    for p in paragraphs:
+        role = p.content["role"]
+        if role not in filterf:
+            kept.append(p)
+        elif role == "pageHeader" and _looks_like_top_level_section_heading(p):
+            # Document Intelligence sometimes tags a section heading at the top of a page as a
+            # pageHeader. This can cause that section's conditions to be merged into the previous section.
+            # This ensures that the section heading is not lost even if it is tagged as a pageHeader.
+            logger.info(f"Keeping section heading tagged as pageHeader: {p.content['text']}")
+            kept.append(p)
+
+    return kept
 
 def _is_normal_paragraph(p):
     return not p.content["role"] or p.content["role"] not in ["pageHeader","pageNumber"] and p.content

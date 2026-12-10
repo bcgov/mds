@@ -107,3 +107,78 @@ def test_filter_paragraphs_keeps_all_paragraphs_when_no_header_detected():
 
     assert "1. The permittee must do a thing." in texts
     assert "2. The permittee must do another thing." in texts
+
+
+def _new_layout_header(page, total_pages):
+    """Table-style header of the new permit layout: role=None fragments repeated at the top of each page."""
+    return [
+        _doc("Province of British Columbia", None, page, 0.10, 0.14),
+        _doc("Huckleberry Mine", None, page, 0.10, 0.14),
+        _doc("Permit:", None, page, 0.14, 0.18),
+        _doc("M-203", None, page, 0.14, 0.18),
+        _doc("Page:", None, page, 0.18, 0.22),
+        _doc(f"{page} of {total_pages}", None, page, 0.18, 0.22),
+    ]
+
+
+def test_filter_paragraphs_keeps_section_heading_mistagged_as_page_header():
+    """
+    Document Intelligence can tag a section heading at the top of a page with role='pageHeader'. Once a page header
+    has been detected, pageHeader paragraphs are excluded, but sometimes due to weird spacing in the permit document 
+    a section heading may be tagged as a pageHeader, when this happens the section heading should still be kept or else
+    the removed section header's conditions get mistakenly merged into the previous section.
+    """
+    documents = [
+        _doc("CONDITIONS", "sectionHeading", 1, 0.30, 0.34),
+        _doc("B. GEOTECHNICAL", "sectionHeading", 1, 0.36, 0.38),
+        _doc("1. The permittee must do a geotechnical thing.", None, 1, 0.40, 0.60),
+    ]
+
+    for page in range(2, 7):
+        documents += _new_layout_header(page, 6)
+        if page == 4:
+            documents += [
+                _doc("C. PROTECTION OF LAND, WATERCOURSES, AND", "pageHeader", page, 0.30, 0.34),
+                _doc("CULTURAL HERITAGE", "pageHeader", page, 0.30, 0.34),
+            ]
+        documents.append(_doc(f"{page}. The permittee must do condition {page}.", None, page, 0.40, 0.60))
+
+    filtered = filter_paragraphs(documents)
+    texts = [d.content["text"] for d in filtered]
+
+    assert "C. PROTECTION OF LAND, WATERCOURSES, AND" in texts
+    assert "CULTURAL HERITAGE" not in texts
+    assert "Province of British Columbia" not in texts
+    assert "Huckleberry Mine" not in texts
+    assert "M-203" not in texts
+    assert "4 of 6" not in texts
+    assert "B. GEOTECHNICAL" in texts
+    for page in range(2, 7):
+        assert f"{page}. The permittee must do condition {page}." in texts
+
+
+def test_filter_paragraphs_still_excludes_page_header_text_that_is_not_a_section_heading():
+    """
+    Only pageHeader paragraphs that look like a top-level section heading (e.g. "C. ...") are kept.
+    """
+    documents = [
+        _doc("CONDITIONS", "sectionHeading", 1, 0.30, 0.34),
+        _doc("1. The permittee must do a thing.", None, 1, 0.40, 0.60),
+        _doc("Old Co Ltd, Some Mine", "pageHeader", 2, 0.10, 0.20),
+        _doc("Permit No. M-1 Page 2 of 2", "pageHeader", 2, 0.20, 0.30),
+        _doc("2. The permittee must do another thing.", None, 2, 0.40, 0.60),
+        _doc("Huckleberry Mines Ltd.", "pageHeader", 2, 0.62, 0.64),
+        _doc("22 of 43", "pageHeader", 2, 0.64, 0.66),
+        _doc("Page: 22 of 43", "pageHeader", 2, 0.66, 0.68),
+    ]
+
+    filtered = filter_paragraphs(documents)
+    texts = [d.content["text"] for d in filtered]
+
+    assert "Old Co Ltd, Some Mine" not in texts
+    assert "Permit No. M-1 Page 2 of 2" not in texts
+    assert "Huckleberry Mines Ltd." not in texts
+    assert "22 of 43" not in texts
+    assert "Page: 22 of 43" not in texts
+    assert "1. The permittee must do a thing." in texts
+    assert "2. The permittee must do another thing." in texts

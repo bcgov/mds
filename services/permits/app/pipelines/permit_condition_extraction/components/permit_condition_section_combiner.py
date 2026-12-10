@@ -76,14 +76,24 @@ class PermitConditionSectionCombiner:
                 f.write(json.dumps(parsed_docs, indent=4))
 
         conditions = []
+        section_start = 0  # index in `conditions` where the current top-level section begins
 
         # Combine conditions that have the exact same section, paragraph, etc.
         # This is the case when a condition has both a "title" and associated text. They're split into two separate paragraphs, but should really be one.
+        # Only conditions within the current section are combined: a new top-level heading starts a new section, so conditions are
+        # never merged into an earlier section, even if the section letter repeats (e.g. two sections both labelled "D.").
         for p in parsed_docs:
+            if (
+                p.get("regex") == "uppercase_letter"
+                and p.get("section")
+                and not p.get("paragraph")
+            ):
+                section_start = len(conditions)
+
             matching_cond = next(
                 (
                     c
-                    for c in conditions
+                    for c in conditions[section_start:]
                     if (
                         c.section == p.get("section")
                         and c.paragraph == p.get("paragraph")
