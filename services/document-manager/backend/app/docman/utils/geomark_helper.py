@@ -245,7 +245,7 @@ class GeomarkHelper:
             'format': file_extension,
             'srid': srid,
             'multiple': 'true',
-            # 'allowOverlap': 'true',
+            'allowOverlap': 'true',
         }
         with open(file_path, 'rb') as file:
             multipart_data = MultipartEncoder(fields={
