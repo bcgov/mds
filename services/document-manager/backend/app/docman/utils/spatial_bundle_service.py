@@ -322,7 +322,8 @@ class SpatialBundleService:
             warnings.append(projection_warning(geomark.reported_srid))
         if geomark.vertices_simplified:
             warnings.append(
-                'A temporary validation copy was simplified to meet Geomark’s vertex limit.')
+                'This geometry has more than 20,000 vertices, so the map view below shows a '
+                'simplified version. Your uploaded file is unchanged.')
         rule_warnings, errors = evaluate_metadata(metadata)
         checks.warnings = warnings + rule_warnings
         if isinstance(metadata.get('area'), (int, float)):
