@@ -1,4 +1,5 @@
 import { ENVIRONMENT } from "@mds/common/constants/environment";
+import { navigateToSafeUrl } from "@mds/common/utils/safeNavigation";
 import CustomAxios from "../customAxios";
 import { createRequestHeader } from "./RequestHeaders";
 import {
@@ -42,12 +43,7 @@ export const downloadNrisDocument = (externalId, inspectionId, fileName) => {
         inspectionId,
         token
       )}`;
-      if (fileName.toLowerCase().includes(".pdf")) {
-        window.open(url, "_blank");
-      } else {
-        // @ts-ignore
-        window.location = url;
-      }
+      navigateToSafeUrl(url, fileName.toLowerCase().includes(".pdf"));
     });
 };
 
@@ -76,12 +72,7 @@ export const downloadNowDocument = (id, applicationGuid, fileName) => {
         applicationGuid,
         token
       )}`;
-      if (fileName.toLowerCase().includes(".pdf")) {
-        window.open(url, "_blank");
-      } else {
-        // @ts-ignore
-        window.location = url;
-      }
+      navigateToSafeUrl(url, fileName.toLowerCase().includes(".pdf"));
     });
 };
 
@@ -104,12 +95,7 @@ export const downloadFileFromDocumentManager = (props) => {
         url = `${url}&document_manager_version_guid=${document_manager_version_guid}`;
       }
 
-      if (document_name.toLowerCase().includes(".pdf")) {
-        window.open(url, "_blank");
-      } else {
-        // @ts-ignore
-        window.location = url;
-      }
+      navigateToSafeUrl(url, document_name.toLowerCase().includes(".pdf"));
     });
 };
 

@@ -15,6 +15,9 @@ SIGNATURE_IMAGE_HEIGHT_INCHES = 0.8
 PERMIT_PACKAGE_FILE_TOKEN_PATTERN = re.compile(r'\{permit_package_file:([^{}]+)\}')
 BROKEN_PERMIT_PACKAGE_FILE_REFERENCE_TEXT = 'Reference unavailable'
 LOCKED_PERMIT_PACKAGE_ORDER_LABEL = '1.1'
+# {permit_package_file:now-application} always resolves to the current system-generated NoW document
+# Must match NOW_APPLICATION_FILE_REFERENCE in conditionTokenParser.ts.
+NOW_APPLICATION_FILE_REFERENCE = 'now-application'
 TECHNICAL_REVIEW_NTR_DESCRIPTION = (
     'This document was automatically created when Technical Review was completed.')
 
@@ -164,10 +167,14 @@ def build_permit_package_file_label_map(now_application):
     """
     if not now_application:
         return {}
-    return {
+    label_map = {
         guid: format_permit_package_file_label(label, title, type_code)
         for label, guid, title, type_code in _ordered_permit_package_documents(now_application)
     }
+    current_now_application_label = label_map.get(now_application.locked_ntr_guid)
+    if current_now_application_label is not None:
+        label_map[NOW_APPLICATION_FILE_REFERENCE] = current_now_application_label
+    return label_map
 
 
 def format_permit_package_file_label(order_label, title, type_code):

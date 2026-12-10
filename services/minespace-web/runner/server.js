@@ -97,9 +97,9 @@ app.use((req, res, next) => {
 });
 
 app.use(`${BASE_PATH}/`, staticServe);
-app.use(`${BASE_PATH}*`, staticServe);
+app.use(`${BASE_PATH}/*splat`, staticServe);
 app.use(`/`, staticServe);
-app.use(`*`, staticServe);
+app.use(`/*splat`, staticServe);
 
 const server = app.listen(PORT, "0.0.0.0", () => console.log("Server running"));
 server.keepAliveTimeout = 15 * 1000;

@@ -1,27 +1,11 @@
-FROM postgres:16.15-bookworm
-
-# The Git ref (branch/tag) specifying the version of oracle-fdw to use
-# This is referencing a specific revision (master as of 2021.06.01)
-# because there is not a tagged version that works with the 
-# Oracle 21.x client libraries yet
-
-ARG ORACLE_FDW_VERSION=ORACLE_FDW_2_6_0
-ARG oracle_fdw_version=2_6_0
-ARG instantclient_version=21_6
+FROM postgres:16-bookworm
 
 # =================================== # 
-# Packages for PostGIS and Oracle FDW
+# Packages for PostGIS
 # =================================== # 
 
 # postgresql-16-postgis-3: spatial database extender for PostgreSQL
 # postgresql-16-postgis-3-scripts: sql scripts for postgis extension
-# build-essential: meta-packages necessary for compiling software
-# make: to run fdw installation make commands
-# unzip: to extract packages
-# wget: to download packages
-# ca-certificates: for wget to connect securely 
-# postgresql-server-dev-16: for oracle_fdw make command to work
-# libaio1 libaio-dev: needed for oracle_fdw.so binary to work
 
 # -y non-interactive : yes
 # --no-install-recommends : Install only dependencies and not all recommended dependencies
@@ -29,48 +13,7 @@ ARG instantclient_version=21_6
 RUN apt-get update && apt-get install -y --no-install-recommends \
     postgresql-16-postgis-3 \
     postgresql-16-postgis-3-scripts \
-    build-essential \
-    make \
-    unzip \
-    wget \
-    ca-certificates \
-    postgresql-server-dev-16 \
-    libaio1 \
-    libaio-dev \
     && rm -rf /var/lib/apt/lists/*
-
-# =================================== # 
-# Download and Extract Oracle Client
-# =================================== # 
-
-RUN mkdir -p /pgexts/oraclelibs && cd /pgexts/oraclelibs && \
-    wget -nv https://download.oracle.com/otn_software/linux/instantclient/216000/instantclient-basic-linux.x64-21.6.0.0.0dbru.zip && \
-    wget -nv https://download.oracle.com/otn_software/linux/instantclient/216000/instantclient-sdk-linux.x64-21.6.0.0.0dbru.zip && \
-    unzip "/pgexts/oraclelibs/*.zip" -d /pgexts/oraclelibs
-
-# =================================== # 
-# Set Paths for FDW to find oracle libraries
-# =================================== # 
-
-ENV ORACLE_HOME=/pgexts/oraclelibs/instantclient_${instantclient_version}
-ENV LD_LIBRARY_PATH=/pgexts/oraclelibs/instantclient_${instantclient_version}
-
-# =================================== # 
-# Install Oracle FDW
-# =================================== # 
-
-RUN cd /pgexts && \
-    wget -nv https://github.com/laurenz/oracle_fdw/archive/refs/tags/${ORACLE_FDW_VERSION}.tar.gz && \
-    tar -xzf ${ORACLE_FDW_VERSION}.tar.gz && \
-    cd oracle_fdw-${ORACLE_FDW_VERSION} && \
-    make && \
-    make install
-
-# =================================== # 
-# Remove Downloads
-# =================================== # 
-
-RUN rm -rf /pgexts/oraclelibs/*.zip /pgexts/${ORACLE_FDW_VERSION}.tar.gz /tmp/oracle_fdw-${ORACLE_FDW_VERSION}
 
 # Init Scripts
 

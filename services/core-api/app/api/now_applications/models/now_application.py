@@ -458,6 +458,7 @@ class NOWApplication(Base, AuditMixin):
         for doc in now_form_docs:
             doc.is_final_package = False
             doc.final_package_order = None
+            doc.permit_package_document_type_code = None
             doc.save()
 
         # Add the newly generated Notice of Work Form document to the final application package
@@ -466,6 +467,7 @@ class NOWApplication(Base, AuditMixin):
         now_doc.is_final_package = True
         now_doc.is_system_generated = True
         now_doc.final_package_order = LOCKED_NTR_FINAL_PACKAGE_ORDER
+        now_doc.permit_package_document_type_code = 'DOCUMENT'
         now_doc.description = description
         now_doc.preamble_title = "Notice of Work Application"
         now_doc.preamble_author = "N/A"

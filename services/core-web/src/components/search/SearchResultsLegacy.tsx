@@ -119,7 +119,7 @@ export const SearchResultsLegacy: React.FC<SearchResultsProps & PropsFromRedux> 
   const [params, setParams] = useState<{ [key: string]: string }>({});
 
   const handleSearch = (location: { search: string }) => {
-    const parsedParams = queryString.parse(location.search);
+    const parsedParams: Record<string, any> = queryString.parse(location.search);
     const { q, t } = parsedParams;
 
     if (q) {

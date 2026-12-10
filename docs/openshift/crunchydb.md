@@ -6,13 +6,15 @@ This document outlines the setup and configuration for the CrunchyDB PostgreSQL 
 
 The CrunchyDB PostgreSQL Operator manages PostgreSQL clusters deployed on Kubernetes. This setup utilizes helm for managing configurations across the dev, test, and prod environment. The operator is responsible for deploying and managing PostgreSQL clusters, including handling backups, scaling, and other database operations.
 
-## Build
+## Database Image
 
-This project utilizes a custom Dockerfile (`services/crunchydb/Dockerfile`) to build a specialized CrunchyDB PostgreSQL image. The primary reason for this is to include the `oracle_fdw` (Oracle Foreign Data Wrapper) extension.
+The MDS database currently uses the upstream BCGov Crunchy Postgres GIS image:
 
-The `oracle_fdw` extension enables PostgreSQL to connect to and query Oracle databases as if they were local tables, and is used for the legacy MMS integration.
+```text
+artifacts.developer.gov.bc.ca/bcgov-docker-local/crunchy-postgres-gis:ubi8-16.11-3.4-20260910
+```
 
-The crunchydb docker image can be built using the `crunchydb.build.dev` github action workflow. This workflow builds the Docker image and pushes it to the Openshift internal docker registry (tools namespace).
+MDS previously built a custom CrunchyDB image to support the legacy MMS foreign database integration using `oracle_fdw`. That integration has since been decommissioned, and MDS no longer builds or publishes a custom image. The decommission migration was required in every environment before moving to the current image, which no longer includes the extension libraries that integration depended on.
 
 ## Deployment
 

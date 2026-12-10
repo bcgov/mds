@@ -8,7 +8,8 @@ OS=${1}
 # Global config
 # These values are checked for in validation
 LIC_PLATE="4c2ba9"
-DESIRED_NODE_VER="v20.16.0"
+DESIRED_NODE_VER="v24.23.0"
+SUPPORTED_NODE_MAJORS=("22" "24")
 DESIRED_YARN_VER="3.2.4"
 DESIRED_DC_VER="v2"
 SERVICES_PATH="./services"
@@ -68,12 +69,18 @@ fi
 
 # Check NPM Version for non-container compliance
 NODE_VER=$(node --version)
-if [[ "$NODE_VER" == *"$DESIRED_NODE_VER"* ]]; then
+NODE_MAJOR=${NODE_VER#v}
+NODE_MAJOR=${NODE_MAJOR%%.*}
+NODE_SUPPORTED=0
+for major in "${SUPPORTED_NODE_MAJORS[@]}"; do
+    if [[ "$NODE_MAJOR" == "$major" ]]; then NODE_SUPPORTED=1; fi
+done
+if [[ "$NODE_SUPPORTED" == 1 ]]; then
     echo -e "${CGREEN}PASSED NODE VALIDATION${CRESET}"
 else
     VALID=0
     echo -e "${CRED}FAILED NODE VALIDATION${CRESET}"
-    echo -e "${CRED}You should be on node version ${DESIRED_NODE_VER}?${CRESET}"
+    echo -e "${CRED}You should be on node version ${DESIRED_NODE_VER} (Node 22 and 24 are supported)?${CRESET}"
     echo -e "${CRED}You can install n to switch between node versions via 'sudo npm install -g n'${CRESET}"
     echo -e "${CRED}run: sudo n ${DESIRED_NODE_VER}${CRESET}"
 fi

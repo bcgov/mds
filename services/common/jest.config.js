@@ -29,5 +29,9 @@ module.exports = {
     "^esm-browser$": "esm-browser",
   },
 
-  transformIgnorePatterns: ["node_modules", "../../node_modules", "vendor"],
+  transformIgnorePatterns: [
+    // query-string v10, uuid v14 and their dependencies are ESM-only and must be transformed
+    "/node_modules/(?!(query-string|filter-obj|split-on-first|uuid)/)",
+    "vendor",
+  ],
 };
