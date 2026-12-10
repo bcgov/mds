@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ExplosivesPermitCloseForm } from "@/components/Forms/ExplosivesPermit/ExplosivesPermitCloseForm";
 
 const props = {

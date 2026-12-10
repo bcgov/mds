@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ExplosivesPermitApplicationDecisionModal } from "@/components/modalContent/ExplosivesPermitApplicationDecisionModal";
 import { IExplosivesPermitDocumentType } from "@mds/common/interfaces";
 import { EXPLOSIVES_PERMITS } from "@mds/common/tests/mocks/dataMocks";

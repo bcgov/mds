@@ -1,9 +1,10 @@
 import React from "react";
-import { shallowRender, shallowRenderer } from "@/tests/utils/shallowRender";
-import * as String from "@mds/common/constants/strings";
+import { MemoryRouter } from "react-router-dom";
+import { render } from "@testing-library/react";
+import { ReduxWrapper } from "@/tests/utils/ReduxWrapper";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ContactHomePage } from "@/components/dashboard/contactsHomePage/ContactHomePage";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
-import * as router from "@/constants/routes";
 
 const dispatchProps = {
   fetchParties: jest.fn(() => Promise.resolve({})),
@@ -36,29 +37,37 @@ describe("ContactHomePage", () => {
     expect(component).toMatchSnapshot();
   });
 
-  describe("lifecycle methods", () => {
-    it("componentDidMount with `params` from the URL", () => {
-      const component = shallowRenderer(<ContactHomePage {...dispatchProps} {...reducerProps} />);
-      const instance = component.getMountedInstance();
-      const renderDataFromURLSpy = jest.spyOn(instance, "renderDataFromURL");
-      reducerProps.location.search = "?page=1&per_page=25";
-      instance.renderDataFromURL();
-      expect(renderDataFromURLSpy).toHaveBeenCalledWith();
+  describe("componentDidMount", () => {
+    const renderWithSearch = (search: string) => {
+      const history = { replace: jest.fn(), location: {} };
+      render(
+        <MemoryRouter>
+          <ReduxWrapper>
+            <ContactHomePage
+              {...dispatchProps}
+              {...reducerProps}
+              location={{ search }}
+              history={history}
+            />
+          </ReduxWrapper>
+        </MemoryRouter>
+      );
+      return history;
+    };
+
+    it("replaces the URL with the default params when it has none", () => {
+      const history = renderWithSearch("");
+
+      expect(history.replace).toHaveBeenCalledWith(
+        "/dashboard/contacts/?page=1&per_page=10&type=PER&relationships=mine_party_appt"
+      );
     });
 
-    it("componentDidMount without `params` from the URL", () => {
-      const component = shallowRenderer(<ContactHomePage {...dispatchProps} {...reducerProps} />);
-      reducerProps.history.replace(
-        router.CONTACT_HOME_PAGE.dynamicRoute({
-          page: String.DEFAULT_PAGE,
-          per_page: String.DEFAULT_PER_PAGE,
-        })
-      );
-      expect(reducerProps.history.replace).toHaveBeenCalledWith(
-        router.CONTACT_HOME_PAGE.dynamicRoute({
-          page: String.DEFAULT_PAGE,
-          per_page: String.DEFAULT_PER_PAGE,
-        })
+    it("keeps the params from the URL", () => {
+      const history = renderWithSearch("?page=2&per_page=25");
+
+      expect(history.replace).toHaveBeenCalledWith(
+        "/dashboard/contacts/?page=2&per_page=25&type=PER&relationships=mine_party_appt"
       );
     });
   });

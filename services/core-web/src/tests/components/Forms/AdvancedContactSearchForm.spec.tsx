@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRenderer } from "@/tests/utils/shallowRender";
+import { shallowRenderer } from "@mds/common/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { AdvancedContactSearchForm } from "@/components/Forms/AdvancedContactSearchForm";
 import { ReduxWrapper } from "@/tests/utils/ReduxWrapper";

@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ReturnPage } from "@/components/pages/ReturnPage";
 
 const props = {

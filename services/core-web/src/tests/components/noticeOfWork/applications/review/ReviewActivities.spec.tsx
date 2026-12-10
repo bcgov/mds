@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ReviewActivities } from "@/components/noticeOfWork/applications/review/ReviewActivities";
 import * as NOW_MOCK from "@mds/common/tests/mocks/noticeOfWorkMock";
 

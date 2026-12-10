@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import DashboardRoutes from "@/routes/DashboardRoutes";
 
 // authClient has not been assigned to ReactKeycloakProvider

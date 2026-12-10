@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import ResponsivePagination from "@mds/common/components/common/ResponsivePagination";
 
 const props = {

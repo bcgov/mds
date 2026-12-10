@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { VarianceDetails } from "@/components/dashboard/mine/variances/VarianceDetails";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 

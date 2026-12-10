@@ -1,7 +1,7 @@
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
-import { shallowRender } from "@/tests/utils/shallowRender";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ReduxWrapper } from "@/tests/utils/ReduxWrapper";
 import { PermitResultsTable } from "@/components/search/PermitResultsTable";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";

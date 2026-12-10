@@ -1,5 +1,5 @@
 import React from "react";
-import { shallowRenderer } from "@/tests/utils/shallowRender";
+import { shallowRenderer } from "@mds/common/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { MineSecurityInfo } from "@/components/mine/Securities/MineSecurityInfo";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
