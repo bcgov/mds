@@ -224,7 +224,11 @@ exports[`AmazonS3Provider renders properly 1`] = `
             <div
               class="e-address e-lib e-keyboard"
               id="filemanager_breadcrumbbar"
-            />
+            >
+              <nav
+                aria-label="Breadcrumb"
+              />
+            </div>
             <div
               id="filemanager_grid"
             />
@@ -238,13 +242,13 @@ exports[`AmazonS3Provider renders properly 1`] = `
             />
           </div>
           <div
-            aria-hidden="true"
+            aria-hidden="false"
             aria-orientation="horizontal"
             aria-valuenow="0"
             class="e-split-bar e-split-bar-horizontal e-resizable-split-bar e-last-bar"
             role="separator"
             style="width: 1px; order: 1;"
-            tabindex="-1"
+            tabindex="0"
           >
             <button
               aria-label="Toggle navigation"
@@ -282,16 +286,16 @@ exports[`AmazonS3Provider renders properly 1`] = `
         />
         <div
           class="e-dlg-container e-fe-popup e-dlg-center-center"
-          style="z-index: 1000000000;"
+          style="z-index: 1000;"
         >
           <div
-            aria-describedby="filemanager_upload_dialog_title filemanager_upload_dialog_dialog-content"
-            aria-labelledby="filemanager_upload_dialog_dialog-header"
+            aria-describedby="filemanager_upload_dialog_dialog-content"
+            aria-labelledby="filemanager_upload_dialog_title"
             aria-modal="true"
             class="e-control e-dialog e-lib e-fe-popup e-draggable e-dlg-modal e-popup e-popup-close"
             id="filemanager_upload_dialog"
             role="dialog"
-            style="max-height: -20px; z-index: 1000000000; width: 350px; left: 0px; top: 0px;"
+            style="max-height: -20px; width: 350px; left: 0px; top: 0px;"
           >
             <div
               class="e-dlg-header-content"
@@ -309,6 +313,7 @@ exports[`AmazonS3Provider renders properly 1`] = `
                 />
               </button>
               <div
+                aria-hidden="true"
                 class="e-dlg-header"
                 id="filemanager_upload_dialog_title"
               >
@@ -352,7 +357,7 @@ exports[`AmazonS3Provider renders properly 1`] = `
           </div>
           <div
             class="e-dlg-overlay"
-            style="z-index: 999999999; display: none;"
+            style="z-index: 999; display: none;"
           />
         </div>
       </div>

@@ -135,7 +135,7 @@ namespace EJ2FileManagerService
             // Register Syncfusion License (https://help.syncfusion.com/common/essential-studio/licensing/license-key)
             string syncfusionLicenseKey = System.Environment.GetEnvironmentVariable("SYNCFUSION_LICENSE_KEY");
             Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionLicenseKey);
-            bool isValidLicense = Syncfusion.Licensing.SyncfusionLicenseProvider.ValidateLicense(Platform.PDF);
+            bool isValidLicense = Syncfusion.Licensing.SyncfusionLicenseProvider.ValidateLicense(new Platform[] { Platform.PDF });
                         if (!isValidLicense)
                         {
                             Console.WriteLine("Invalid License");
