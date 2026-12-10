@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SearchResultItem renders properly for a non-permit result 1`] = `
 <ForwardRef(InternalItem)
@@ -44,7 +44,6 @@ exports[`SearchResultItem renders properly for a non-permit result 1`] = `
         className="search-result-item__title"
         strong={false}
       >
-        
         <mark>
           Test
         </mark>

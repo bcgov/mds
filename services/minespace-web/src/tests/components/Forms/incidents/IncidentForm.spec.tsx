@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { IncidentForm } from "@/components/Forms/incidents/IncidentForm";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 
@@ -27,7 +27,7 @@ const props = {
 //       64 |   const defaultTimezone = formTimezone ?? timezone ?? userTz;
 describe("IncidentForm", () => {
   it("renders properly", () => {
-    const component = shallow(<IncidentForm {...dispatchProps} {...props} />);
+    const component = shallowRender(<IncidentForm {...dispatchProps} {...props} />);
     expect(component).toMatchSnapshot();
   });
 });

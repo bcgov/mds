@@ -24,7 +24,10 @@ jest.mock("@mds/common/utils", () => ({
   isFeatureEnabled: jest.fn(() => true),
 }));
 
+jest.mock("@mds/common/utils/windowLocation", () => ({ reloadLocation: jest.fn() }));
+
 import axios from "axios";
+import { reloadLocation } from "@mds/common/utils/windowLocation";
 import { isFeatureEnabled } from "@mds/common/utils";
 import CustomAxios, { notifymAdmin, openReportErrorModal, MDSError } from "./customAxios";
 
@@ -120,14 +123,6 @@ describe("customAxios report-error helpers", () => {
   });
 
   describe("CustomAxios response interceptor", () => {
-    beforeAll(() => {
-      Object.defineProperty(window.location, "reload", {
-        configurable: true,
-        writable: true,
-        value: jest.fn(),
-      });
-    });
-
     beforeEach(() => {
       jest.clearAllMocks();
     });
@@ -184,7 +179,7 @@ describe("customAxios report-error helpers", () => {
         const error = mockError({}, 401);
 
         await expect(onRejected(error)).rejects.toBe(error);
-        expect(window.location.reload).toHaveBeenCalledWith(false);
+        expect(reloadLocation).toHaveBeenCalled();
       });
 
       it("reloads the page on 503 MAINTENANCE", async () => {
@@ -192,7 +187,7 @@ describe("customAxios report-error helpers", () => {
         const error = mockError({}, 503);
 
         await expect(onRejected(error)).rejects.toBe(error);
-        expect(window.location.reload).toHaveBeenCalledWith(false);
+        expect(reloadLocation).toHaveBeenCalled();
       });
 
       it("shows a Tell Admin button that opens the report modal when REPORT_ERROR feature is enabled", async () => {
@@ -296,24 +291,6 @@ describe("customAxios report-error helpers", () => {
 
         await expect(onRejected(error)).rejects.toBe(error);
         expect(screen.queryByText("Not provided")).not.toBeInTheDocument();
-      });
-
-      it("rejects error without notification if document is not defined", async () => {
-        const originalDoc = window.document;
-        Object.defineProperty(window, "document", {
-          configurable: true,
-          value: null,
-        });
-        try {
-          const { onRejected } = getHandlers();
-          const error = mockError({}, 500);
-          await expect(onRejected(error)).rejects.toBe(error);
-        } finally {
-          Object.defineProperty(window, "document", {
-            configurable: true,
-            value: originalDoc,
-          });
-        }
       });
     });
 

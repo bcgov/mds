@@ -1,5 +1,8 @@
 import { ENVIRONMENT } from "@mds/common/constants/environment";
 import { getSafeNavigationUrl, navigateToSafeUrl } from "./safeNavigation";
+import { assignLocation } from "./windowLocation";
+
+jest.mock("./windowLocation", () => ({ assignLocation: jest.fn() }));
 
 describe("safeNavigation", () => {
   it("allows URLs on the API and document manager origins", () => {
@@ -34,14 +37,9 @@ describe("safeNavigation", () => {
   });
 
   it("navigates the current window when a new tab is not requested", () => {
-    // setupTests replaces window.location with a plain object, which has no assign()
-    const assign = jest.fn();
-    window.location.assign = assign;
-
     navigateToSafeUrl("/file.csv");
 
-    expect(assign).toHaveBeenCalledWith(`${window.location.origin}/file.csv`);
-    delete (window.location as any).assign;
+    expect(assignLocation).toHaveBeenCalledWith(`${window.location.origin}/file.csv`);
   });
 
   it("rejects URLs that cannot be parsed", () => {

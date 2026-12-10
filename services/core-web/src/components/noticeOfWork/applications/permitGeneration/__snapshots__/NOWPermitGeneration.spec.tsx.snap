@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`NOWPermitGeneration renders properly 1`] = `
 <div>
@@ -35,7 +35,7 @@ exports[`NOWPermitGeneration renders properly 1`] = `
         class="ant-alert ant-alert-warning ant-alert-no-icon ant-alert-banner status-banner"
         data-show="true"
         role="alert"
-        style="color: rgb(255, 255, 255);"
+        style="color: rgb(255, 255, 255); background: linear-gradient(90deg, #5D46A1 0%, rgba(255,255,255,0.5) 100%);"
       >
         <div
           class="ant-alert-content"

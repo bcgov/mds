@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRenderer } from "@mds/common/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { AdvancedContactSearchForm } from "@/components/Forms/AdvancedContactSearchForm";
 import { ReduxWrapper } from "@/tests/utils/ReduxWrapper";
@@ -34,12 +34,12 @@ describe("AdvancedContactSearch form", () => {
   });
 
   it("resets the stat to a person when handleReset is called", () => {
-    const wrapper = shallow(<AdvancedContactSearchForm {...dispatchProps} {...props} />);
-    const instance = wrapper.instance();
+    const wrapper = shallowRenderer(<AdvancedContactSearchForm {...dispatchProps} {...props} />);
+    const instance = wrapper.getMountedInstance();
     const testString = "test String";
     instance.handleContactTypeChange(testString, "ORG");
-    expect(wrapper.state("contactType")).toBe("ORG");
+    expect(wrapper.getMountedInstance().state.contactType).toBe("ORG");
     instance.handleReset();
-    expect(wrapper.state("contactType")).toBe("PER");
+    expect(wrapper.getMountedInstance().state.contactType).toBe("PER");
   });
 });

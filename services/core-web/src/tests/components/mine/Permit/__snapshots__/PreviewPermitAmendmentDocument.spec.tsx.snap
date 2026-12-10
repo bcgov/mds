@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`PreviewPermitAmendmentDocument fetches and displays document when documentGuid is provided 1`] = `
 <div>
@@ -1017,7 +1017,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 >
                   <span
                     class="e-btn-icon e-pv-annotation-textcolor-icon e-pv-icon"
-                    style="border-bottom-color: #000000;"
+                    style="border-bottom-color: rgb(0, 0, 0);"
                   />
                   <span
                     class="e-btn-icon e-icons e-icon-right e-caret"
@@ -1087,7 +1087,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 >
                   <span
                     class="e-btn-icon e-pv-annotation-color-icon e-pv-icon"
-                    style="border-bottom-color: #000000;"
+                    style="border-bottom-color: rgb(0, 0, 0);"
                   />
                   <span
                     class="e-btn-icon e-icons e-icon-right e-caret"
@@ -1110,7 +1110,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 >
                   <span
                     class="e-btn-icon e-pv-annotation-stroke-icon e-pv-icon"
-                    style="border-bottom-color: #000000;"
+                    style="border-bottom-color: rgb(0, 0, 0);"
                   />
                   <span
                     class="e-btn-icon e-icons e-icon-right e-caret"

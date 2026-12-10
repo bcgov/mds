@@ -6,6 +6,7 @@ import ReactDOM from "react-dom";
 import * as API from "@mds/common/constants/API";
 import { ENVIRONMENT } from "@mds/common/constants/environment";
 import { createRequestHeader } from "./utils/RequestHeaders";
+import { reloadLocation } from "@mds/common/utils/windowLocation";
 import { Feature, isFeatureEnabled } from "@mds/common/utils";
 import ReportErrorModal, {
   ReportErrorDetails,
@@ -131,7 +132,7 @@ export const CustomAxios = ({
       const status = error.response ? error.response.status : null;
       if (status === UNAUTHORIZED || status === MAINTENANCE) {
         // @ts-ignore
-        window.location.reload(false);
+        reloadLocation();
       } else if (
         (errorToastMessage === "default" || errorToastMessage === undefined) &&
         !suppressErrorNotification

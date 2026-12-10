@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`AddPartyComponentWrapper renders properly 1`] = `
 <div>
@@ -17,7 +17,7 @@ exports[`AddPartyComponentWrapper renders properly 1`] = `
         >
           <ul
             class="slider animated"
-            style="transform: translate3d(0%,0,0); transition-duration: 350ms;"
+            style="-webkit-transform: translate3d(0%,0,0); transform: translate3d(0%,0,0); transition-duration: 350ms;"
           >
             <li
               class="slide selected"

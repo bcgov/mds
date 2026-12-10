@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ViewPermit renders properly 1`] = `
 <div
@@ -85,7 +85,7 @@ exports[`ViewPermit renders properly 1`] = `
                 >
                   <a
                     href="/mock-route/18133c75-49ad-4101-85f3-a43e35ae989a"
-                    style="text-decoration: none;"
+                    style="text-decoration: none; color: inherit;"
                   >
                     mine3
                   </a>

@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ViewMagazineModal } from "@/components/modalContent/ViewMagazineModal";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 
@@ -20,7 +20,7 @@ const props = {
 //       87 |   };
 describe("ViewMagazineModal", () => {
   it("renders properly", () => {
-    const component = shallow(<ViewMagazineModal {...props} />);
+    const component = shallowRender(<ViewMagazineModal {...props} />);
     expect(component).toMatchSnapshot();
   });
 });
