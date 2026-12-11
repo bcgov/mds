@@ -45,11 +45,12 @@ from app.api.report_error.namespace import api as report_error_api
 from app.api.regions.namespace import api as regions_api
 from app.api.help.namespace import api as help_api
 from app.api.email_preview.namespace import api as email_preview_api
+from app.api.mineshare.namespace import api as mineshare_api
 
 from app.commands import register_commands
 from app.config import Config
 # alias api to avoid confusion with api folder (speifically on unittest.mock.patch calls)
-from app.extensions import db, jwtv2, jwt, jwt_bcmi, jwt_fncs, jwt_gentax, jwt_nris, jwt_vfcbc, jwt_bcgw, jwt_docman_celery, jwt_cypress, api as root_api_namespace, cache
+from app.extensions import db, jwtv2, jwt, jwt_bcmi, jwt_fncs, jwt_gentax, jwt_nris, jwt_vfcbc, jwt_bcgw, jwt_eao, jwt_docman_celery, jwt_cypress, api as root_api_namespace, cache
 from app.api.utils.setup_marshmallow import setup_marshmallow
 from app.api.utils.feature_flag import Feature, is_feature_enabled
 from sqlalchemy.sql import text
@@ -156,6 +157,7 @@ def register_extensions(app, test_config=None):
             jwt_nris.init_app(app)
             jwt_vfcbc.init_app(app)
             jwt_bcgw.init_app(app)
+            jwt_eao.init_app(app)
             jwt_docman_celery.init_app(app)
         else:
             jwt.init(app)
@@ -205,6 +207,7 @@ def register_routes(app):
     root_api_namespace.add_namespace(regions_api)
     root_api_namespace.add_namespace(help_api)
     root_api_namespace.add_namespace(email_preview_api)
+    root_api_namespace.add_namespace(mineshare_api)
 
     @root_api_namespace.route('/version/')
     class VersionCheck(Resource):
