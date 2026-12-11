@@ -10,6 +10,8 @@ import RenderCancelButton from "../../forms/RenderCancelButton";
 import RenderSubmitButton from "../../forms/RenderSubmitButton";
 import { closeModal } from "@mds/common/redux/actions/modalActions";
 import ViewSpatialDetail from "./ViewSpatialDetail";
+import SpatialValidationChecks from "./SpatialValidationChecks";
+import { ISpatialBundle } from "@mds/common/interfaces/document/spatialBundle.interface";
 import { createDocmanSpatialBundle } from "@mds/common/redux/slices/spatialDataSlice";
 import { OTHER_SPATIAL, XML } from "@mds/common/constants/fileTypes";
 import { SPATIAL_DATA_STANDARDS_URL } from "@mds/common/constants/strings";
@@ -42,6 +44,9 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
 
   const [currentStep, setCurrentStep] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
+  const [validation, setValidation] = useState<Partial<ISpatialBundle> | null>(null);
+  const isValid = validation?.validation_status === "VALID";
+  const hasWarnings = (validation?.validation_checks?.warnings?.length || 0) > 0;
 
   const handleFileLoad = (document_name, document_manager_guid, version) => {
     const fileData = { document_name, document_manager_guid, version };
@@ -100,12 +105,52 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
       title: "Review",
       content: (
         <>
-          <Typography.Title level={3}>Review Map</Typography.Title>
-          <Typography.Paragraph>
-            Please confirm that the composed map below correctly represents your selected spatial
-            data files.
-          </Typography.Paragraph>
-          {filesHaveGeomarkIds() && <ViewSpatialDetail spatialDocuments={existingDocuments} />}
+          <Typography.Title level={3}>Review Validation and Map</Typography.Title>
+          {validation && (
+            <>
+              <Alert
+                type={isValid ? (hasWarnings ? "warning" : "success") : "error"}
+                showIcon
+                message={
+                  isValid
+                    ? hasWarnings
+                      ? "Spatial data passed required validation with warnings."
+                      : "Spatial data passed validation."
+                    : "Spatial data failed validation. Review the checks below, then go back and upload corrected files."
+                }
+                style={{ marginBottom: 16 }}
+              />
+              <Typography.Title level={5}>Validation Checks</Typography.Title>
+              <SpatialValidationChecks
+                checks={validation.validation_checks}
+                error={validation.validation_error}
+              />
+            </>
+          )}
+          <Typography.Title level={5} style={{ marginTop: 16 }}>
+            Map
+          </Typography.Title>
+          {filesHaveGeomarkIds() ? (
+            <>
+              {isValid && (
+                <Typography.Paragraph>
+                  Please confirm that the composed map below correctly represents your selected
+                  spatial data files.
+                </Typography.Paragraph>
+              )}
+              <ViewSpatialDetail
+                spatialDocuments={existingDocuments}
+                showValidationChecks={false}
+              />
+            </>
+          ) : (
+            <Alert
+              type="info"
+              showIcon
+              message="Map unavailable"
+              description="No geometry could be created from these files."
+            />
+          )}
         </>
       ),
     },
@@ -114,10 +159,7 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
   const addDocmanBundleInfotoFiles = ({
     docman_bundle_guid,
     geomark_id,
-  }: {
-    docman_bundle_guid: string;
-    geomark_id: string;
-  }) => {
+  }: Pick<ISpatialBundle, "docman_bundle_guid" | "geomark_id">) => {
     const newFiles = currentValues[fieldName].map((f) => {
       return {
         ...f,
@@ -134,6 +176,7 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
     if (isFinalStep) {
       dispatch(change(formName, fieldName, [...newFiles, ...initialDocuments]));
       setIsResetting(true);
+      setValidation(null);
       setCurrentStep(0);
       await dispatch(reset(modalFormName));
       setIsResetting(false);
@@ -142,7 +185,9 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
       const name = newFiles[0].document_name.split(".")[0];
       const resp = await dispatch(createDocmanSpatialBundle({ name, bundle_document_guids }));
       if (resp.payload) {
-        addDocmanBundleInfotoFiles(resp.payload);
+        const payload = resp.payload as Partial<ISpatialBundle>;
+        setValidation(payload);
+        addDocmanBundleInfotoFiles(payload);
         setCurrentStep(currentStep + 1);
       }
     }
@@ -187,9 +232,14 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
         ) : (
           <>
             <Button onClick={() => setCurrentStep(0)}>Back</Button>
-            <RenderSubmitButton buttonText="Upload Another" buttonProps={{ type: "ghost" }} />
+            <RenderSubmitButton
+              buttonText="Upload Another"
+              disabled={!isValid}
+              buttonProps={{ type: "ghost" }}
+            />
             <RenderSubmitButton
               buttonText="Confirm"
+              disabled={!isValid}
               buttonProps={{
                 onClick: () => {
                   dispatch(closeModal());

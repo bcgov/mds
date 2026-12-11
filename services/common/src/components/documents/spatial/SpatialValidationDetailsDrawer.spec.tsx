@@ -36,16 +36,13 @@ describe("SpatialValidationDetailsDrawer", () => {
   it("renders validation checks and metadata", () => {
     render(
       <MemoryRouter>
-        <SpatialValidationDetailsDrawer
-          onClose={jest.fn()}
-          bundle={bundle as any}
-        />
+        <SpatialValidationDetailsDrawer onClose={jest.fn()} bundle={bundle as any} />
       </MemoryRouter>
     );
 
     expect(screen.getAllByText("Legacy_Boundary_2024")).toHaveLength(2);
     expect(screen.getByText("Location is within BC")).toBeInTheDocument();
-    expect(screen.getByText("Is in the required projection")).toBeInTheDocument();
+    expect(screen.getByText("Uses preferred BC Albers projection")).toBeInTheDocument();
     expect(screen.getByText(/Geometry Type:/)).toBeInTheDocument();
     expect(screen.getByText("Polygon")).toBeInTheDocument();
     expect(screen.queryByText(/Expected Projection:/)).not.toBeInTheDocument();
@@ -175,7 +172,7 @@ describe("SpatialValidationDetailsDrawer", () => {
     expect(screen.getByText("0.0004 m")).toBeInTheDocument();
   });
 
-  it("reports the Geomark geometry attributes as metadata rather than validation checks", () => {
+  it("shows critical validity separately from noncritical geometry-quality warnings", () => {
     render(
       <MemoryRouter>
         <SpatialValidationDetailsDrawer
@@ -196,14 +193,13 @@ describe("SpatialValidationDetailsDrawer", () => {
       </MemoryRouter>
     );
 
-    // The metadata list labels every row "<term>:"; the checks list renders the bare label.
     expect(screen.getByText("Geometry is valid:")).toBeInTheDocument();
     expect(screen.getByText("Geometry is simple:")).toBeInTheDocument();
     expect(screen.getByText("Geometry is robust:")).toBeInTheDocument();
     expect(screen.getByText("Minimum Clearance:")).toBeInTheDocument();
-    expect(screen.queryByText("Geometry is valid")).not.toBeInTheDocument();
-    expect(screen.queryByText("Geometry is simple")).not.toBeInTheDocument();
-    expect(screen.queryByText("Geometry is robust")).not.toBeInTheDocument();
+    expect(screen.getByText("Geometry passes validation")).toBeInTheDocument();
+    expect(screen.getByText("Geometry is simple")).toBeInTheDocument();
+    expect(screen.getByText("Geometry is robust")).toBeInTheDocument();
 
     expect(screen.getAllByText("Yes")).toHaveLength(2);
     expect(screen.getByText("No")).toBeInTheDocument();
