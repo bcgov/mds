@@ -90,7 +90,7 @@ def test_get_upload_status_no_document(test_client, auth_headers):
 
     assert get_resp.status_code == 404
 
-def test_get_upload_status_existing_document(test_client, auth_headers):
+def test_get_upload_status_existing_document(test_client, db_session, auth_headers):
     """Should return 200 and status for an existing document"""
 
     # setup

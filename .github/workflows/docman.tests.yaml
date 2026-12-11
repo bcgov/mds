@@ -1,0 +1,31 @@
+name: DOCMAN Tests
+
+on:
+  pull_request:
+    paths:
+      - services/document-manager/backend/**
+      - .github/workflows/docman.tests.yaml
+  push:
+    branches:
+      - develop
+    paths:
+      - services/document-manager/backend/**
+
+jobs:
+  tests-docman-backend:
+    name: tests-docman-backend
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        env:
+          DOCKER_BUILDKIT: 1
+        run: |
+          docker compose -f docker-compose.ci.yaml build docman-backend
+          docker compose -f docker-compose.ci.yaml run --rm docman-backend python -m pytest -p no:cacheprovider
+
+      - name: Clean up
+        if: always()
+        run: docker compose -f docker-compose.ci.yaml down -v
