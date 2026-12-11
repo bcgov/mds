@@ -45,17 +45,21 @@ jwt = JwtManager(None, test_config.JWT_OIDC_WELL_KNOWN_CONFIG, None, 'RS256', No
 def getJwtManager():
     legacy_token_issuer = 'oidc.gov.bc.ca'
     auth_header = jwt.get_token_auth_header()
-    token = jwt_jose.get_unverified_claims(auth_header)
+    try:
+        token = jwt_jose.get_unverified_claims(auth_header)
+    except jwt_jose.JWTError as e:
+        raise AuthError({'code': 'invalid_header',
+                         'description': 'Unable to parse authentication token.'}, 401) from e
 
-    iss = token.get('iss')
-    aud = token.get('aud')
+    iss = token.get('iss') or ''
+    aud = token.get('aud') or ''
 
     if legacy_token_issuer in iss:
         print(f"\n **Client from oidc.gov.bc.ca Detected - Client ID: {aud}\n")
         raise AuthError({'code': 'auth_fail',
                     'description': 'Token issuer oidc.gov.bc.ca is no longer supported. Please contact the mds team.'}, 401)
 
-    if test_config.JWT_OIDC_TEST_ISSUER is not None and iss in test_config.JWT_OIDC_TEST_ISSUER:
+    if test_config.JWT_OIDC_TEST_ISSUER is not None and iss == test_config.JWT_OIDC_TEST_ISSUER:
         jwt_result = jwt
     else:
         jwt_result = get_jwt_by_audience(aud)

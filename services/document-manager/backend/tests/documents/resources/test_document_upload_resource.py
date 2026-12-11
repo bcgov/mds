@@ -59,7 +59,9 @@ def test_complete_bundle_upload_single_invalid(test_client, db_session, auth_hea
                                  headers=auth_headers['full_auth_header'])
 
     # Assert
-    assert response.status_code == 400
+    assert response.status_code == 200
+    assert response.json['validation_status'] == 'UNABLE_TO_VALIDATE'
+    assert response.json['validation_checks']['missing_extensions']
 
 def test_complete_bundle_upload_multiple_file_types_valid(test_client, db_session, auth_headers, tmp_path):
     # Setup
@@ -89,7 +91,9 @@ def test_complete_bundle_upload_multiple_file_types_invalid(test_client, db_sess
 
     response = test_client.patch('/documents/complete-bundle', json=payload,
                                  headers=auth_headers['full_auth_header'])
-    assert response.status_code == 400
+    assert response.status_code == 200
+    assert response.json['validation_status'] == 'UNABLE_TO_VALIDATE'
+    assert response.json['validation_checks']['missing_extensions']
 
 
 def test_complete_bundle_upload_rejects_extra_file(test_client, db_session, auth_headers,
@@ -106,4 +110,6 @@ def test_complete_bundle_upload_rejects_extra_file(test_client, db_session, auth
     response = test_client.patch('/documents/complete-bundle', json=payload,
                                  headers=auth_headers['full_auth_header'])
 
-    assert response.status_code == 400
+    assert response.status_code == 200
+    assert response.json['validation_status'] == 'UNABLE_TO_VALIDATE'
+    assert '.pdf' in response.json['validation_error']

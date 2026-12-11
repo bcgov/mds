@@ -1,12 +1,26 @@
 import os
+import re
 import tempfile
 from collections import defaultdict
+from contextlib import contextmanager
 from datetime import datetime
 
 from app.docman.models.document import Document
 from app.docman.models.document_bundle import DocumentBundle
 from app.docman.utils.document_upload_helper import DocumentUploadHelper
-from app.docman.utils.geomark_helper import GeomarkHelper
+from app.docman.utils.geomark_helper import GeomarkHelper, GeomarkResult
+from app.docman.utils.spatial_validation import (
+    MAX_ERROR_LENGTH,
+    SpatialValidationFailure,
+    ValidationChecks,
+    ValidationOutcome,
+    ValidationStatus,
+    can_verify_metadata,
+    clean_geomark_error,
+    evaluate_metadata,
+    is_out_of_area_error,
+    projection_warning,
+)
 from app.extensions import db
 from app.utils.include.user_info import User
 from flask import current_app
@@ -15,18 +29,15 @@ from werkzeug.utils import secure_filename
 
 SYSTEM_USER = 'mds'
 
-VALIDATION_STATUS_VALID = 'VALID'
-VALIDATION_STATUS_INVALID = 'INVALID'
-VALIDATION_STATUS_UNABLE_TO_VALIDATE = 'UNABLE_TO_VALIDATE'
+VALIDATION_STATUS_VALID = ValidationStatus.VALID.value
+VALIDATION_STATUS_INVALID = ValidationStatus.INVALID.value
+VALIDATION_STATUS_UNABLE_TO_VALIDATE = ValidationStatus.UNABLE_TO_VALIDATE.value
 
 REQUIRED_SHAPEFILE_EXTENSIONS = {'.shp', '.shx', '.dbf', '.prj'}
 OPTIONAL_SHAPEFILE_EXTENSIONS = {'.sbn', '.sbx', '.xml'}
 ALL_SHAPEFILE_EXTENSIONS = REQUIRED_SHAPEFILE_EXTENSIONS | OPTIONAL_SHAPEFILE_EXTENSIONS
 SINGLE_FILE_EXTENSIONS = {'.kml', '.kmz'}
 SPATIAL_EXTENSIONS = ALL_SHAPEFILE_EXTENSIONS | SINGLE_FILE_EXTENSIONS
-
-BC_INTERSECT_ERROR_FRAGMENT = 'intersect the Province of British Columbia'
-OUT_OF_AREA_ERROR_FRAGMENT = 'outside the valid area'
 
 
 class SpatialBundleService:
@@ -131,53 +142,17 @@ class SpatialBundleService:
         }
 
     @classmethod
-    def _empty_checks(cls, **overrides):
-        checks = {
-            'in_bc': None,
-            'bc_albers': None,
-            'file_size_gt_0': None,
-            'missing_extensions': [],
-        }
-        checks.update(overrides)
-        return checks
-
-    @classmethod
-    def _map_geomark_error(cls, error_text):
-        """Map Geomark error text to validation_checks flags."""
-        checks = cls._empty_checks(file_size_gt_0=True)
-        error_lower = (error_text or '').lower()
-        if BC_INTERSECT_ERROR_FRAGMENT.lower() in error_lower:
-            checks['in_bc'] = False
-        elif OUT_OF_AREA_ERROR_FRAGMENT in error_lower:
-            checks['bc_albers'] = False
-        return checks
-
-    @classmethod
-    def _temporary_file_path(cls, suffix):
+    @contextmanager
+    def _temporary_file(cls, suffix):
         os.makedirs('/tmp/spatial', exist_ok=True)
         file_descriptor, file_path = tempfile.mkstemp(
             prefix='spatial-', suffix=suffix, dir='/tmp/spatial')
         os.close(file_descriptor)
-        return file_path
-
-    @classmethod
-    def _result_dict(cls,
-                     name,
-                     document_guids,
-                     status,
-                     error,
-                     checks,
-                     geomark_id=None,
-                     docman_bundle_guid=None):
-        return {
-            'name': name,
-            'geomark_id': geomark_id,
-            'docman_bundle_guid': docman_bundle_guid,
-            'document_guids': document_guids,
-            'validation_status': status,
-            'validation_error': error,
-            'validation_checks': checks,
-        }
+        try:
+            yield file_path
+        finally:
+            if os.path.exists(file_path):
+                os.remove(file_path)
 
     @classmethod
     def _existing_bundle(cls, bundle_documents):
@@ -208,6 +183,18 @@ class SpatialBundleService:
         return result
 
     @classmethod
+    def _result_dict(cls, name, document_guids, outcome, checks):
+        return {
+            'name': name,
+            'geomark_id': outcome.geomark_id,
+            'docman_bundle_guid': None,
+            'document_guids': document_guids,
+            'validation_status': outcome.status.value,
+            'validation_error': outcome.error,
+            'validation_checks': checks.to_dict(),
+        }
+
+    @classmethod
     def process_document_group(cls, bundle_documents, name=None, blocking=True):
         """Validate and optionally Geomark a group of Document records.
 
@@ -221,141 +208,131 @@ class SpatialBundleService:
         analysis = cls.analyze_group(bundle_documents)
         bundle_name = name or analysis['name']
         document_guids = [str(d.document_guid) for d in bundle_documents]
+        checks = ValidationChecks(missing_extensions=analysis['missing_extensions'])
 
-        checks = cls._empty_checks(missing_extensions=analysis['missing_extensions'])
-
-        if not analysis['complete']:
-            if analysis['extra_extensions']:
-                validation_error = (
-                    'Found non spatial bundle file types in spatial bundle: '
-                    f"{', '.join(analysis['extra_extensions'])}"
-                )
-            else:
-                validation_error = (
-                    f"Missing required file types: {', '.join(analysis['missing_extensions'])}"
-                )
-            result = cls._result_dict(
-                bundle_name,
-                document_guids,
-                VALIDATION_STATUS_UNABLE_TO_VALIDATE,
-                validation_error,
-                checks,
-            )
-            if blocking:
-                raise BadRequest(result['validation_error'])
-            return cls._attach_bundle(result, bundle_documents)
-
-        file_path = None
         try:
-            if analysis['is_single_file']:
-                file_path = cls._temporary_file_path(
-                    os.path.splitext(secure_filename(bundle_documents[0].file_display_name))[1])
-                DocumentUploadHelper.download_kml_kmz_files(bundle_documents[0], file_path)
-            else:
-                file_path = cls._temporary_file_path('.shpz')
-                DocumentUploadHelper.zip_spatial_files(bundle_documents, file_path)
+            cls._require_complete(analysis)
+            geomark = cls._send_to_geomark(bundle_documents, analysis, checks)
+            outcome = cls._interpret_geomark_result(bundle_name, geomark, checks)
+        except SpatialValidationFailure as failure:
+            outcome = failure.outcome
 
-            file_size = os.path.getsize(file_path) if os.path.exists(file_path) else 0
-            if file_size <= 0:
-                checks['file_size_gt_0'] = False
-                result = cls._result_dict(
-                    bundle_name,
-                    document_guids,
-                    VALIDATION_STATUS_INVALID,
-                    'File size must be greater than 0',
-                    checks,
-                )
-                if blocking:
-                    raise BadRequest(result['validation_error'])
-                return cls._attach_bundle(result, bundle_documents)
+        if blocking and outcome.status != ValidationStatus.VALID:
+            raise BadRequest(outcome.error or 'Spatial validation failed')
 
-            checks['file_size_gt_0'] = True
-            geomark_response = GeomarkHelper().send_spatial_file_to_geomark(file_path)
-        except BadRequest:
-            raise
-        except Exception:
-            current_app.logger.exception('Spatial bundle processing failed')
-            result = cls._result_dict(
-                bundle_name,
-                document_guids,
-                VALIDATION_STATUS_UNABLE_TO_VALIDATE,
-                'Unable to process spatial file.',
-                checks,
-            )
-            if blocking:
-                raise BadRequest(result['validation_error'])
-            return cls._attach_bundle(result, bundle_documents)
-        finally:
-            if file_path and os.path.exists(file_path):
-                os.remove(file_path)
-
-        if not geomark_response:
-            result = cls._result_dict(
-                bundle_name,
-                document_guids,
-                VALIDATION_STATUS_UNABLE_TO_VALIDATE,
-                'Geomark API request failed',
-                checks,
-            )
-        elif geomark_response.get('error'):
-            error_text = geomark_response['error']
-            current_app.logger.warning(
-                f"Geomark rejected spatial bundle '{bundle_name}': {error_text}")
-            mapped = cls._map_geomark_error(error_text)
-            checks.update({k: v for k, v in mapped.items() if v is not None})
-            result = cls._result_dict(
-                bundle_name,
-                document_guids,
-                VALIDATION_STATUS_INVALID,
-                (error_text or 'Geomark validation failed')[:1000],
-                checks,
-            )
-        elif geomark_response.get('id'):
-            geomark_id = geomark_response.get('id')
-            checks['in_bc'] = True
-            checks['bc_albers'] = True
-            checks['file_size_gt_0'] = True
-            metadata = GeomarkHelper().fetch_geomark_metadata(geomark_id)
-            if metadata:
-                checks.update(metadata)
-            if metadata and metadata.get('isValid') is False:
-                geometry_error = metadata.get('validationError') or 'Geometry is not valid'
-                result = cls._result_dict(
-                    bundle_name,
-                    document_guids,
-                    VALIDATION_STATUS_INVALID,
-                    str(geometry_error)[:1000],
-                    checks,
-                    geomark_id=geomark_id,
-                )
-            else:
-                result = cls._result_dict(
-                    bundle_name,
-                    document_guids,
-                    VALIDATION_STATUS_VALID,
-                    None,
-                    checks,
-                    geomark_id=geomark_id,
-                )
-        else:
-            result = cls._result_dict(
-                bundle_name,
-                document_guids,
-                VALIDATION_STATUS_UNABLE_TO_VALIDATE,
-                'Unexpected Geomark response',
-                checks,
-            )
-
-        if blocking and result['validation_status'] != VALIDATION_STATUS_VALID:
-            raise BadRequest(result['validation_error'] or 'Spatial validation failed')
-
+        result = cls._result_dict(bundle_name, document_guids, outcome, checks)
         cls._attach_bundle(
-            result, bundle_documents, set_upload_completed=bool(result.get('geomark_id')))
+            result, bundle_documents, set_upload_completed=bool(outcome.geomark_id))
         current_app.logger.info(
             f"Completed spatial bundle '{bundle_name}' status={result['validation_status']} "
             f"geomark={result.get('geomark_id')}"
         )
         return result
+
+    @classmethod
+    def _require_complete(cls, analysis):
+        if analysis['complete']:
+            return
+        if analysis['extra_extensions']:
+            error = ('Found non spatial bundle file types in spatial bundle: '
+                     f"{', '.join(analysis['extra_extensions'])}")
+        else:
+            error = f"Missing required file types: {', '.join(analysis['missing_extensions'])}"
+        raise SpatialValidationFailure(ValidationStatus.UNABLE_TO_VALIDATE, error)
+
+    @classmethod
+    def _send_to_geomark(cls, bundle_documents, analysis, checks):
+        """Build the temporary spatial file, check it is not empty and send it to Geomark."""
+        try:
+            if analysis['is_single_file']:
+                suffix = os.path.splitext(secure_filename(bundle_documents[0].file_display_name))[1]
+            else:
+                suffix = '.shpz'
+            with cls._temporary_file(suffix) as file_path:
+                if analysis['is_single_file']:
+                    DocumentUploadHelper.download_kml_kmz_files(bundle_documents[0], file_path)
+                else:
+                    DocumentUploadHelper.zip_spatial_files(bundle_documents, file_path)
+
+                has_content = os.path.exists(file_path) and os.path.getsize(file_path) > 0
+                checks.file_size_gt_0 = has_content
+                if not has_content:
+                    raise SpatialValidationFailure(
+                        ValidationStatus.INVALID, 'File size must be greater than 0')
+                return GeomarkHelper().send_spatial_file_to_geomark(file_path)
+        except SpatialValidationFailure:
+            raise
+        except Exception:
+            current_app.logger.exception('Spatial bundle processing failed')
+            raise SpatialValidationFailure(
+                ValidationStatus.UNABLE_TO_VALIDATE, 'Unable to process spatial file.')
+
+    @classmethod
+    def _interpret_geomark_result(cls, bundle_name, response, checks):
+        if not response:
+            return ValidationOutcome(
+                ValidationStatus.UNABLE_TO_VALIDATE, 'Geomark API request failed')
+        geomark = GeomarkResult.from_response(response)
+        if geomark.error:
+            return cls._interpret_rejection(bundle_name, geomark, checks)
+        if geomark.id:
+            return cls._interpret_created_geomark(geomark, checks)
+        return ValidationOutcome(ValidationStatus.UNABLE_TO_VALIDATE, 'Unexpected Geomark response')
+
+    @classmethod
+    def _interpret_rejection(cls, bundle_name, geomark, checks):
+        current_app.logger.warning(
+            f"Geomark rejected spatial bundle '{bundle_name}': {geomark.error}")
+        checks.file_size_gt_0 = True
+        checks.record_geomark_error(geomark.error, geomark.srid)
+        wrong_crs = geomark.source_bc_albers is False
+        if wrong_crs:
+            checks.bc_albers = False
+            checks.warnings.append(projection_warning(geomark.source_srid))
+
+        crs_is_the_likely_cause = wrong_crs and is_out_of_area_error(geomark.error)
+        status = (ValidationStatus.UNABLE_TO_VALIDATE
+                  if geomark.unable_to_validate or crs_is_the_likely_cause
+                  else ValidationStatus.INVALID)
+        error = clean_geomark_error(geomark.error) or 'Geomark validation failed'
+        return ValidationOutcome(status, error[:MAX_ERROR_LENGTH])
+
+    @classmethod
+    def _interpret_created_geomark(cls, geomark, checks):
+        checks.file_size_gt_0 = True
+        checks.in_bc = True
+        checks.bc_albers = geomark.is_bc_albers
+        checks.source_bc_albers = geomark.is_bc_albers
+        checks.source_srid = geomark.reported_srid
+        checks.dimensions_dropped = bool(geomark.dimensions_dropped)
+        checks.vertices_simplified = geomark.vertices_simplified
+
+        metadata = GeomarkHelper().fetch_geomark_metadata(geomark.id)
+        checks.metadata = metadata or {}
+
+        if not can_verify_metadata(metadata):
+            return ValidationOutcome(
+                ValidationStatus.UNABLE_TO_VALIDATE,
+                'Unable to verify total geometry area and validity.',
+                geomark.id,
+            )
+
+        warnings = []
+        if not checks.bc_albers:
+            warnings.append(projection_warning(geomark.reported_srid))
+        if geomark.vertices_simplified:
+            warnings.append(
+                'This geometry has more than 20,000 vertices, so the map view below shows a '
+                'simplified version. Your uploaded file is unchanged.')
+        rule_warnings, errors = evaluate_metadata(metadata)
+        checks.warnings = warnings + rule_warnings
+        if isinstance(metadata.get('area'), (int, float)):
+            checks.total_area_gt_0 = metadata['area'] > 0
+
+        if errors:
+            return ValidationOutcome(
+                ValidationStatus.INVALID, ' '.join(errors)[:MAX_ERROR_LENGTH], geomark.id)
+        return ValidationOutcome(ValidationStatus.VALID, None, geomark.id)
 
     @classmethod
     def process_document_guids(cls, bundle_document_guids, name, blocking=True):
