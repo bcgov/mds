@@ -1,19 +1,13 @@
 import React, { FC, useState } from "react";
-import { Alert, Button, Drawer, Modal, Tooltip, Typography, List, Space, Divider, Tag } from "antd";
-import {
-  CheckCircleFilled,
-  CloseCircleFilled,
-  DownloadOutlined,
-  FullscreenOutlined,
-  MinusCircleFilled,
-  QuestionCircleOutlined,
-} from "@ant-design/icons";
+import { Alert, Button, Drawer, Modal, Tooltip, Typography, List, Divider, Tag } from "antd";
+import { DownloadOutlined, FullscreenOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import {
   ISpatialBundle,
   ISpatialBundlePurposeCode,
   ISpatialValidationChecks,
 } from "@mds/common/interfaces/document/spatialBundle.interface";
 import { GeomarkMapPreview } from "./ViewSpatialDetail";
+import SpatialValidationChecks from "./SpatialValidationChecks";
 
 /** The bundle doubles as the open signal: a null bundle means the drawer is closed. */
 interface SpatialValidationDetailsDrawerProps {
@@ -42,26 +36,11 @@ const GlossaryLink: FC<{ term: string }> = ({ term }) => (
   </Tooltip>
 );
 
-const CheckIcon: FC<{ value: boolean | null | undefined }> = ({ value }) => {
-  if (value === true) {
-    return <CheckCircleFilled style={{ color: "#52c41a" }} />;
-  }
-  if (value === false) {
-    return <CloseCircleFilled style={{ color: "#ff4d4f" }} />;
-  }
-  return <MinusCircleFilled style={{ color: "#d9d9d9" }} />;
-};
-
 const formatNumber = (value: number, maximumFractionDigits: number) =>
   value.toLocaleString(undefined, { maximumFractionDigits });
 
 const formatExtent = (checks: ISpatialValidationChecks) => {
-  if (
-    checks.minX == null ||
-    checks.minY == null ||
-    checks.maxX == null ||
-    checks.maxY == null
-  ) {
+  if (checks.minX == null || checks.minY == null || checks.maxX == null || checks.maxY == null) {
     return undefined;
   }
   return `W ${checks.minX} · S ${checks.minY} · E ${checks.maxX} · N ${checks.maxY}`;
@@ -196,35 +175,7 @@ const SpatialValidationDetailsDrawer: FC<SpatialValidationDetailsDrawerProps> = 
       destroyOnClose
     >
       <Typography.Title level={5}>Validation Checks</Typography.Title>
-      <List
-        size="small"
-        dataSource={[
-          {
-            label: "Location is within BC",
-            value: checks.in_bc,
-          },
-          {
-            label: "Is in the required projection",
-            value: checks.bc_albers,
-          },
-          {
-            label: "File size greater than 0",
-            value: checks.file_size_gt_0,
-          },
-        ]}
-        renderItem={(item) => (
-          <List.Item>
-            <Space>
-              <CheckIcon value={item.value} />
-              <div>{item.label}</div>
-            </Space>
-          </List.Item>
-        )}
-      />
-
-      {bundle.validation_error && (
-        <Alert type="error" showIcon message={bundle.validation_error} style={{ marginTop: 8 }} />
-      )}
+      <SpatialValidationChecks checks={checks} error={bundle.validation_error} columns={1} />
 
       {onDownload && (
         <Button icon={<DownloadOutlined />} onClick={onDownload} style={{ marginTop: 16 }}>

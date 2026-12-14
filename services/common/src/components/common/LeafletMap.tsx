@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import L, { Map, LayerGroup, Marker } from "leaflet";
 
 import "leaflet.markercluster";
@@ -11,6 +11,8 @@ import { Validate } from "@mds/common/redux/utils/Validate";
 import { SMALL_PIN } from "@mds/common/constants/assets";
 import { IGeoJsonFeature } from "@mds/common/interfaces/document/geojsonFeature.interface";
 import { IMine } from "@mds/common/interfaces/mine.interface";
+
+const MAX_ZOOM = 16;
 
 /**
  * @React.FC LeafletMap.tsx is a Leaflet Map component.
@@ -45,6 +47,7 @@ const LeafletMap: FC<LeafletMapProps> = ({
   const [map, setMap] = useState<Map>();
   const [layerGroup, setLayerGroup] = useState<LayerGroup>();
   const [placedPins, setPlacedPins] = useState<Array<Marker>>([]);
+  const geoJsonLayerRef = useRef<L.GeoJSON>(null);
 
   const checkValidityOfCoordinateInput = (coordinate) =>
     coordinate.length === 2 && Validate.checkLat(coordinate[0]) && Validate.checkLon(coordinate[1]);
@@ -84,7 +87,7 @@ const LeafletMap: FC<LeafletMapProps> = ({
           checkValidityOfCoordinateInput(bounds[0]) &&
           checkValidityOfCoordinateInput(bounds[1])
         ) {
-          map.fitBounds(bounds);
+          map.fitBounds(bounds, { animate: false });
         }
       }
     }
@@ -107,7 +110,7 @@ const LeafletMap: FC<LeafletMapProps> = ({
   const createMap = () => {
     const newMap = L.map(mapId, { attributionControl: false, zoomControl: controls })
       .setView(latLong, Strings.DEFAULT_ZOOM)
-      .setMaxZoom(10);
+      .setMaxZoom(MAX_ZOOM);
 
     const newLayerGroup = new L.FeatureGroup().addTo(newMap);
 
@@ -162,12 +165,46 @@ const LeafletMap: FC<LeafletMapProps> = ({
     }
   }, [additionalPins, layerGroup]);
 
+  const fitToGeometry = () => {
+    const bounds = geoJsonLayerRef.current?.getBounds();
+    if (bounds?.isValid()) {
+      // Leaflet drops a new animated zoom while another is running, so fit without animation.
+      map.fitBounds(bounds, { padding: [20, 20], animate: false });
+      return true;
+    }
+    return false;
+  };
+
   useEffect(() => {
     if (isMapInitialized && geojsonFeature) {
-      L.geoJSON(geojsonFeature).addTo(map);
-      fitBounds();
+      geoJsonLayerRef.current = L.geoJSON(geojsonFeature).addTo(map);
+      map.invalidateSize();
+      // Fit to the drawn geometry itself; the default BC-centre pin would otherwise zoom out.
+      if (!fitToGeometry()) {
+        fitBounds();
+      }
+      return () => {
+        geoJsonLayerRef.current?.remove();
+        geoJsonLayerRef.current = null;
+      };
     }
+    return undefined;
   }, [geojsonFeature, isMapInitialized]);
+
+  // Containers such as animating modals report the wrong size when the map mounts,
+  // so refit once the real size is known.
+  useEffect(() => {
+    const container = map?.getContainer();
+    if (!container || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+      fitToGeometry();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
 
   return <div style={{ height: "100%", width: "100%", zIndex: 0, minHeight }} id={mapId} />;
 };

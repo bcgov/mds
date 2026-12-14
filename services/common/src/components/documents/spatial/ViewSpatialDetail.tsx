@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useMemo, useState } from "react";
-import { Alert, Skeleton } from "antd";
+import { Alert, Skeleton, Typography } from "antd";
 import CoreTable from "../../common/CoreTable";
 import { renderTextColumn } from "../../common/CoreTableCommonColumns";
 import { formatDate } from "@mds/common/redux/utils/helpers";
@@ -14,10 +14,16 @@ import {
 } from "@mds/common/redux/slices/spatialDataSlice";
 import { IMineDocument } from "@mds/common/interfaces";
 import CoreMap from "../../common/Map";
+import { ISpatialValidationChecks } from "@mds/common/interfaces/document/spatialBundle.interface";
+import SpatialValidationChecks from "./SpatialValidationChecks";
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 
 export interface ViewSpatialDetailProps {
   spatialDocuments: (IMineDocument & { geomark_id?: string })[];
+  showValidationChecks?: boolean;
+  // Checks already known to the caller; otherwise the fetched bundle's checks are used
+  validationChecks?: ISpatialValidationChecks | null;
+  validationError?: string | null;
 }
 
 export interface GeomarkMapPreviewProps {
@@ -88,7 +94,12 @@ export const GeomarkMapPreview: FC<GeomarkMapPreviewProps> = ({
   return height ? <div style={{ height }}>{map}</div> : map;
 };
 
-const ViewSpatialDetail: FC<ViewSpatialDetailProps> = ({ spatialDocuments }) => {
+const ViewSpatialDetail: FC<ViewSpatialDetailProps> = ({
+  spatialDocuments,
+  showValidationChecks = true,
+  validationChecks,
+  validationError,
+}) => {
   const dispatch = useAppDispatch();
   const username = useAppSelector(getFormattedUserName);
   const spatialBundle = useAppSelector(getSpatialBundle);
@@ -110,6 +121,8 @@ const ViewSpatialDetail: FC<ViewSpatialDetailProps> = ({ spatialDocuments }) => 
 
   // A rejected fetch leaves no bundle in the store, so no map is requested for a missing geometry.
   const geomarkId = documentGeomarkId ?? spatialBundle?.geomark_id;
+  const checks = validationChecks ?? spatialBundle?.validation_checks;
+  const checksError = validationError ?? spatialBundle?.validation_error;
 
   useEffect(() => {
     if (geomarkId) {
@@ -125,6 +138,12 @@ const ViewSpatialDetail: FC<ViewSpatialDetailProps> = ({ spatialDocuments }) => 
 
   return (
     <>
+      {showValidationChecks && checks && (
+        <div style={{ marginBottom: 16 }}>
+          <Typography.Title level={5}>Validation Checks</Typography.Title>
+          <SpatialValidationChecks checks={checks} error={checksError} />
+        </div>
+      )}
       {geomarkMapData && <CoreMap geojsonFeature={geomarkMapData} />}
       <CoreTable
         size="small"
