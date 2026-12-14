@@ -39,12 +39,12 @@ def sign(message, key):
 BC_ALBERS_SRID = '3005'
 # https://apps.gov.bc.ca/pub/geomark/docs/coordinateSystems.html plus WGS 84 / UTM 10N (see below)
 SUPPORTED_SRIDS = {
-    '4326', '3587', '3005', '26907', '26908', '26909', '26910', '26911', UTM_10N_WGS84_SRID
+    '4326', '3857', '3005', '26907', '26908', '26909', '26910', '26911', UTM_10N_WGS84_SRID
 }
 UNSUPPORTED_CRS_MESSAGE = (
     'The shapefile coordinate system (EPSG:{srid}) is not supported. '
     'Supported coordinate systems: BC Albers (EPSG:3005, preferred), WGS 84 (EPSG:4326), '
-    'Web Mercator (EPSG:3587), NAD83 / UTM zones 7N-11N (EPSG:26907-26911) '
+    'Web Mercator (EPSG:3857), NAD83 / UTM zones 7N-11N (EPSG:26907-26911) '
     'and WGS 84 / UTM zone 10N (EPSG:32610).'
 )
 UNDETECTABLE_CRS_MESSAGE = 'Unable to determine the shapefile coordinate system from its .prj file.'
@@ -251,6 +251,7 @@ class GeomarkHelper:
             'multiple': 'true',
             'allowOverlap': 'true',
         }
+
         with open(file_path, 'rb') as file:
             multipart_data = MultipartEncoder(fields={
                 'body': (os.path.basename(file_path), file, mimetypes.guess_type(file_path)[0]),
