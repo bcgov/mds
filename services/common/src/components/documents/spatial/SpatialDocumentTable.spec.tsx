@@ -77,6 +77,28 @@ describe("SpatialDocumentTable", () => {
     ).toBeInTheDocument();
   });
 
+  it("asks the user to try again when validation hit a service error", async () => {
+    const bundle: ISpatialBundle = {
+      bundle_id: 31,
+      name: "site.kml",
+      purpose_codes: [],
+      validation_status: "UNABLE_TO_VALIDATE",
+      validation_error: "Something went wrong while validating the spatial data. Please try again.",
+      validation_checks: { temporary_failure: true },
+      bundle_documents: [bundleDocument({ document_name: "site.kml" })],
+    };
+
+    render(
+      <ReduxWrapper>
+        <SpatialDocumentTable documents={[]} spatialBundles={[bundle]} />
+      </ReduxWrapper>
+    );
+
+    expect(
+      await screen.findByText(/something went wrong, please try again/)
+    ).toBeInTheDocument();
+  });
+
   it("renders missing extensions, bundle type, and editable purposes", async () => {
     const unableBundle: ISpatialBundle = {
       bundle_id: 30,

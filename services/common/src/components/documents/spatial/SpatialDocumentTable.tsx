@@ -87,6 +87,9 @@ const fileExtension = (fileName?: string) => {
 };
 
 const validationReason = (record: any) => {
+  if (record.validation_checks?.temporary_failure) {
+    return " — something went wrong, please try again";
+  }
   if (record.validation_status === "INVALID" && record.validation_error) {
     return ` — ${summarizeError(record.validation_error)}`;
   }

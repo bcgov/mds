@@ -13,6 +13,8 @@ export interface ISpatialValidationChecks {
   source_bc_albers?: boolean | null;
   dimensions_dropped?: boolean;
   vertices_simplified?: boolean;
+  /** Validation could not finish for reasons unrelated to the files; the user should try again */
+  temporary_failure?: boolean;
   /** Geomark info resource keys, stored as returned */
   geometryType?: string | null;
   numParts?: number | null;

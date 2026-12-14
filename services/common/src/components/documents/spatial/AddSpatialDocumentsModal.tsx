@@ -47,6 +47,7 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
   const [validation, setValidation] = useState<Partial<ISpatialBundle> | null>(null);
   const isValid = validation?.validation_status === "VALID";
   const hasWarnings = (validation?.validation_checks?.warnings?.length || 0) > 0;
+  const isTemporaryFailure = Boolean(validation?.validation_checks?.temporary_failure);
 
   const handleFileLoad = (document_name, document_manager_guid, version) => {
     const fileData = { document_name, document_manager_guid, version };
@@ -106,7 +107,15 @@ const AddSpatialDocumentsModal: FC<AddSpatialDocumentsModalProps> = ({
       content: (
         <>
           <Typography.Title level={3}>Review Validation and Map</Typography.Title>
-          {validation && (
+          {validation && isTemporaryFailure && (
+            <Alert
+              type="warning"
+              showIcon
+              message="Something went wrong while validating your spatial data. Please try again."
+              style={{ marginBottom: 16 }}
+            />
+          )}
+          {validation && !isTemporaryFailure && (
             <>
               <Alert
                 type={isValid ? (hasWarnings ? "warning" : "success") : "error"}
