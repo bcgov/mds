@@ -1,3 +1,5 @@
+from app.utils.access_decorators import DOCUMENT_UPLOAD_ROLES, GIS, VIEW_ALL
+
 # Auth Constants
 TOKEN_HEADER = {"alg": "RS256", "typ": "JWT",
                 "kid": "flask-jwt-oidc-test-client"}
@@ -26,7 +28,7 @@ FULL_AUTH_CLAIMS = {
     "preferred_username": "test-user",
     "email": "test-email",
     "given_name": "test-given-name",
-    "client_roles": ["idir"]
+    "client_roles": ["idir", VIEW_ALL, GIS, *DOCUMENT_UPLOAD_ROLES]
 }
 
 NRIS_VIEW_ONLY_AUTH_CLAIMS = {
