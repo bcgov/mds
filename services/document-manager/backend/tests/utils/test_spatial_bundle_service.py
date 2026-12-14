@@ -2,9 +2,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+import requests
 from app import create_app
 from app.config import TestConfig
 from app.docman.utils.spatial_validation import (
+    TEMPORARY_FAILURE_MESSAGE,
     ValidationChecks,
     can_verify_metadata,
     evaluate_metadata,
@@ -268,7 +270,8 @@ class TestSpatialBundleServiceProcess:
         result = SpatialBundleService.process_document_group(docs, name='b', blocking=False)
 
         assert result['validation_status'] == VALIDATION_STATUS_UNABLE_TO_VALIDATE
-        assert result['validation_error'] == 'Unexpected Geomark response'
+        assert result['validation_error'] == TEMPORARY_FAILURE_MESSAGE
+        assert result['validation_checks']['temporary_failure'] is True
         mock_geomark.return_value.fetch_geomark_metadata.assert_not_called()
 
     @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
@@ -287,6 +290,7 @@ class TestSpatialBundleServiceProcess:
         assert result['validation_status'] == VALIDATION_STATUS_UNABLE_TO_VALIDATE
         assert result['validation_error'] == 'Unable to process spatial file.'
         assert 'password' not in result['validation_error']
+        assert 'temporary_failure' not in result['validation_checks']
 
     @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
     @patch('app.docman.utils.spatial_bundle_service.db')
@@ -541,3 +545,49 @@ class TestSpatialBundleServiceProcess:
 
         assert result['validation_status'] == VALIDATION_STATUS_UNABLE_TO_VALIDATE
         assert result['validation_checks']['total_area_gt_0'] is None
+        assert result['validation_checks']['temporary_failure'] is True
+
+    @patch('app.docman.utils.spatial_bundle_service.GeomarkHelper')
+    @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
+    @patch('app.docman.utils.spatial_bundle_service.db')
+    @patch('app.docman.utils.spatial_bundle_service.os.path.exists', return_value=True)
+    @patch('app.docman.utils.spatial_bundle_service.os.path.getsize', return_value=100)
+    @patch('app.docman.utils.spatial_bundle_service.os.makedirs')
+    def test_metadata_fetch_failure_asks_the_user_to_try_again(
+        self, _makedirs, _getsize, _exists, _mock_db, _mock_upload, mock_geomark
+    ):
+        docs = [_doc(f'b.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
+        mock_geomark.return_value.send_spatial_file_to_geomark.return_value = {'id': 'gm-test'}
+        mock_geomark.return_value.fetch_geomark_metadata.return_value = None
+
+        result = SpatialBundleService.process_document_group(docs, blocking=False)
+
+        assert result['validation_status'] == VALIDATION_STATUS_UNABLE_TO_VALIDATE
+        assert result['validation_error'] == TEMPORARY_FAILURE_MESSAGE
+        assert result['validation_checks']['temporary_failure'] is True
+        assert result['geomark_id'] == 'gm-test'
+
+    @pytest.mark.parametrize('geomark_side_effect', [
+        {'return_value': {'error': 'Geomark service returned status code: 504',
+                          'temporary_failure': True}},
+        {'side_effect': requests.Timeout('read timed out')},
+    ])
+    @patch('app.docman.utils.spatial_bundle_service.GeomarkHelper')
+    @patch('app.docman.utils.spatial_bundle_service.DocumentUploadHelper')
+    @patch('app.docman.utils.spatial_bundle_service.db')
+    @patch('app.docman.utils.spatial_bundle_service.os.path.exists', return_value=True)
+    @patch('app.docman.utils.spatial_bundle_service.os.path.getsize', return_value=100)
+    @patch('app.docman.utils.spatial_bundle_service.os.makedirs')
+    def test_geomark_outage_is_not_reported_as_invalid(
+        self, _makedirs, _getsize, _exists, _mock_db, _mock_upload, mock_geomark,
+        geomark_side_effect
+    ):
+        docs = [_doc(f'b.{ext}') for ext in ('shp', 'shx', 'dbf', 'prj')]
+        mock_geomark.return_value.send_spatial_file_to_geomark.configure_mock(
+            **geomark_side_effect)
+
+        result = SpatialBundleService.process_document_group(docs, blocking=False)
+
+        assert result['validation_status'] == VALIDATION_STATUS_UNABLE_TO_VALIDATE
+        assert result['validation_error'] == TEMPORARY_FAILURE_MESSAGE
+        assert result['validation_checks']['temporary_failure'] is True

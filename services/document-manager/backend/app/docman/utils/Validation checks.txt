@@ -1,0 +1,12 @@
+Validation checks:
+- Filesize must be greater than 0 (blocking)
+- File format must be in .dbf, .kml, .kmz, .prj, .sbn, .sbx, .shp, .shx, .xml (blocking)
+- Shapefile bundles must include .shp, .shx, .dbf, and .prj (blocking)
+- Geometry must intersect the Province of British Columbia (blocking)
+- Geometry must be in BC Albers projection (blocking)
+- Geometry must have < 20000 vertices (blocking, geomark limitation. Can resolve by on-the-fly simplify the polygons before validating)
+- Geometry must be valid (currently blocking, can adjust)
+- Geometry must be simple (currently blocking, can adjust)
+- Geometry must be Robust (currently blocking, can adjust)
+- Geometry cannot self-intersect (currently blocking, can adjust)
+- Geometry cannot have overlap (currently blocking, can adjust)

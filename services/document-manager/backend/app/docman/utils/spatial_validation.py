@@ -8,6 +8,8 @@ from app.docman.utils.geomark_helper import BC_ALBERS_SRID
 BC_INTERSECT_ERROR_FRAGMENT = 'intersect the Province of British Columbia'
 OUT_OF_AREA_ERROR_FRAGMENT = 'outside the valid area'
 MAX_ERROR_LENGTH = 1000
+TEMPORARY_FAILURE_MESSAGE = (
+    'Something went wrong while validating the spatial data. Please try again.')
 
 
 class ValidationStatus(str, Enum):
@@ -29,10 +31,13 @@ class ValidationChecks:
     source_bc_albers: Optional[bool] = None
     dimensions_dropped: Optional[bool] = None
     vertices_simplified: Optional[bool] = None
+    # Validation could not finish for reasons unrelated to the uploaded files.
+    temporary_failure: Optional[bool] = None
     # Geomark's own metadata (isValid, isSimple, isRobust, area, ...), passed through as-is.
     metadata: dict = field(default_factory=dict)
 
-    _OPTIONAL_KEYS = ('source_srid', 'source_bc_albers', 'dimensions_dropped', 'vertices_simplified')
+    _OPTIONAL_KEYS = ('source_srid', 'source_bc_albers', 'dimensions_dropped', 'vertices_simplified',
+                      'temporary_failure')
 
     def record_geomark_error(self, error_text, srid=None):
         """Flag the checks that a Geomark rejection message points at."""
@@ -73,6 +78,13 @@ class SpatialValidationFailure(Exception):
     def __init__(self, status, error):
         super().__init__(error)
         self.outcome = ValidationOutcome(status, error)
+
+
+def temporary_failure(checks, geomark_id=None):
+    """Outcome for a service hiccup, so the user is asked to retry rather than fix their files."""
+    checks.temporary_failure = True
+    return ValidationOutcome(
+        ValidationStatus.UNABLE_TO_VALIDATE, TEMPORARY_FAILURE_MESSAGE, geomark_id)
 
 
 @dataclass(frozen=True)

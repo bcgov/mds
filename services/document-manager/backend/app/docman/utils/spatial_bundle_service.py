@@ -5,12 +5,14 @@ from collections import defaultdict
 from contextlib import contextmanager
 from datetime import datetime
 
+import requests
 from app.docman.models.document import Document
 from app.docman.models.document_bundle import DocumentBundle
 from app.docman.utils.document_upload_helper import DocumentUploadHelper
 from app.docman.utils.geomark_helper import GeomarkHelper, GeomarkResult
 from app.docman.utils.spatial_validation import (
     MAX_ERROR_LENGTH,
+    TEMPORARY_FAILURE_MESSAGE,
     SpatialValidationFailure,
     ValidationChecks,
     ValidationOutcome,
@@ -20,6 +22,7 @@ from app.docman.utils.spatial_validation import (
     evaluate_metadata,
     is_out_of_area_error,
     projection_warning,
+    temporary_failure,
 )
 from app.extensions import db
 from app.utils.include.user_info import User
@@ -262,6 +265,11 @@ class SpatialBundleService:
                 return GeomarkHelper().send_spatial_file_to_geomark(file_path)
         except SpatialValidationFailure:
             raise
+        except requests.RequestException:
+            current_app.logger.exception('Geomark request failed')
+            checks.temporary_failure = True
+            raise SpatialValidationFailure(
+                ValidationStatus.UNABLE_TO_VALIDATE, TEMPORARY_FAILURE_MESSAGE)
         except Exception:
             current_app.logger.exception('Spatial bundle processing failed')
             raise SpatialValidationFailure(
@@ -270,14 +278,19 @@ class SpatialBundleService:
     @classmethod
     def _interpret_geomark_result(cls, bundle_name, response, checks):
         if not response:
-            return ValidationOutcome(
-                ValidationStatus.UNABLE_TO_VALIDATE, 'Geomark API request failed')
+            current_app.logger.warning(f"Empty Geomark response for spatial bundle '{bundle_name}'")
+            return temporary_failure(checks)
         geomark = GeomarkResult.from_response(response)
+        if geomark.temporary_failure:
+            current_app.logger.warning(
+                f"Geomark unavailable for spatial bundle '{bundle_name}': {geomark.error}")
+            return temporary_failure(checks)
         if geomark.error:
             return cls._interpret_rejection(bundle_name, geomark, checks)
         if geomark.id:
             return cls._interpret_created_geomark(geomark, checks)
-        return ValidationOutcome(ValidationStatus.UNABLE_TO_VALIDATE, 'Unexpected Geomark response')
+        current_app.logger.warning(f"Unexpected Geomark response for spatial bundle '{bundle_name}'")
+        return temporary_failure(checks)
 
     @classmethod
     def _interpret_rejection(cls, bundle_name, geomark, checks):
@@ -311,11 +324,8 @@ class SpatialBundleService:
         checks.metadata = metadata or {}
 
         if not can_verify_metadata(metadata):
-            return ValidationOutcome(
-                ValidationStatus.UNABLE_TO_VALIDATE,
-                'Unable to verify total geometry area and validity.',
-                geomark.id,
-            )
+            current_app.logger.warning(f'Unable to verify Geomark metadata for {geomark.id}')
+            return temporary_failure(checks, geomark.id)
 
         warnings = []
         if not checks.bc_albers:

@@ -114,7 +114,8 @@ def test_send_spatial_file_handles_non_success_response(tmp_path, app):
             'app.docman.utils.geomark_helper.requests.post', return_value=response):
         result = GeomarkHelper().send_spatial_file_to_geomark(str(spatial_file))
 
-    assert result == {'error': 'Geomark service returned status code: 504'}
+    assert result == {'error': 'Geomark service returned status code: 504',
+                      'temporary_failure': True}
 
 
 def test_send_spatial_file_handles_invalid_json_response(tmp_path, app):
@@ -127,7 +128,8 @@ def test_send_spatial_file_handles_invalid_json_response(tmp_path, app):
             'app.docman.utils.geomark_helper.requests.post', return_value=response):
         result = GeomarkHelper().send_spatial_file_to_geomark(str(spatial_file))
 
-    assert result == {'error': 'Geomark service returned an invalid response'}
+    assert result == {'error': 'Geomark service returned an invalid response',
+                      'temporary_failure': True}
 
 
 def _send_shapefile(tmp_path, app, detected_srid):

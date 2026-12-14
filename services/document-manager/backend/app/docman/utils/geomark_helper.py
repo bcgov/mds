@@ -132,6 +132,7 @@ class GeomarkResult:
     id: Optional[str] = None
     error: Optional[str] = None
     unable_to_validate: bool = False
+    temporary_failure: bool = False
     srid: Optional[str] = None
     source_srid: Optional[str] = None
     source_bc_albers: Optional[bool] = None
@@ -144,6 +145,7 @@ class GeomarkResult:
             id=response.get('id'),
             error=response.get('error'),
             unable_to_validate=bool(response.get('unable_to_validate')),
+            temporary_failure=bool(response.get('temporary_failure')),
             srid=response.get('srid'),
             source_srid=response.get('source_srid'),
             source_bc_albers=response.get('source_bc_albers'),
@@ -220,7 +222,8 @@ class GeomarkHelper:
         if response.status_code < 200 or response.status_code >= 300:
             current_app.logger.error(
                 f'Error uploading spatial file to Geomark: status {response.status_code}')
-            return {'error': f'Geomark service returned status code: {response.status_code}'}
+            return {'error': f'Geomark service returned status code: {response.status_code}',
+                    'temporary_failure': True}
 
         if not response.text.strip():
             return None
@@ -229,7 +232,8 @@ class GeomarkHelper:
             response_data = response.json()
         except ValueError:
             current_app.logger.error('Error uploading spatial file to Geomark: invalid JSON response')
-            return {'error': 'Geomark service returned an invalid response'}
+            return {'error': 'Geomark service returned an invalid response',
+                    'temporary_failure': True}
 
         if isinstance(response_data, dict):
             response_data.update(prep.as_response_fields())
