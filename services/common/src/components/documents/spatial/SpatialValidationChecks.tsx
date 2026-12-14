@@ -61,7 +61,7 @@ const PROJECTION_HELP = (
     <div>BC Albers (EPSG:3005) is preferred. These also pass, with a warning:</div>
     <ul style={{ margin: "4px 0", paddingLeft: 18 }}>
       <li>WGS 84 (4326)</li>
-      <li>Web Mercator (3587)</li>
+      <li>Web Mercator (3857)</li>
       <li>NAD83 / UTM zones 7N–11N (26907–26911)</li>
       <li>WGS 84 / UTM zone 10N (32610)</li>
     </ul>
@@ -114,23 +114,23 @@ const SpatialValidationChecks: FC<SpatialValidationChecksProps> = ({
     ...(safeChecks.isSimple == null
       ? []
       : [
-          {
-            label: "Geometry is simple",
-            value: safeChecks.isSimple,
-            warning: true,
-            help: GEOMETRY_HELP.isSimple,
-          },
-        ]),
+        {
+          label: "Geometry is simple",
+          value: safeChecks.isSimple,
+          warning: true,
+          help: GEOMETRY_HELP.isSimple,
+        },
+      ]),
     ...(safeChecks.isRobust == null
       ? []
       : [
-          {
-            label: "Geometry is robust",
-            value: safeChecks.isRobust,
-            warning: true,
-            help: GEOMETRY_HELP.isRobust,
-          },
-        ]),
+        {
+          label: "Geometry is robust",
+          value: safeChecks.isRobust,
+          warning: true,
+          help: GEOMETRY_HELP.isRobust,
+        },
+      ]),
   ];
 
   // Bundles that failed validation may have stopped before warnings were recorded.
