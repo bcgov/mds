@@ -1,8 +1,7 @@
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
-from flask import request
-from flask_restx import Resource, inputs
+from flask_restx import Resource, inputs, reqparse
 from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy_filters import apply_pagination
@@ -32,42 +31,20 @@ MINE_CLASS_REGIONAL = 'regional'
 MINE_CLASSES = {MINE_CLASS_MAJOR: True, MINE_CLASS_REGIONAL: False}
 
 REPEATABLE_NOTE = 'Repeat to match any of several values.'
-
-FILTER_PARAMS = {
-    'permit_no': f'Partial match on permit number. {REPEATABLE_NOTE}',
-    'mine_name': f'Partial match on mine name. {REPEATABLE_NOTE}',
-    'mine_no': f'Exact match on mine number (Core Mine ID). {REPEATABLE_NOTE}',
-    'mine_class': f'{" or ".join(MINE_CLASSES)}. {REPEATABLE_NOTE}',
-    'mine_tenure_type_code':
-    f'BCL (Public Land), COL (Coal), MIN (Mineral), PLR (Placer), PRL (Private Land). {REPEATABLE_NOTE}',
-    'permittee_name': f'Partial match on the current permittee name. {REPEATABLE_NOTE}',
-    'bc_registration_number':
-    f'Exact match on the current permittee BC registration number. {REPEATABLE_NOTE}',
-    'permit_status_code': f'O (Open) or C (Closed). {REPEATABLE_NOTE}',
-    'first_issued_date_from': 'Permit first issued on or after this date (YYYY-MM-DD).',
-    'first_issued_date_to': 'Permit first issued on or before this date (YYYY-MM-DD).',
-    'authorization_end_date_from': 'Permit authorization ends on or after this date (YYYY-MM-DD).',
-    'authorization_end_date_to': 'Permit authorization ends on or before this date (YYYY-MM-DD).',
-    'latitude': 'Exact mine latitude. Requires longitude.',
-    'longitude': 'Exact mine longitude. Requires latitude.',
-}
-
-# Options change how results are returned, but don't count as a filter
-OPTION_PARAMS = {
-    'include_deleted': 'true to also return deleted mines (flagged with deleted_ind). Default: false',
-}
-
-PAGING_PARAMS = {
-    'page': f'The page number to return. Default: {PAGE_DEFAULT}',
-    'per_page': f'Records per page. Default: {PER_PAGE_DEFAULT}, max: {MAX_PER_PAGE}',
-}
-
-ALL_PARAMS = {**FILTER_PARAMS, **OPTION_PARAMS, **PAGING_PARAMS}
+SINGLE_NOTE = 'If given more than once, only the first value is used.'
 
 
-def _filter_values(key):
-    """A filter's values from the request, trimmed, ignoring blank ones"""
-    return [value.strip() for value in request.args.getlist(key) if value.strip()]
+def _finite_decimal(value):
+    """A number, rejecting the NaN and Infinity that Decimal also parses"""
+    number = Decimal(value)
+    if not number.is_finite():
+        raise ValueError('must be a number')
+    return number
+
+
+def _filter_value(value):
+    """A filter's parsed value, ignoring blank values of a repeatable filter"""
+    return [item for item in value if item] if isinstance(value, list) else value
 
 
 def _any_of(values, condition):
@@ -86,55 +63,6 @@ def _validate_codes(param, values, valid_codes):
     if invalid:
         raise BadRequest(
             f'Invalid {param}. Valid options: {", ".join(valid_codes)}')
-
-
-def _only_one(param, values):
-    if len(values) > 1:
-        raise BadRequest(f'{param} can only be given once')
-    return values[0]
-
-
-def _single_value(filters, param):
-    return _only_one(param, filters[param])
-
-
-def _single_arg(param, default):
-    """A paging or option param's value, which can only be given once"""
-    values = request.args.getlist(param)
-    return _only_one(param, values) if values else default
-
-
-def _validate_params():
-    """Reject unknown parameters, so a misspelled filter doesn't silently widen the results"""
-    unknown = [param for param in request.args if param not in ALL_PARAMS]
-    if unknown:
-        raise BadRequest(
-            f'Unknown parameter(s): {", ".join(unknown)}. Valid parameters: {", ".join(ALL_PARAMS)}')
-
-
-def _parse_int(param, value):
-    try:
-        return int(value)
-    except ValueError:
-        raise BadRequest(f'{param} must be a whole number')
-
-
-def _parse_decimal(param, value):
-    try:
-        number = Decimal(value)
-        # Decimal also parses NaN and Infinity
-        if number.is_finite():
-            return number
-    except InvalidOperation:
-        pass
-    raise BadRequest(f'{param} must be a number')
-
-
-def _parse_bool(param, value):
-    try:
-        return inputs.boolean(value)
-    except ValueError:
-        raise BadRequest(f'{param} must be true or false')
 
 
 def _mine_conditions(filters):
@@ -157,25 +85,14 @@ def _mine_conditions(filters):
     if 'latitude' in filters or 'longitude' in filters:
         if not ('latitude' in filters and 'longitude' in filters):
             raise BadRequest('latitude and longitude must be given together')
-        conditions.append(
-            Mine.latitude == _parse_decimal('latitude', _single_value(filters, 'latitude')))
-        conditions.append(
-            Mine.longitude == _parse_decimal('longitude', _single_value(filters, 'longitude')))
+        conditions.append(Mine.latitude == filters['latitude'])
+        conditions.append(Mine.longitude == filters['longitude'])
     return conditions
-
-
-def _parse_date(param, value):
-    try:
-        return inputs.date_from_iso8601(value)
-    except ValueError:
-        raise BadRequest(f'{param} must be a date (YYYY-MM-DD)')
 
 
 def _date_range_conditions(filters, name, column):
     """Conditions for a {name}_from / {name}_to date range"""
-    date_from, date_to = (
-        _parse_date(param, _single_value(filters, param)) if param in filters else None
-        for param in (f'{name}_from', f'{name}_to'))
+    date_from, date_to = filters.get(f'{name}_from'), filters.get(f'{name}_to')
     if date_from and date_to and date_from > date_to:
         raise BadRequest(f'{name}_from must be on or before {name}_to')
     conditions = []
@@ -303,27 +220,69 @@ def _mine_record(mine):
 
 
 class MineshareMineListResource(Resource):
+    parser = reqparse.RequestParser(trim=True)
+    parser.add_argument('permit_no', type=str, action='append', location='args',
+                        help=f'Partial match on permit number. {REPEATABLE_NOTE}')
+    parser.add_argument('mine_name', type=str, action='append', location='args',
+                        help=f'Partial match on mine name. {REPEATABLE_NOTE}')
+    parser.add_argument('mine_no', type=str, action='append', location='args',
+                        help=f'Exact match on mine number (Core Mine ID). {REPEATABLE_NOTE}')
+    parser.add_argument('mine_class', type=str, action='append', location='args',
+                        help=f'{" or ".join(MINE_CLASSES)}. {REPEATABLE_NOTE}')
+    parser.add_argument(
+        'mine_tenure_type_code', type=str, action='append', location='args',
+        help=f'BCL (Public Land), COL (Coal), MIN (Mineral), PLR (Placer), PRL (Private Land). {REPEATABLE_NOTE}')
+    parser.add_argument('permittee_name', type=str, action='append', location='args',
+                        help=f'Partial match on the current permittee name. {REPEATABLE_NOTE}')
+    parser.add_argument(
+        'bc_registration_number', type=str, action='append', location='args',
+        help=f'Exact match on the current permittee BC registration number. {REPEATABLE_NOTE}')
+    parser.add_argument('permit_status_code', type=str, action='append', location='args',
+                        help=f'O (Open) or C (Closed). {REPEATABLE_NOTE}')
+    parser.add_argument('first_issued_date_from', type=inputs.date_from_iso8601, location='args',
+                        help=f'Permit first issued on or after this date (YYYY-MM-DD). {SINGLE_NOTE}')
+    parser.add_argument('first_issued_date_to', type=inputs.date_from_iso8601, location='args',
+                        help=f'Permit first issued on or before this date (YYYY-MM-DD). {SINGLE_NOTE}')
+    parser.add_argument(
+        'authorization_end_date_from', type=inputs.date_from_iso8601, location='args',
+        help=f'Permit authorization ends on or after this date (YYYY-MM-DD). {SINGLE_NOTE}')
+    parser.add_argument(
+        'authorization_end_date_to', type=inputs.date_from_iso8601, location='args',
+        help=f'Permit authorization ends on or before this date (YYYY-MM-DD). {SINGLE_NOTE}')
+    parser.add_argument('latitude', type=_finite_decimal, location='args',
+                        help=f'Exact mine latitude. Requires longitude. {SINGLE_NOTE}')
+    parser.add_argument('longitude', type=_finite_decimal, location='args',
+                        help=f'Exact mine longitude. Requires latitude. {SINGLE_NOTE}')
+    # Every argument above is a filter; the ones below only change how results are returned
+    FILTER_PARAMS = [arg.name for arg in parser.args]
+    parser.add_argument(
+        'include_deleted', type=inputs.boolean, default=False, location='args',
+        help=f'true to also return deleted mines (flagged with deleted_ind). Default: false. {SINGLE_NOTE}')
+    parser.add_argument('page', type=inputs.positive, default=PAGE_DEFAULT, location='args',
+                        help=f'The page number to return. Default: {PAGE_DEFAULT}. {SINGLE_NOTE}')
+    parser.add_argument(
+        'per_page', type=inputs.positive, default=PER_PAGE_DEFAULT, location='args',
+        help=f'Records per page. Default: {PER_PAGE_DEFAULT}, max: {MAX_PER_PAGE}. {SINGLE_NOTE}')
+
     @api.doc(
         description=
         'Search Core mines. At least one filter is required. A mine must match every filter given; '
-        'permit filters must all match the same permit. Results are sorted by mine_no.',
-        params=ALL_PARAMS)
+        'permit filters must all match the same permit. Results are sorted by mine_no.')
+    @api.expect(parser)
     @requires_any_of([MINESHARE])
     @api.marshal_with(MINESHARE_MINE_LIST_MODEL, code=200)
     def get(self):
-        _validate_params()
-        filters = {key: values for key in FILTER_PARAMS if (values := _filter_values(key))}
+        # strict: a misspelled parameter is rejected instead of potentially widening the results
+        args = self.parser.parse_args(strict=True)
+        filters = {
+            key: value
+            for key in self.FILTER_PARAMS if (value := _filter_value(args[key])) not in (None, [])
+        }
         if not filters:
-            raise BadRequest(f'At least one filter is required: {", ".join(FILTER_PARAMS)}')
-
-        page = _parse_int('page', _single_arg('page', PAGE_DEFAULT))
-        per_page = min(_parse_int('per_page', _single_arg('per_page', PER_PAGE_DEFAULT)),
-                       MAX_PER_PAGE)
-        if page < 1 or per_page < 1:
-            raise BadRequest('page and per_page must be 1 or more')
+            raise BadRequest(f'At least one filter is required: {", ".join(self.FILTER_PARAMS)}')
 
         query = Mine.query.filter(*_mine_conditions(filters), *_permit_filter(filters))
-        if not _parse_bool('include_deleted', _single_arg('include_deleted', 'false')):
+        if not args['include_deleted']:
             query = query.filter(Mine.deleted_ind == False)
 
         # Load related data a page at a time instead of one mine/permit at a time
@@ -333,7 +292,8 @@ class MineshareMineListResource(Resource):
                     Party.party_bc_registration))
 
         paginated_query, pagination_details = apply_pagination(
-            query.order_by(Mine.mine_no, Mine.mine_guid), page, per_page)
+            query.order_by(Mine.mine_no, Mine.mine_guid), args['page'],
+            min(args['per_page'], MAX_PER_PAGE))
 
         return {
             'records': [_mine_record(mine) for mine in paginated_query.all()],

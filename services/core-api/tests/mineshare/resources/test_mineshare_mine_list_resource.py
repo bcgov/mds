@@ -138,7 +138,7 @@ def test_get_by_lat_long_exact(test_client, db_session, auth_headers):
 
 def test_get_by_invalid_lat_long_returns_400(test_client, db_session, auth_headers):
     for query in ['latitude=49', 'latitude=abc&longitude=-123',
-                  'latitude=49&latitude=50&longitude=-123', 'latitude=NaN&longitude=-123',
+                  'latitude=&longitude=-123', 'latitude=NaN&longitude=-123',
                   'latitude=49&longitude=-Infinity']:
         status_code, _ = _get(test_client, auth_headers, query)
         assert status_code == 400, query
@@ -205,12 +205,33 @@ def test_get_caps_per_page(test_client, db_session, auth_headers):
 def test_get_with_invalid_page_returns_400(test_client, db_session, auth_headers):
     for query in [
             'mine_name=mineshare&page=0', 'mine_name=mineshare&per_page=0',
-            'mine_name=mineshare&page=abc', 'mine_name=mineshare&per_page=abc',
-            'mine_name=mineshare&page=1&page=2', 'mine_name=mineshare&per_page=1&per_page=2',
-            'mine_name=mineshare&include_deleted=true&include_deleted=false'
+            'mine_name=mineshare&page=abc', 'mine_name=mineshare&per_page=abc'
     ]:
         status_code, _ = _get(test_client, auth_headers, query)
         assert status_code == 400, query
+
+
+def test_get_repeated_single_value_param_uses_first(test_client, db_session, auth_headers):
+    _mine('1000001')
+    _mine('1000002', deleted_ind=True)
+    permit = _permit(_mine('1000003'), permit_status_code='O')
+    _amendment(permit._all_mines[0], permit, issue_date=date(2001, 1, 1))
+
+    status_code, get_data = _get(test_client, auth_headers,
+                                 'mine_name=mineshare&per_page=1&per_page=2')
+    assert status_code == 200
+    assert get_data['items_per_page'] == 1
+
+    status_code, get_data = _get(
+        test_client, auth_headers, 'mine_name=mineshare&include_deleted=true&include_deleted=false')
+    assert status_code == 200
+    assert _mine_nos(get_data) == ['1000001', '1000002', '1000003']
+
+    status_code, get_data = _get(
+        test_client, auth_headers,
+        'first_issued_date_from=2001-01-01&first_issued_date_from=2002-01-01')
+    assert status_code == 200
+    assert _mine_nos(get_data) == ['1000003']
 
 
 def test_get_with_unknown_param_returns_400(test_client, db_session, auth_headers):
@@ -219,7 +240,7 @@ def test_get_with_unknown_param_returns_400(test_client, db_session, auth_header
     # A misspelled filter would otherwise be ignored and widen the results
     status_code, get_data = _get(test_client, auth_headers, 'mine_name=mineshare&permitee_name=acme')
     assert status_code == 400
-    assert 'Unknown parameter(s): permitee_name' in get_data['message']
+    assert 'Unknown arguments: permitee_name' in get_data['message']
 
 
 def test_get_returns_permit_details(test_client, db_session, auth_headers):
@@ -453,7 +474,8 @@ def test_get_by_invalid_dates_returns_400(test_client, db_session, auth_headers)
             'first_issued_date_from=2020-13-01',
             'first_issued_date_from=abc',
             'first_issued_date_from=2021-01-01&first_issued_date_to=2020-01-01',
-            'authorization_end_date_to=2020-01-01&authorization_end_date_to=2021-01-01',
+            # A blank single-value filter is invalid, not ignored
+            'first_issued_date_from=',
     ]:
         status_code, _ = _get(test_client, auth_headers, query)
         assert status_code == 400, query
