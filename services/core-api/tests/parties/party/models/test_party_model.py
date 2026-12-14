@@ -27,6 +27,17 @@ def test_party_model_find_by_party_name(db_session):
     assert party_org.party_name == party.party_name
 
 
+
+def test_party_model_name_expression(db_session):
+    person = PartyFactory(person=True, first_name='Jane', party_name='Smith')
+    company = PartyFactory(company=True, party_name='Acme Mining Ltd')
+
+    names = dict(
+        Party.query.with_entities(Party.party_guid, Party.name).filter(
+            Party.party_guid.in_([person.party_guid, company.party_guid])).all())
+    assert names[person.party_guid] == 'Jane Smith' == person.name
+    assert names[company.party_guid] == 'Acme Mining Ltd' == company.name
+
 def test_party_model_validate_first_name():
     with pytest.raises(AssertionError) as e:
         Party(

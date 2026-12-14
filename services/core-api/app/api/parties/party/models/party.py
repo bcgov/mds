@@ -216,7 +216,7 @@ class Party(SoftDeleteMixin, AuditMixin, Base):
     def name(cls):
         return case([
             (and_(cls.first_name != None, cls.party_type_code
-                  == 'PER'), f'{cls.first_name} {cls.party_name}'),
+                  == 'PER'), cls.first_name + ' ' + cls.party_name),
         ],
                     else_=cls.party_name)
 
