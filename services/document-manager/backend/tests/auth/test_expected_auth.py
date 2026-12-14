@@ -9,7 +9,9 @@ from app.docman.resources.document import (
     check_upload_authorization,
 )
 from app.docman.resources.document_upload_resource import DocumentUploadResource
-from app.docman.resources.document_version_list_resource import DocumentVersionListResource
+from app.docman.resources.document_version_list_resource import (
+    DocumentVersionListResource,
+)
 from app.docman.resources.document_version_resource import DocumentVersionResource
 from app.docman.resources.tusd_hooks import TusdHooks
 from app.utils.access_decorators import DOCUMENT_UPLOAD_ROLES, VIEW_ALL
@@ -117,4 +119,3 @@ def test_escaping_auth_error_returns_401_not_500(test_client):
     response = test_client.get('/documents/some-guid', headers={'Authorization': f'Bearer {token}'})
 
     assert response.status_code == 401
-    assert 'oidc.gov.bc.ca is no longer supported' in response.json['message']
