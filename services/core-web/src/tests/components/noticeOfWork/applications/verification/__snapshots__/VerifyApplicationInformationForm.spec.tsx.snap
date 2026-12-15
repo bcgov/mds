@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`VerifyApplicationInformationForm renders core text and snapshot (smoke) 1`] = `
 <DocumentFragment>

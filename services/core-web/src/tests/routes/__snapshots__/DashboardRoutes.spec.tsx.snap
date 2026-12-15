@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`DashboardRoutes  renders properly 1`] = `
 <Switch>
@@ -54,31 +54,26 @@ exports[`DashboardRoutes  renders properly 1`] = `
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/permits/:permitGuid/permit-amendment/:permitAmendmentGuid/:tab"
     path="/mine-dashboard/:id/permits-and-approvals/permits/:permitGuid/permit-amendment/:permitAmendmentGuid/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/permits/:permitGuid/:tab"
     path="/mine-dashboard/:id/permits-and-approvals/permits/:permitGuid/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/dashboard/reporting/mine/:mineGuid/report/:reportGuid"
     path="/dashboard/reporting/mine/:mineGuid/report/:reportGuid"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mines/:mineGuid/reports/new/:reportType"
     path="/mines/:mineGuid/reports/new/:reportType"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/dashboard/reporting/general"
     path="/dashboard/reporting/general"
   />
   <Route
@@ -92,13 +87,11 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/reporting/variance"
     path="/dashboard/reporting/variance"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/dashboard/reporting/reports"
     path="/dashboard/reporting/reports"
   />
   <Route
@@ -112,19 +105,16 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/"
     path="/"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/home/"
     path="/home/"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/my-dashboard/"
     path="/my-dashboard/"
   />
   <Route
@@ -138,7 +128,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/logout-confirmed/"
     path="/logout-confirmed/"
   />
   <Route
@@ -152,7 +141,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/mines"
     path="/dashboard/mines"
   />
   <Route
@@ -166,7 +154,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/contacts"
     path="/dashboard/contacts"
   />
   <Route
@@ -180,7 +167,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/"
     path="/mine-dashboard/:id/"
   />
   <Route
@@ -194,19 +180,16 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/mine-information/contacts"
     path="/mine-dashboard/:id/mine-information/contacts"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/mine-information/general"
     path="/mine-dashboard/:id/mine-information/general"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/mine-information/user-access"
     path="/mine-dashboard/:id/mine-information/user-access"
   />
   <Route
@@ -220,19 +203,16 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/mine-information/mms-archive"
     path="/mine-dashboard/:id/mine-information/mms-archive"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/permits"
     path="/mine-dashboard/:id/permits-and-approvals/permits"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/digital-credentials/:permitGuid"
     path="/mine-dashboard/:id/permits-and-approvals/digital-credentials/:permitGuid"
   />
   <Route
@@ -246,7 +226,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/securities"
     path="/mine-dashboard/:id/permits-and-approvals/securities"
   />
   <Route
@@ -260,7 +239,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/variances"
     path="/mine-dashboard/:id/permits-and-approvals/variances"
   />
   <Route
@@ -274,7 +252,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/notices-of-departure"
     path="/mine-dashboard/:id/permits-and-approvals/notices-of-departure"
   />
   <Route
@@ -288,7 +265,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/notices-of-departure"
     path="/mine-dashboard/:id/permits-and-approvals/notices-of-departure"
   />
   <Route
@@ -302,7 +278,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/pre-applications"
     path="/mine-dashboard/:id/permits-and-approvals/pre-applications"
   />
   <Route
@@ -316,55 +291,46 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/pre-applications"
     path="/mine-dashboard/:id/permits-and-approvals/pre-applications"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mines/:mineGuid/project-description/new/:tab"
     path="/mines/:mineGuid/project-description/new/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/pre-applications/:projectGuid/project-description/:projectSummaryGuid/:mode/:tab"
     path="/pre-applications/:projectGuid/project-description/:projectSummaryGuid/:mode/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/projects/:projectGuid/project-submission-status/:status"
     path="/projects/:projectGuid/project-submission-status/:status"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/pre-applications/:projectGuid/:tab"
     path="/pre-applications/:projectGuid/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/projects/:projectGuid/ema-application/success"
     path="/projects/:projectGuid/ema-application/success"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/projects/:projectGuid/project-summary/:projectSummaryGuid/application/:projectSummaryAuthorizationGuid/:tab"
     path="/projects/:projectGuid/project-summary/:projectSummaryGuid/application/:projectSummaryAuthorizationGuid/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/pre-applications/:projectGuid/major-mine-application"
     path="/pre-applications/:projectGuid/major-mine-application"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/pre-applications/:projectGuid/project-decision-package"
     path="/pre-applications/:projectGuid/project-decision-package"
   />
   <Route
@@ -378,31 +344,26 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/applications"
     path="/mine-dashboard/:id/permits-and-approvals/applications"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/permits-and-approvals/tailings"
     path="/mine-dashboard/:mineGuid/permits-and-approvals/tailings"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/permits-and-approvals/tailings/:tailingsStorageFacilityGuid/:tab/:userAction"
     path="/mine-dashboard/:mineGuid/permits-and-approvals/tailings/:tailingsStorageFacilityGuid/:tab/:userAction"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/permits-and-approvals/tailings/new/:tab"
     path="/mine-dashboard/:mineGuid/permits-and-approvals/tailings/new/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/permits-and-approvals/tailings/:tailingsStorageFacilityGuid/:tab/:userAction"
     path="/mine-dashboard/:id/permits-and-approvals/tailings/:tailingsStorageFacilityGuid/:tab/:userAction"
   />
   <Route
@@ -416,49 +377,41 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/mine-dashboard/:id/external-authorizations"
     path="/mine-dashboard/:id/external-authorizations"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/oversight/incidents-and-investigations"
     path="/mine-dashboard/:id/oversight/incidents-and-investigations"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mines/:mineGuid/incidents/:mineIncidentGuid/edit"
     path="/mines/:mineGuid/incidents/:mineIncidentGuid/edit"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mines/:mineGuid/incidents/:mineIncidentGuid"
     path="/mines/:mineGuid/incidents/:mineIncidentGuid"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mines/:mineGuid/new-incident"
     path="/mines/:mineGuid/new-incident"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/oversight/inspections-and-audits"
     path="/mine-dashboard/:mineGuid/oversight/inspections-and-audits"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/reports/tailings-reports"
     path="/mine-dashboard/:mineGuid/reports/tailings-reports"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:id/required-reports/:reportType"
     path="/mine-dashboard/:id/required-reports/:reportType"
   />
   <Route
@@ -472,13 +425,11 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/:id/profile"
     path="/dashboard/:id/profile"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/dashboard/:id/history/:typeCode"
     path="/dashboard/:id/history/:typeCode"
   />
   <Route
@@ -492,7 +443,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/reporting/incidents"
     path="/dashboard/reporting/incidents"
   />
   <Route
@@ -506,7 +456,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/reporting/executive-reporting"
     path="/dashboard/reporting/executive-reporting"
   />
   <Route
@@ -520,7 +469,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/dashboard"
     path="/admin/dashboard"
   />
   <Route
@@ -534,7 +482,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/permit-condition-management/:type"
     path="/admin/permit-condition-management/:type"
   />
   <Route
@@ -548,7 +495,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/minespace-ministry-contact-management"
     path="/admin/minespace-ministry-contact-management"
   />
   <Route
@@ -562,7 +508,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/dashboard/mine-verification/:type"
     path="/admin/dashboard/mine-verification/:type"
   />
   <Route
@@ -576,7 +521,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/dashboard/manage-minespace/users"
     path="/admin/dashboard/manage-minespace/users"
   />
   <Route
@@ -590,13 +534,11 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/contact-management/:tab"
     path="/admin/contact-management/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/admin/hsrc-management/:tab"
     path="/admin/hsrc-management/:tab"
   />
   <Route
@@ -610,19 +552,16 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/admin/tag-management"
     path="/admin/tag-management"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/search"
     path="/search"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/permit-conditions/search"
     path="/permit-conditions/search"
   />
   <Route
@@ -636,19 +575,16 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/reporting/notice-of-work"
     path="/dashboard/reporting/notice-of-work"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/dashboard/notice-of-work/app/:id/:tab"
     path="/dashboard/notice-of-work/app/:id/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/dashboard/reporting/major-project"
     path="/dashboard/reporting/major-project"
   />
   <Route
@@ -662,7 +598,6 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/administrative-amendment/app/:id/:tab"
     path="/dashboard/administrative-amendment/app/:id/:tab"
   />
   <Route
@@ -676,25 +611,21 @@ exports[`DashboardRoutes  renders properly 1`] = `
       }
     }
     exact={true}
-    key="/dashboard/view-notice-of-work/app/:id/:tab"
     path="/dashboard/view-notice-of-work/app/:id/:tab"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/:mine_guid/permits/:permit_guid/permit-amendment/:id/edit-permit-conditions"
     path="/:mine_guid/permits/:permit_guid/permit-amendment/:id/edit-permit-conditions"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/tailings-storage-facility/:tailingsStorageFacilityGuid/dam/:parentTSFFormMode/:userAction"
     path="/mine-dashboard/:mineGuid/tailings-storage-facility/:tailingsStorageFacilityGuid/dam/:parentTSFFormMode/:userAction"
   />
   <Route
     component={[Function]}
     exact={true}
-    key="/mine-dashboard/:mineGuid/tailings-storage-facility/:tailingsStorageFacilityGuid/:parentTSFFormMode/:userAction/dam/:damGuid"
     path="/mine-dashboard/:mineGuid/tailings-storage-facility/:tailingsStorageFacilityGuid/:parentTSFFormMode/:userAction/dam/:damGuid"
   />
   <Route

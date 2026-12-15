@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { ChangeNOWLocationModal } from "@/components/modalContent/ChangeNOWLocationModal";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
@@ -30,7 +30,7 @@ describe.skip("ChangeNOWLocationModal", () => {
 
 describe("ChangeNOWLocationModal", () => {
   it("renders properly", () => {
-    const wrapper = shallow(<ReduxWrapper><ChangeNOWLocationModal {...dispatchProps} {...props} /></ReduxWrapper>);
+    const wrapper = shallowRender(<ReduxWrapper><ChangeNOWLocationModal {...dispatchProps} {...props} /></ReduxWrapper>);
     expect(wrapper).toMatchSnapshot();
   });
 });

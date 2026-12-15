@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`PermitTemplateConditionManager renders the list of template conditions 1`] = `
 <div
@@ -9,7 +9,7 @@ exports[`PermitTemplateConditionManager renders the list of template conditions 
   >
     <div
       class="ant-col"
-      style="flex-basis: auto; min-width: 0;"
+      style="flex: 1 1 auto; min-width: 0;"
     >
       <h4
         class="ant-typography"
@@ -89,7 +89,7 @@ exports[`PermitTemplateConditionManager renders the list of template conditions 
           >
             <div
               class="ant-col"
-              style="padding-left: 8px; padding-right: 8px; flex-basis: auto; min-width: 0;"
+              style="padding-left: 8px; padding-right: 8px; flex: 1 1 auto; min-width: 0;"
             >
               <span
                 class="ant-typography"
@@ -180,7 +180,7 @@ exports[`PermitTemplateConditionManager renders the list of template conditions 
           >
             <div
               class="ant-col"
-              style="padding-left: 8px; padding-right: 8px; flex-basis: auto; min-width: 0;"
+              style="padding-left: 8px; padding-right: 8px; flex: 1 1 auto; min-width: 0;"
             >
               <span
                 class="ant-typography"
@@ -271,7 +271,7 @@ exports[`PermitTemplateConditionManager renders the list of template conditions 
           >
             <div
               class="ant-col"
-              style="padding-left: 8px; padding-right: 8px; flex-basis: auto; min-width: 0;"
+              style="padding-left: 8px; padding-right: 8px; flex: 1 1 auto; min-width: 0;"
             >
               <span
                 class="ant-typography"
@@ -362,7 +362,7 @@ exports[`PermitTemplateConditionManager renders the list of template conditions 
           >
             <div
               class="ant-col"
-              style="padding-left: 8px; padding-right: 8px; flex-basis: auto; min-width: 0;"
+              style="padding-left: 8px; padding-right: 8px; flex: 1 1 auto; min-width: 0;"
             >
               <span
                 class="ant-typography"

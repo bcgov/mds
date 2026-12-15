@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { EditVarianceForm } from "@/components/Forms/variances/EditVarianceForm";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 
@@ -28,7 +28,7 @@ const props = {
 //       67 | };
 describe("EditVarianceForm", () => {
   it("renders properly", () => {
-    const component = shallow(<EditVarianceForm {...props} {...dispatchProps} />);
+    const component = shallowRender(<EditVarianceForm {...props} {...dispatchProps} />);
     expect(component).toMatchSnapshot();
   });
 });

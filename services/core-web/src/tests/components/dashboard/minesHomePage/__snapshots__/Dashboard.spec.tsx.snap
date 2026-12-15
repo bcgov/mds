@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Dashboard renders properly 1`] = `
 <div
@@ -52,10 +52,9 @@ exports[`Dashboard renders properly 1`] = `
         size="large"
       >
         <DeprecatedTabPane
-          key="list"
           tab="List"
         >
-          <Connect(MineSearch)
+          <Memo(Connect(MineSearch))
             closeModal={[MockFunction]}
             createMineRecord={[MockFunction]}
             fetchApplicationStatusOptions={[MockFunction]}
@@ -73,19 +72,7 @@ exports[`Dashboard renders properly 1`] = `
             history={
               Object {
                 "location": Object {},
-                "push": [MockFunction] {
-                  "calls": Array [
-                    Array [
-                      "/dashboard/mines/?page=1&per_page=10",
-                    ],
-                  ],
-                  "results": Array [
-                    Object {
-                      "type": "return",
-                      "value": undefined,
-                    },
-                  ],
-                },
+                "push": [MockFunction],
               }
             }
             initialValues={
@@ -1267,7 +1254,6 @@ exports[`Dashboard renders properly 1`] = `
           </div>
         </DeprecatedTabPane>
         <DeprecatedTabPane
-          key="map"
           tab="Map"
         >
           <div>
@@ -1278,7 +1264,7 @@ exports[`Dashboard renders properly 1`] = `
                 md={10}
                 xs={24}
               >
-                <Connect(MineSearch)
+                <Memo(Connect(MineSearch))
                   handleSearch={[Function]}
                   initialValues={
                     Object {
@@ -1371,19 +1357,7 @@ exports[`Dashboard renders properly 1`] = `
                   history={
                     Object {
                       "location": Object {},
-                      "push": [MockFunction] {
-                        "calls": Array [
-                          Array [
-                            "/dashboard/mines/?page=1&per_page=10",
-                          ],
-                        ],
-                        "results": Array [
-                          Object {
-                            "type": "return",
-                            "value": undefined,
-                          },
-                        ],
-                      },
+                      "push": [MockFunction],
                     }
                   }
                   lat={53.7267}

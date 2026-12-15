@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`NowDocumentResultItem renders properly with highlights 1`] = `
 <div>
@@ -15,7 +15,7 @@ exports[`NowDocumentResultItem renders properly with highlights 1`] = `
       >
         <div
           class="ant-col"
-          style="flex-basis: auto;"
+          style="flex: 1 1 auto;"
         >
           <span
             class="ant-typography"
@@ -117,7 +117,7 @@ exports[`NowDocumentResultItem renders properly without highlights 1`] = `
       >
         <div
           class="ant-col"
-          style="flex-basis: auto;"
+          style="flex: 1 1 auto;"
         >
           <span
             class="ant-typography"
@@ -223,7 +223,7 @@ exports[`NowDocumentResultItem renders with permit package styling 1`] = `
       >
         <div
           class="ant-col"
-          style="flex-basis: auto;"
+          style="flex: 1 1 auto;"
         >
           <span
             class="ant-typography"

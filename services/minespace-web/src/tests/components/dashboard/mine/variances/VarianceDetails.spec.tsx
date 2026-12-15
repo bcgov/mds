@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { VarianceDetails } from "@/components/dashboard/mine/variances/VarianceDetails";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 
@@ -25,7 +25,7 @@ const props = {
 //       67 | };
 describe("VarianceDetails", () => {
   it("renders properly", () => {
-    const component = shallow(<VarianceDetails {...props} {...dispatchProps} />);
+    const component = shallowRender(<VarianceDetails {...props} {...dispatchProps} />);
     expect(component).toMatchSnapshot();
   });
 });

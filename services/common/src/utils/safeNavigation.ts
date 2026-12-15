@@ -1,4 +1,5 @@
 import { ENVIRONMENT } from "@mds/common/constants/environment";
+import { assignLocation } from "./windowLocation";
 
 const toOrigin = (value?: string): string | null => {
   try {
@@ -39,6 +40,6 @@ export const navigateToSafeUrl = (url: string, newTab = false): void => {
   if (newTab) {
     window.open(safeUrl, "_blank", "noopener,noreferrer");
   } else {
-    window.location.assign(safeUrl);
+    assignLocation(safeUrl);
   }
 };

@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
 import { NoticeOfDeparture } from "@/components/dashboard/mine/noticeOfDeparture/NoticeOfDeparture";
 
@@ -36,7 +36,7 @@ jest.mock("react-router-dom", () => mockFunction());
 
 describe("NoticesOfDeparture", () => {
   it("renders properly", () => {
-    const component = shallow(<NoticeOfDeparture {...dispatchProps} {...reducerProps} />);
+    const component = shallowRender(<NoticeOfDeparture {...dispatchProps} {...reducerProps} />);
     expect(component).toMatchSnapshot();
   });
 });

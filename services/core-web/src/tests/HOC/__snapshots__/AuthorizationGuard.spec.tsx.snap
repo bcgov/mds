@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`AuthorizationGuard should render the \`<NullScreen /> if \`userRoles !== role_edit_mines || role_admin\` 1`] = `
 <div>

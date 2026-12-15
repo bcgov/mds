@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`MineAlert renders dispatchProperly 1`] = `
 <div>
@@ -8,7 +8,7 @@ exports[`MineAlert renders dispatchProperly 1`] = `
       data-show="true"
       data-testid="active-alert"
       role="alert"
-      style="background-color: rgb(255, 242, 240); border: 1.5px solid #ff0000;"
+      style="background-color: rgb(255, 242, 240); border: 1.5px solid rgb(255, 0, 0);"
     >
       <span
         aria-label="exclamation-circle"

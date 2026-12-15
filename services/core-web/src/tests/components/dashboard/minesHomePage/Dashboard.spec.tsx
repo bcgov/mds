@@ -1,9 +1,10 @@
 import React from "react";
-import { shallow } from "enzyme";
-import * as String from "@mds/common/constants/strings";
+import { MemoryRouter } from "react-router-dom";
+import { render } from "@testing-library/react";
+import { ReduxWrapper } from "@/tests/utils/ReduxWrapper";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { Dashboard } from "@/components/dashboard/minesHomePage/Dashboard";
 import * as MOCK from "@mds/common/tests/mocks/dataMocks";
-import * as router from "@/constants/routes";
 
 const dispatchProps = {
   fetchMineRecords: jest.fn(() => Promise.resolve({})),
@@ -41,35 +42,49 @@ const reducerProps = {
 //  TypeError: component.update is not a function
 describe("Dashboard", () => {
   it("renders properly", () => {
-    const component = shallow(<Dashboard {...dispatchProps} {...reducerProps} />);
+    const component = shallowRender(<Dashboard {...dispatchProps} {...reducerProps} />);
     expect(component).toMatchSnapshot();
   });
 
-  describe("lifecycle methods", () => {
-    it("componentDidMount with `params` from the URL", () => {
-      const component = shallow(<Dashboard {...dispatchProps} {...reducerProps} />);
-      const instance = component.instance();
-      const renderDataFromURLSpy = jest.spyOn(instance, "renderDataFromURL");
-      reducerProps.location.search = "?page=1&per_page=25";
-      const params = reducerProps.location.search;
-      instance.renderDataFromURL(params);
-      expect(renderDataFromURLSpy).toHaveBeenCalledWith(params);
+  describe("componentDidMount", () => {
+    const renderWithSearch = (search: string) => {
+      const history = { push: jest.fn(), location: {} };
+      render(
+        <MemoryRouter>
+          <ReduxWrapper>
+            <Dashboard
+              {...dispatchProps}
+              {...reducerProps}
+              location={{ search }}
+              history={history}
+            />
+          </ReduxWrapper>
+        </MemoryRouter>
+      );
+      return history;
+    };
+
+    it("pushes the default list route when the URL has no params", () => {
+      const history = renderWithSearch("");
+
+      expect(history.push).toHaveBeenCalledWith(
+        "/dashboard/mines/?page=1&per_page=10"
+      );
     });
 
-    it("componentDidMount without `params` from the URL", () => {
-      const component = shallow(<Dashboard {...dispatchProps} {...reducerProps} />);
-      component.update();
-      reducerProps.history.push(
-        router.MINE_HOME_PAGE.dynamicRoute({
-          page: String.DEFAULT_PAGE,
-          per_page: String.DEFAULT_PER_PAGE,
-        })
+    it("keeps the list params from the URL", () => {
+      const history = renderWithSearch("?page=2&per_page=25");
+
+      expect(history.push).toHaveBeenCalledWith(
+        "/dashboard/mines/?page=2&per_page=25"
       );
-      expect(reducerProps.history.push).toHaveBeenCalledWith(
-        router.MINE_HOME_PAGE.dynamicRoute({
-          page: String.DEFAULT_PAGE,
-          per_page: String.DEFAULT_PER_PAGE,
-        })
+    });
+
+    it("keeps the map params from the URL", () => {
+      const history = renderWithSearch("?map=true&lat=49.5&long=-123.5");
+
+      expect(history.push).toHaveBeenCalledWith(
+        "/dashboard/mines?map=true&lat=49.5&long=-123.5"
       );
     });
   });

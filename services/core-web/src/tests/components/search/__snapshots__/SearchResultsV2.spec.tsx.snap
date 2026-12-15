@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SearchResultsV2 Integration Tests Snapshots matches snapshot with no results 1`] = `
 <div>

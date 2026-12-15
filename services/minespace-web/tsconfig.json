@@ -22,6 +22,7 @@
     "strictNullChecks": false /* TODO: large volume of pre-existing violations; needs a dedicated cleanup effort. */,
     "strictFunctionTypes": false /* TODO: mostly Ant Design ColumnType / connect() HOC variance issues; needs a dedicated cleanup effort. */,
     "skipLibCheck": true /* Skip type checking all .d.ts files. */,
+    "isolatedModules": true /* Required by ts-jest (transpile-only); each file must be transpilable on its own. */,
     "typeRoots": [
       "../../node_modules/@types",
       "node_modules/@types",

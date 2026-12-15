@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`CommonPageHeader renders properly 1`] = `
 <div>
@@ -92,7 +92,7 @@ exports[`CommonPageHeader renders properly 1`] = `
                 >
                   <a
                     href="/test"
-                    style="text-decoration: none;"
+                    style="text-decoration: none; color: inherit;"
                   >
                     mine3
                   </a>

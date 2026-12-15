@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ExplosivesPermitCloseForm } from "@/components/Forms/ExplosivesPermit/ExplosivesPermitCloseForm";
 
 const props = {
@@ -11,7 +11,7 @@ const props = {
 
 describe("ExplosivesPermitCloseForm", () => {
   it("renders properly", () => {
-    const component = shallow(<ExplosivesPermitCloseForm {...props} />);
+    const component = shallowRender(<ExplosivesPermitCloseForm {...props} />);
     expect(component).toMatchSnapshot();
   });
 });

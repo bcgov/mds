@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { ReturnPage } from "@/components/pages/ReturnPage";
 
 const props = {
@@ -14,7 +14,7 @@ const dispatchProps = {
 describe("ReturnPage", () => {
   // TODO: FIX SSO MIGRATION TEST
   it.skip("renders properly", () => {
-    const component = shallow(<ReturnPage />);
+    const component = shallowRender(<ReturnPage />);
     expect(component).toMatchSnapshot();
   });
 });

@@ -1,12 +1,9 @@
-import Enzyme from "enzyme";
-import Adapter from "enzyme-adapter-react-16";
 import path from "path";
 import server from "@/tests/server";
 import "@testing-library/jest-dom";
 
 require("jest-localstorage-mock");
 
-Enzyme.configure({ adapter: new Adapter() });
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 (<any>global).REQUEST_HEADER = require(path.resolve(
@@ -44,18 +41,6 @@ jest.mock("keycloak-js", () => {
 });
 
 window.scrollTo = jest.fn();
-const location = JSON.stringify(window.location);
-delete window.location;
-
-Object.defineProperty(window, "location", {
-  value: JSON.parse(location),
-});
-
-Object.defineProperty(global.location, "href", {
-  value: "http://localhost",
-  configurable: true,
-});
-
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: jest.fn().mockImplementation((query) => ({

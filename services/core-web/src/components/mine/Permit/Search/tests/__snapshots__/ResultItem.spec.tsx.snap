@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ResultItem Rendering renders basic result information 1`] = `
 <div>
@@ -75,7 +75,7 @@ exports[`ResultItem Rendering renders basic result information 1`] = `
           >
             <div
               class="ant-col"
-              style="flex-basis: auto;"
+              style="flex: 1 1 auto;"
             >
               <div
                 class="ant-row permit-search__context-item "
@@ -83,7 +83,7 @@ exports[`ResultItem Rendering renders basic result information 1`] = `
               >
                 <div
                   class="ant-col permit-search__context-content"
-                  style="flex-basis: auto;"
+                  style="flex: 1 1 auto;"
                 >
                   2. 
                   Parent 2
@@ -136,7 +136,7 @@ exports[`ResultItem Rendering renders basic result information 1`] = `
           >
             <div
               class="ant-col"
-              style="flex-basis: auto;"
+              style="flex: 1 1 auto;"
             >
               <div
                 class="ant-row permit-search__context-item "
@@ -144,7 +144,7 @@ exports[`ResultItem Rendering renders basic result information 1`] = `
               >
                 <div
                   class="ant-col permit-search__context-content"
-                  style="flex-basis: auto;"
+                  style="flex: 1 1 auto;"
                 >
                   B. 
                   Child 1

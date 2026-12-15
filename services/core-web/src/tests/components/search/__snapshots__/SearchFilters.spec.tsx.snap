@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SearchFilters Rendering matches snapshot 1`] = `
 <div>
@@ -15,7 +15,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -73,7 +73,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -131,7 +131,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -189,7 +189,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -247,7 +247,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -305,7 +305,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -363,7 +363,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -421,7 +421,7 @@ exports[`SearchFilters Rendering matches snapshot 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -553,7 +553,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -611,7 +611,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -669,7 +669,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -727,7 +727,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -785,7 +785,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -843,7 +843,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -901,7 +901,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"
@@ -959,7 +959,7 @@ exports[`SearchFilters Rendering matches snapshot when on mine page 1`] = `
       >
         <span
           class="ant-tag ant-tag-checkable search-filters__tag"
-          style="border: 1px solid #d9d9d9; color: rgb(89, 89, 89);"
+          style="border: 1px solid rgb(217, 217, 217); color: rgb(89, 89, 89);"
         >
           <div
             class="ant-space ant-space-horizontal ant-space-align-center"

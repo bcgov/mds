@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`InactiveContact renders properly 1`] = `
 <div>
@@ -7,7 +7,7 @@ exports[`InactiveContact renders properly 1`] = `
   >
     <div
       class="ant-card-body"
-      style="border-top: 1px solid #CCCCCC; border-bottom: 4px solid #CCCCCC; border-right: 1px solid #CCCCCC; border-left: 1px solid #CCCCCC; background: rgb(238, 238, 238);"
+      style="border-top: 1px solid rgb(204, 204, 204); border-bottom: 4px solid rgb(204, 204, 204); border-right: 1px solid rgb(204, 204, 204); border-left: 1px solid rgb(204, 204, 204); background: rgb(238, 238, 238);"
     >
       <div
         class="inline-flex between wrap"

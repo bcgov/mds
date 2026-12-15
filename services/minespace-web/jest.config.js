@@ -1,10 +1,10 @@
 module.exports = {
+  globalSetup: "<rootDir>/jest.globalSetup.js",
   transform: {
     "^.+\\.(t|j)sx?$": [
       "ts-jest",
       {
         tsConfigFile: "./tsconfig.json",
-        isolatedModules: true,
       },
     ],
   },
@@ -14,7 +14,7 @@ module.exports = {
     url: "http://localhost",
     customExportConditions: [""],
   },
-  testEnvironment: "jest-environment-jsdom-global",
+  testEnvironment: "jest-environment-jsdom",
   setupFiles: ["./jest.polyfills.js", "jest-localstorage-mock", "jest-canvas-mock"],
   setupFilesAfterEnv: ["./src/setupTests.js"],
   snapshotFormat: {
@@ -50,5 +50,4 @@ module.exports = {
     "/node_modules/(?!(query-string|filter-obj|split-on-first|uuid)/)",
     "vendor",
   ],
-  snapshotSerializers: ["enzyme-to-json/serializer"],
 };

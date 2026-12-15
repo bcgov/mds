@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import * as String from "@mds/common/constants/strings";
 import RedirectRoute from "@/routes/routeWrappers/RedirectRoute";
 import * as routes from "@/constants/routes";
@@ -14,7 +14,7 @@ const props = {
 
 describe("RedirectRoute ", () => {
   it("renders properly", () => {
-    const component = shallow(<RedirectRoute {...props} />);
+    const component = shallowRender(<RedirectRoute {...props} />);
     expect(component).toMatchSnapshot();
   });
 });

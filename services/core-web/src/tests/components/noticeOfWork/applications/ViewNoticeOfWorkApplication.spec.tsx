@@ -1,5 +1,5 @@
 import React from "react";
-import { shallow } from "enzyme";
+import { shallowRender } from "@mds/common/tests/utils/shallowRender";
 import { render } from "@testing-library/react";
 import { ViewNoticeOfWorkApplication } from "@/components/noticeOfWork/applications/ViewNoticeOfWorkApplication";
 import * as NOW_MOCK from "@mds/common/tests/mocks/noticeOfWorkMock";
@@ -43,7 +43,7 @@ describe.skip("ViewNoticeOfWorkApplication", () => {
 
 describe("ViewNoticeOfWorkApplication", () => {
   it("renders properly", () => {
-    const wrapper = shallow(
+    const wrapper = shallowRender(
       <ViewNoticeOfWorkApplication
         {...dispatchProps}
         {...reducerProps}
