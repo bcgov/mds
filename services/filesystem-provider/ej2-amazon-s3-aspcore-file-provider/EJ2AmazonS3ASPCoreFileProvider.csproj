@@ -13,6 +13,8 @@
     <PackageReference Include="AWSSDK.S3" Version="4.0.17" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.16" />
+    <!-- Transitive dependency of JwtBearer, pinned to clear GHSA-jhxf-6qff-p2jg (https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (fixed in 10.0.16) -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="System.Drawing.Common" Version="7.0.0" />
     <PackageReference Include="DotNetEnv" Version="2.5.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
