@@ -1718,19 +1718,6 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
             id="preview-permit-amendment-pdf_bookmark_icon"
           />
         </button>
-        <button
-          aria-label="Organize Pages"
-          class="e-pv-tbar-btn e-pv-organize-view-button e-btn e-control e-tooltip e-lib"
-          disabled="disabled"
-          id="preview-permit-amendment-pdf_organize-view"
-          tabindex="-1"
-          type="button"
-        >
-          <span
-            class="e-pv-organize-view-disable-icon e-pv-icon"
-            id="preview-permit-amendment-pdf_organize-view_icon"
-          />
-        </button>
       </div>
       <div
         class="e-pv-sidebar-toolbar-splitter e-left"
