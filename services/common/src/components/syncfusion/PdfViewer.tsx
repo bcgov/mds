@@ -37,6 +37,7 @@ const PdfViewer: FC<PdfViewerProps> = (props: PdfViewerProps) => {
       ajaxRequestSettings={props.ajaxRequestSettings}
       style={{ display: "block", height: "80vh" }}
       enableAnnotation={false}
+      enablePageOrganizer={false}
     >
       {/* NOTE: Some toolbar items are hidden using CSS. */}
       <Inject
