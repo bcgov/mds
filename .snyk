@@ -3,11 +3,6 @@
 # Note: the CLI applies this file with --policy-path=.snyk when scanning from the repo root.
 version: v1.25.1
 ignore:
-  SNYK-JS-SYNCFUSIONEJ2BASE-18265165:
-    - '*':
-        reason: Fix requires the Syncfusion 34.x major upgrade, which needs new version-specific license keys. Tracked as a separate task.
-        expires: '2027-03-01T00:00:00.000Z'
-        created: '2026-12-02T00:00:00.000Z'
   SNYK-JS-LEAFLET-16427276:
     - '*':
         reason: No fix published for leaflet 1.5.1. Needs evaluation of upgrading leaflet and its plugins; follow-up ticket required.

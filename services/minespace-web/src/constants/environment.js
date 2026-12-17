@@ -16,6 +16,7 @@ export const DEFAULT_ENVIRONMENT = {
   keycloak_url: "https://test.loginproxy.gov.bc.ca/auth",
   siteminder_url: "https://logontest.gov.bc.ca",
   vcauthn_pres_req_conf_id: "minespace-access-0.1-dev",
+  syncfusionLicense: process.env.SYNCFUSION_LICENSE_KEY,
   geoMarkUrl: process.env.GEOMARK_URL_BASE,
 };
 

@@ -3230,22 +3230,23 @@ __metadata:
     "@rsbuild/plugin-type-check": ^1.2.1
     "@rspack/core": ^1.2.8
     "@svgr/webpack": ^8.1.0
-    "@syncfusion/ej2-base": 31.2.18
-    "@syncfusion/ej2-buttons": 31.2.18
-    "@syncfusion/ej2-data": 31.2.18
-    "@syncfusion/ej2-dropdowns": 31.2.18
-    "@syncfusion/ej2-grids": 31.2.18
-    "@syncfusion/ej2-inputs": 31.2.15
-    "@syncfusion/ej2-layouts": 31.2.12
-    "@syncfusion/ej2-lists": 31.2.12
-    "@syncfusion/ej2-navigations": 31.2.16
-    "@syncfusion/ej2-notifications": 31.2.12
-    "@syncfusion/ej2-pdfviewer": 31.2.18
-    "@syncfusion/ej2-popups": 31.2.12
-    "@syncfusion/ej2-react-base": 31.2.12
-    "@syncfusion/ej2-react-filemanager": 31.2.12
-    "@syncfusion/ej2-react-pdfviewer": 31.2.18
-    "@syncfusion/ej2-splitbuttons": 31.2.12
+    "@syncfusion/ej2-base": 35.2.15
+    "@syncfusion/ej2-buttons": 35.2.12
+    "@syncfusion/ej2-data": 35.2.12
+    "@syncfusion/ej2-dropdowns": 35.2.17
+    "@syncfusion/ej2-grids": 35.2.17
+    "@syncfusion/ej2-inputs": 35.2.17
+    "@syncfusion/ej2-layouts": 35.2.12
+    "@syncfusion/ej2-lists": 35.2.12
+    "@syncfusion/ej2-material-theme": 35.2.17
+    "@syncfusion/ej2-navigations": 35.2.15
+    "@syncfusion/ej2-notifications": 35.2.17
+    "@syncfusion/ej2-pdfviewer": 35.2.17
+    "@syncfusion/ej2-popups": 35.2.17
+    "@syncfusion/ej2-react-base": 35.2.12
+    "@syncfusion/ej2-react-filemanager": 35.2.12
+    "@syncfusion/ej2-react-pdfviewer": 35.2.17
+    "@syncfusion/ej2-splitbuttons": 35.2.12
     "@testing-library/jest-dom": 6.4.8
     clean-webpack-plugin: 4.0.0
     copy-webpack-plugin: 12.0.2
@@ -4608,328 +4609,391 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-base@npm:31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-base@npm:31.2.18"
+"@syncfusion/ej2-barcode-generator@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-barcode-generator@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-icons": ~31.2.12
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+  checksum: d51a5f1af2f3f8e07e665970716180cb0fd531ccf53e1b7b0bcdb703161a0361d86a5e7da53e3fb78b8d005d666ad6601047f4f3de97c29075bd7c20f1d37692
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-base@npm:35.2.15":
+  version: 35.2.15
+  resolution: "@syncfusion/ej2-base@npm:35.2.15"
+  dependencies:
+    "@syncfusion/ej2-icons": ~35.2.12
   bin:
     syncfusion-license: bin/syncfusion-license.js
-  checksum: 395d46126aac146b3e7704e347ec4b4115b2dc2f2b0f8e7eadf1b85ed121c0a86147fd38dd48425719237d693f0480343cc0edd19ee345e54811d43b9519c656
+  checksum: f02dc1ed994395b370979678b08f0555b4a298af1f3df9b023037427a6064fec1a95fbf477cae912bd89b6b342e6533b42fa7bbfcba9f8dc6ec38405aa24ed81
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-buttons@npm:31.2.18, @syncfusion/ej2-buttons@npm:~31.2.12, @syncfusion/ej2-buttons@npm:~31.2.16, @syncfusion/ej2-buttons@npm:~31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-buttons@npm:31.2.18"
+"@syncfusion/ej2-buttons@npm:35.2.12, @syncfusion/ej2-buttons@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-buttons@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-  checksum: 55a27cf5181e54f24ed50b08e3b0270864d22b5042ddd07e262faab99dcfc25182ed0ca4fee80f3071d223579477d26775fb9bfc848fb1a78e1a71c6a6b4a3c3
+    "@syncfusion/ej2-base": ~35.2.12
+  checksum: 7779815f5f35b92084f8745431148328ad0af415f2a6a52e891ce72e2df450be0d5ef63db627efa4408439a5f08e383b41f28dd10e16bd0590af3bade1fa7c41
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-calendars@npm:~31.2.12, @syncfusion/ej2-calendars@npm:~31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-calendars@npm:31.2.18"
+"@syncfusion/ej2-calendars@npm:~35.2.12, @syncfusion/ej2-calendars@npm:~35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-calendars@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-buttons": ~31.2.18
-    "@syncfusion/ej2-inputs": ~31.2.15
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: 41c30eea5190edf38a47394e2567490b3376eeaa33b36cbb062552adc27d892d6b6d37fbfe432eeece7ac76eb2308ebf2c2f89711453fb2c65be2d80587a4de9
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.17
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.17
+  checksum: aaba90b7390d00852882fb9def931cace7cdc0dab8f66637e57529554e54c09fcf57ff50a5be29b7c453d335d3220a7cbc185a7f86431746d01637ab049061db
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-compression@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-compression@npm:31.2.12"
+"@syncfusion/ej2-compression@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-compression@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-file-utils": ~31.2.12
-  checksum: 796c92bce6ce8f0b79f833871f013f4dc0b57e2bd0ce5e543de834ea09f3876ffe39f85873a558a87c4eab4e71af1007810423e70903b93f732f8ea258a26a36
+    "@syncfusion/ej2-file-utils": ~35.2.12
+  checksum: 512d4a7f336095a00f0622faaf7faae8fda0367256f5f02987ad663746e23da4b90e705ab2afce53ec163301d9f0a47f051e260a385bded63fee5897550890db
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-data@npm:31.2.18, @syncfusion/ej2-data@npm:~31.2.12, @syncfusion/ej2-data@npm:~31.2.16, @syncfusion/ej2-data@npm:~31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-data@npm:31.2.18"
+"@syncfusion/ej2-data@npm:35.2.12, @syncfusion/ej2-data@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-data@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-  checksum: f2c29fa9885eadf631d51688787c5c1a149e3a9a5d55893f473a3e7b55e20467239a8f2de7c4469f987b48575e4b345af803314b4b0c4fe29e603983958f5322
+    "@syncfusion/ej2-base": ~35.2.12
+  checksum: 566086ce6d01106518fb0cd9e35d0f04dd72894facccffc2628a0e5047214f851c699942e903811cb7f84b39c427191936b8f20d7ff19e83b33a8bba93b4b305
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-drawings@npm:~31.2.18":
-  version: 31.2.19
-  resolution: "@syncfusion/ej2-drawings@npm:31.2.19"
+"@syncfusion/ej2-dropdowns@npm:35.2.17, @syncfusion/ej2-dropdowns@npm:~35.2.12, @syncfusion/ej2-dropdowns@npm:~35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-dropdowns@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-data": ~31.2.18
-  checksum: d98f6af64f0fa300e6f5cef2fd15414e536a01fb41f88312e642f6fa671c15e8c48348c8c256fe520d367f0f579894463b5cdcb5b81bb96e34a22439f8ac1897
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.17
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.15
+    "@syncfusion/ej2-notifications": ~35.2.17
+    "@syncfusion/ej2-popups": ~35.2.17
+  checksum: 0084ac365c1fe8a22cdce1e328ed9d946d52c21c8f34c0e21de89ece267d3450baef2b1c5365656eb3d41e3d6511d49c8e4c1e9fa5564299935d0fd9ec0fbb90
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-dropdowns@npm:31.2.18, @syncfusion/ej2-dropdowns@npm:~31.2.12, @syncfusion/ej2-dropdowns@npm:~31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-dropdowns@npm:31.2.18"
+"@syncfusion/ej2-excel-export@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-excel-export@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-data": ~31.2.18
-    "@syncfusion/ej2-inputs": ~31.2.15
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-navigations": ~31.2.16
-    "@syncfusion/ej2-notifications": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: b92d0a51ae9df07d7fdf28a1e43cb40b45d2485e2750296afda6c7aa265da51f7c6bf06065d8583b97d5049a289b4677e4b09a4b3e7371ad26de20576e2c49ad
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-compression": ~35.2.12
+  checksum: a06fa6eca780f1e89b107728dbf5e767a9e5683e13941628277f5e69daabbdbac6d36fa754e0afbe81cdc73ba085ec584d6dae9e6265fd7f63b02794581d261c
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-excel-export@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-excel-export@npm:31.2.12"
+"@syncfusion/ej2-file-utils@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-file-utils@npm:35.2.12"
+  checksum: 519b7397a57de00f43cfd3bc6207e5b213747c0c85e86ed664bc4e07e0fb8011c32b8bacfb88b5da6039762073694de381da86cbbe13a0b73c5c3aa3c0e7ff3b
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-filemanager@npm:35.2.12, @syncfusion/ej2-filemanager@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-filemanager@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-compression": ~31.2.12
-  checksum: f6ac5cc8f84c7d605dd9a388e7e464023ccce1c8fdbc6982d69bb7b2c7770827d4b659cbf8079aa35bd1e76a3c8f9b86b95bc9301fb6fa1482798cb73425b8b8
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-grids": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.12
+    "@syncfusion/ej2-layouts": ~35.2.12
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.12
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: 7f11a3428fd84d1e12bb4aaa224ef804a99c35a28266692fe2e78f6115816e1bb39c089d586fb7f4ce448e9650b0a57541566236b0f4d015078fe181eaf6c6a5
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-file-utils@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-file-utils@npm:31.2.12"
-  checksum: cd8f424c1229c962e17d869fc772424d2f2d1014cd2a3cb05768102bad3f380848a9fdc7a94164f11fd8b5002e6cdb886b3979e7cf7eaf7ebbb212a961faa83b
-  languageName: node
-  linkType: hard
-
-"@syncfusion/ej2-filemanager@npm:31.2.12, @syncfusion/ej2-filemanager@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-filemanager@npm:31.2.12"
+"@syncfusion/ej2-grids@npm:35.2.17, @syncfusion/ej2-grids@npm:~35.2.12":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-grids@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.12
-    "@syncfusion/ej2-data": ~31.2.12
-    "@syncfusion/ej2-grids": ~31.2.12
-    "@syncfusion/ej2-inputs": ~31.2.12
-    "@syncfusion/ej2-layouts": ~31.2.12
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-navigations": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-    "@syncfusion/ej2-splitbuttons": ~31.2.12
-  checksum: 784c889df1c4a0e0f8737b63ac36520649c2957dbf84de75aaac2eaaf55ab7507af0faaf3ee3cf58d3134daf8b8c9a8f0f61b926824505b475dd1c49f0a29445
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-calendars": ~35.2.17
+    "@syncfusion/ej2-compression": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-dropdowns": ~35.2.17
+    "@syncfusion/ej2-excel-export": ~35.2.12
+    "@syncfusion/ej2-file-utils": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.17
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.15
+    "@syncfusion/ej2-notifications": ~35.2.17
+    "@syncfusion/ej2-pdf-export": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.17
+    "@syncfusion/ej2-querybuilder": ~35.2.12
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: 323ae5f8d5ed72a59e19c3a3634b44f9b6ae4399f7b3d5c66657d9f51ea0f2905d331726ec7b0c7c4051c8864f81ef8f9d616bc8cb25dd101a7020a1dab89011
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-grids@npm:31.2.18, @syncfusion/ej2-grids@npm:~31.2.12":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-grids@npm:31.2.18"
+"@syncfusion/ej2-icons@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-icons@npm:35.2.12"
+  checksum: 3d4886a028e3c0bdea2c378adf35078da524d719b7a3d40716434f3af89029b4aa0231d8d7579321c0f6c94041af10c14e9e441035559feb39b93319299fbdcf
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-inplace-editor@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-inplace-editor@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-buttons": ~31.2.18
-    "@syncfusion/ej2-calendars": ~31.2.18
-    "@syncfusion/ej2-compression": ~31.2.12
-    "@syncfusion/ej2-data": ~31.2.18
-    "@syncfusion/ej2-dropdowns": ~31.2.18
-    "@syncfusion/ej2-excel-export": ~31.2.12
-    "@syncfusion/ej2-file-utils": ~31.2.12
-    "@syncfusion/ej2-inputs": ~31.2.15
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-navigations": ~31.2.16
-    "@syncfusion/ej2-notifications": ~31.2.12
-    "@syncfusion/ej2-pdf-export": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-    "@syncfusion/ej2-splitbuttons": ~31.2.12
-  checksum: 0a97975c00952064793e499c3e340f16ac8cee5c8edc185e42b3c3bd5c82b75a98d4c6ff0f1253045fc177a3bb31db9412fc8d33199157738ce82c05b4d7b455
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-calendars": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-dropdowns": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.12
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.12
+    "@syncfusion/ej2-notifications": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.12
+    "@syncfusion/ej2-richtexteditor": ~35.2.12
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: 45db1e5a17207ef6640b5bf17aeef341ed72a503ea787d26b1e7f1f0e35cde63ef9b95944b3182765fa024db2f43ba41395225b08cf81d17c836a72dd50cbdfc
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-icons@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-icons@npm:31.2.12"
-  checksum: 0dcac72c65db7bb73f06bd0561db75dbd1575f825cae9cd486e4fd74014a40876fe6a5c074c79e7a093cd73302fb47ac924c8ba392a72f7b4809ece0e1410579
-  languageName: node
-  linkType: hard
-
-"@syncfusion/ej2-inplace-editor@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-inplace-editor@npm:31.2.12"
+"@syncfusion/ej2-inputs@npm:35.2.17, @syncfusion/ej2-inputs@npm:~35.2.12, @syncfusion/ej2-inputs@npm:~35.2.15, @syncfusion/ej2-inputs@npm:~35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-inputs@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.12
-    "@syncfusion/ej2-calendars": ~31.2.12
-    "@syncfusion/ej2-data": ~31.2.12
-    "@syncfusion/ej2-dropdowns": ~31.2.12
-    "@syncfusion/ej2-inputs": ~31.2.12
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-navigations": ~31.2.12
-    "@syncfusion/ej2-notifications": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-    "@syncfusion/ej2-richtexteditor": ~31.2.12
-    "@syncfusion/ej2-splitbuttons": ~31.2.12
-  checksum: 3cfee060cfdf9b09e41421f9a64ef59eb1df6d2c33e9d8449d7f6bc77bb6d2c2f010e487464a540efa4bdaece2f779e46176edf29c757aa9912beb0dd0bce0de
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.17
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: c7d830e89e259e2708df0327844ee195c0c2b0c6533488c7bd3651c1a39427d14b3a4be1a8c25228da24b5da21aa4fa4125507b4a3015034cdcdeb1ea23def82
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-inputs@npm:31.2.15, @syncfusion/ej2-inputs@npm:~31.2.12, @syncfusion/ej2-inputs@npm:~31.2.15":
-  version: 31.2.15
-  resolution: "@syncfusion/ej2-inputs@npm:31.2.15"
+"@syncfusion/ej2-interactive-chat@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-interactive-chat@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-    "@syncfusion/ej2-splitbuttons": ~31.2.12
-  checksum: b297dbd3a31db28e86e5ee56ba2174b5a9240bf52ac7521e6eac043a82ab480d7a1102d2e12f56d06b46270836fa885216a49927e3b1628b97e1941027bc2887
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-dropdowns": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.12
+    "@syncfusion/ej2-layouts": ~35.2.12
+    "@syncfusion/ej2-markdown-converter": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.12
+    "@syncfusion/ej2-notifications": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.12
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: f583193ae8f6c054c544709df1cb9e9aec3ee30a61104c6c776013111e0722e37de026b2ac94cc0a97d2101aae7fffaabbea650fb15ac00973f0a0b08f3e2219
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-layouts@npm:31.2.12, @syncfusion/ej2-layouts@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-layouts@npm:31.2.12"
+"@syncfusion/ej2-layouts@npm:35.2.12, @syncfusion/ej2-layouts@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-layouts@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-  checksum: bd4513d252b55544fc67b52d813791a3ab3fb262f30604e08bb30daa10c560d894c8cfbd77ef6bcaad12539582d306a6265d9110a6338bdfcef68561112e67c7
+    "@syncfusion/ej2-base": ~35.2.12
+  checksum: 520c381e8adb9569d5f1c33f8dc84189aedd517563cd29f297e32561ce7a0b73c31e3809e53efa6abcb815d16f3fdd06fc2f8d96c62e516a55de14d689443417
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-lists@npm:31.2.12, @syncfusion/ej2-lists@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-lists@npm:31.2.12"
+"@syncfusion/ej2-lists@npm:35.2.12, @syncfusion/ej2-lists@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-lists@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.12
-    "@syncfusion/ej2-data": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: f10956f64e4015435536085ebec762dcf6e630dcf13d867c65aa004f16910b285d12c1efbcd6d332773cc736021d749fa3ea4ff5fd0ac7155646f93fc3c26a69
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.12
+  checksum: cebe4e2895824b871b01fb239ec35e6362736893c3a342281fe2881fa624afae63a545b5f77b7f7a726e11b2ad948c0ceceff9050acd1cba04aa99b82fba2ed8
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-navigations@npm:31.2.16, @syncfusion/ej2-navigations@npm:~31.2.12, @syncfusion/ej2-navigations@npm:~31.2.16":
-  version: 31.2.16
-  resolution: "@syncfusion/ej2-navigations@npm:31.2.16"
+"@syncfusion/ej2-markdown-converter@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-markdown-converter@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.16
-    "@syncfusion/ej2-data": ~31.2.16
-    "@syncfusion/ej2-inputs": ~31.2.15
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: a19447cf1d73141303d4bf841a9034efc088a1ca964adbecbee0b659591fe3cd1991d3bda51b25b2bea57bf4d01fdc88d66694ed76dc95ff068515d4716a3622
+    "@syncfusion/ej2-base": ~35.2.12
+  checksum: d1d24e271b78a67a434b11e91c99e0ac59197ba075ecbe032f6d2c93fc0baf617173c1783e879664d61440e4e5f3a496cd4345211fb633e972e5770b1768eb1d
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-notifications@npm:31.2.12, @syncfusion/ej2-notifications@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-notifications@npm:31.2.12"
-  dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: 1aa86bd5e1bd16d75fe97c90bc16d350b715bb662b93042485debe3a225bc977bd0693f7487000ed36dd13a47c648e0e8977d03e9917442d2901fdc35d9e8bfc
+"@syncfusion/ej2-material-theme@npm:35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-material-theme@npm:35.2.17"
+  checksum: 13182caf2fcac607d4d591da105763c66317f92c9a2e93f008781e97f74997ddb66d47f6b971f7f6c4f92fc8220f900c69dbdf63e8164f2fbe1fa650d89bc727
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-pdf-export@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-pdf-export@npm:31.2.12"
+"@syncfusion/ej2-navigations@npm:35.2.15, @syncfusion/ej2-navigations@npm:~35.2.12, @syncfusion/ej2-navigations@npm:~35.2.15":
+  version: 35.2.15
+  resolution: "@syncfusion/ej2-navigations@npm:35.2.15"
   dependencies:
-    "@syncfusion/ej2-compression": ~31.2.12
-  checksum: 4281d5e19ee84d1f5be4860f78df914c64cc71aa0b132871884c5aba86dd1271a923877d772308e21b41f6faf9d8a1cb1eb8a194f5c900dbe32ca85c04a15ee5
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.15
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-notifications": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.12
+  checksum: c3fed5189a6057c63e377b143bc8be3307ea1e9ee3adcfafbda710cbadea49c1e797710af08a528307ef79190a7fbe15d20f2feaf4dfebf631e5185d25b2f4cf
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-pdf@npm:~31.2.15":
-  version: 31.2.15
-  resolution: "@syncfusion/ej2-pdf@npm:31.2.15"
+"@syncfusion/ej2-notifications@npm:35.2.17, @syncfusion/ej2-notifications@npm:~35.2.12, @syncfusion/ej2-notifications@npm:~35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-notifications@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-compression": ~31.2.12
-  checksum: 58067aa244db6d912b3d41781008e592ec6b414189acccb5a80e0a24bedd3c9956e696fdb4100228598c6c5390ac7acdf8f0b9881d74991fdaf4d0a63abcf9e7
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.17
+  checksum: 95c1e0ccc093ff050f00c32a0d3275ed31538173dc65c39535d4d3463ddccc144accf59c6d0af295c904d0dd8c09bf521cf2e748e6fa86b8345f4bb4231d95a9
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-pdfviewer@npm:31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-pdfviewer@npm:31.2.18"
+"@syncfusion/ej2-pdf-data-extract@npm:~35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-pdf-data-extract@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-buttons": ~31.2.18
-    "@syncfusion/ej2-data": ~31.2.18
-    "@syncfusion/ej2-drawings": ~31.2.18
-    "@syncfusion/ej2-dropdowns": ~31.2.18
-    "@syncfusion/ej2-inplace-editor": ~31.2.12
-    "@syncfusion/ej2-inputs": ~31.2.15
-    "@syncfusion/ej2-lists": ~31.2.12
-    "@syncfusion/ej2-navigations": ~31.2.16
-    "@syncfusion/ej2-notifications": ~31.2.12
-    "@syncfusion/ej2-pdf": ~31.2.15
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: 7c897a1d36a54a9d6a95475bc02e14ed47101e053baf211bb5a015ebe3742e460d9e2d08ce6fe49de86be4372941c70fac7c22fd078bd1ee67a9f5fd082bdcec
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-compression": ~35.2.12
+    "@syncfusion/ej2-pdf": ~35.2.15
+  checksum: 3c650f2e9be1348dacee9a9f2bd144776fcc46f5df35428102cd42fea6a049d81b538a6d03a9ebff6123fe88511bd303315185e1e6b2b87254c397462ce154cb
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-popups@npm:31.2.12, @syncfusion/ej2-popups@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-popups@npm:31.2.12"
+"@syncfusion/ej2-pdf-export@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-pdf-export@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-buttons": ~31.2.12
-  checksum: fb6861655118e30e77ee1ca1441b644d4cfd3dceb494c3eeaf655d1a904a19b4b7fc32025394224acacd595fa754db9281d499ca9e687640444024cd2ce41aca
+    "@syncfusion/ej2-compression": ~35.2.12
+  checksum: 412586aee757f8063c7ccc2e6fa50dfab0a2858450ff340741c1ed1f83306820fc0e2edac371ce19bae0868b4cc81dc237af85c80470336940bfcedcb1163608
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-react-base@npm:31.2.12, @syncfusion/ej2-react-base@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-react-base@npm:31.2.12"
+"@syncfusion/ej2-pdf@npm:~35.2.15":
+  version: 35.2.15
+  resolution: "@syncfusion/ej2-pdf@npm:35.2.15"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-  checksum: 98c8d79a29af9c5ca4c5399234aafae3f76365edc63c22d185647c81c6d9f70be230eb6ceda68f7503e59d83bbda7c372d9cd2471bc229bd54e64b5132be4928
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-compression": ~35.2.12
+  checksum: 858dd0202b584f3ddac582eb657d5ab2699a1585b8e5d924607fbda877324deb6a6df131b45491954e1fa6379578f00af19ca181af165fd38664827ff5f3ec4e
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-react-filemanager@npm:31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-react-filemanager@npm:31.2.12"
+"@syncfusion/ej2-pdfviewer@npm:35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-pdfviewer@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-filemanager": 31.2.12
-    "@syncfusion/ej2-react-base": ~31.2.12
-  checksum: c2cc9d49696b0c1d3e8b697a9b1bb2687262490424ec6037b035858eb0db6c977738479dcfafdebfb88757e3b8a77a7846f3e57fc98cd3c020589ad856990038
+    "@syncfusion/ej2-barcode-generator": ~35.2.12
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-data": ~35.2.12
+    "@syncfusion/ej2-dropdowns": ~35.2.17
+    "@syncfusion/ej2-inplace-editor": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.17
+    "@syncfusion/ej2-lists": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.15
+    "@syncfusion/ej2-notifications": ~35.2.17
+    "@syncfusion/ej2-pdf": ~35.2.15
+    "@syncfusion/ej2-pdf-data-extract": ~35.2.17
+    "@syncfusion/ej2-popups": ~35.2.17
+  checksum: 141b009408d77f01feeef45db9066372545a2d8636dee44eb81020586a89c5633348ec334d8e2d4a250a3f781a4f72a67d8b357013bc35ad4a9d0da1c2ad08be
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-react-pdfviewer@npm:31.2.18":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-react-pdfviewer@npm:31.2.18"
+"@syncfusion/ej2-popups@npm:35.2.17, @syncfusion/ej2-popups@npm:~35.2.12, @syncfusion/ej2-popups@npm:~35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-popups@npm:35.2.17"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-pdfviewer": 31.2.18
-    "@syncfusion/ej2-react-base": ~31.2.12
-  checksum: d3e14b11b9b68c09836b4acc3b92ff7522ec2ecbac58ab32d106b3de0fd5c3ed589044e27064fa485ea1430f1a96d6f82f91f66ce8cc7bc7d9bdf091c870a825
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+  checksum: 0d3adf46c1b55df99119c77fc4db802bf58c4ef0ab5181e8834b7c5db0fc1df03aa6d63c58ef8488a9b3d31a219828195cdb4770d4cc9171eede8f2b8551d29f
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-richtexteditor@npm:~31.2.12":
-  version: 31.2.18
-  resolution: "@syncfusion/ej2-richtexteditor@npm:31.2.18"
+"@syncfusion/ej2-querybuilder@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-querybuilder@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.18
-    "@syncfusion/ej2-buttons": ~31.2.18
-    "@syncfusion/ej2-dropdowns": ~31.2.18
-    "@syncfusion/ej2-filemanager": ~31.2.12
-    "@syncfusion/ej2-inputs": ~31.2.15
-    "@syncfusion/ej2-navigations": ~31.2.16
-    "@syncfusion/ej2-popups": ~31.2.12
-    "@syncfusion/ej2-splitbuttons": ~31.2.12
-  checksum: fb6892ceca971a7177ff44862482be6a7e8b3770865a951998c51496af24be4d8693fcee6695edc02bf15ccd33b6e72581020c508c0c65094f5e72ce72afcc8e
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-calendars": ~35.2.12
+    "@syncfusion/ej2-dropdowns": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.12
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: 566af7e8ddbdaa3dc754ff9abe0d2adecb07e49e194fd72a5011266901799e02bf8d8d7df5c94c5a65310ef0983dce984023cae50ad0897b92a03a0dbe5e771e
   languageName: node
   linkType: hard
 
-"@syncfusion/ej2-splitbuttons@npm:31.2.12, @syncfusion/ej2-splitbuttons@npm:~31.2.12":
-  version: 31.2.12
-  resolution: "@syncfusion/ej2-splitbuttons@npm:31.2.12"
+"@syncfusion/ej2-react-base@npm:35.2.12, @syncfusion/ej2-react-base@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-react-base@npm:35.2.12"
   dependencies:
-    "@syncfusion/ej2-base": ~31.2.12
-    "@syncfusion/ej2-popups": ~31.2.12
-  checksum: 500d12f8996bc3321f80e759231901fc1836a1c9495527510032a49f46876109c850089d07eb1513c0291fb3249666eb6b4de1414457dda3688b4f156088c144
+    "@syncfusion/ej2-base": ~35.2.12
+  checksum: 9882fc493f129dbca72f779b3cbdc850fbf9387a697349e7bb4e70ee1a5717ca02edc08bc7f923a71c3af24b3b047fd9251c23626e84f4126c9fe92ccbf2a794
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-react-filemanager@npm:35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-react-filemanager@npm:35.2.12"
+  dependencies:
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-filemanager": 35.2.12
+    "@syncfusion/ej2-react-base": ~35.2.12
+  checksum: 2b129f20b96766be081fc5694059018cd86fc398cf1d4130c5bd85505228bf53728ccbe3f68a2a1aef8df8e88d59ffae9c9c61857b007f4d8a98c1f71a2d0ed9
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-react-pdfviewer@npm:35.2.17":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-react-pdfviewer@npm:35.2.17"
+  dependencies:
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-pdfviewer": 35.2.17
+    "@syncfusion/ej2-react-base": ~35.2.12
+  checksum: 7be5100422d10a84073ebdac01806a8f5299a7f1bcd7394ac8bdba4ff56845d17eb0f995ecbc8f06f1ec8156b963d3882377676cbacefa78abb84ca9e7df645a
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-richtexteditor@npm:~35.2.12":
+  version: 35.2.17
+  resolution: "@syncfusion/ej2-richtexteditor@npm:35.2.17"
+  dependencies:
+    "@syncfusion/ej2-base": ~35.2.15
+    "@syncfusion/ej2-buttons": ~35.2.12
+    "@syncfusion/ej2-dropdowns": ~35.2.17
+    "@syncfusion/ej2-filemanager": ~35.2.12
+    "@syncfusion/ej2-inputs": ~35.2.17
+    "@syncfusion/ej2-interactive-chat": ~35.2.12
+    "@syncfusion/ej2-markdown-converter": ~35.2.12
+    "@syncfusion/ej2-navigations": ~35.2.15
+    "@syncfusion/ej2-popups": ~35.2.17
+    "@syncfusion/ej2-splitbuttons": ~35.2.12
+  checksum: 933e6893cf218ec623dda99e6e8fe76f2e3ca192f6839027cb01386ebdf9229142249e5034bf24fc05a5503bd3d1b33b3e4ca33e9a0fa4b10e256c908f2f8d0e
+  languageName: node
+  linkType: hard
+
+"@syncfusion/ej2-splitbuttons@npm:35.2.12, @syncfusion/ej2-splitbuttons@npm:~35.2.12":
+  version: 35.2.12
+  resolution: "@syncfusion/ej2-splitbuttons@npm:35.2.12"
+  dependencies:
+    "@syncfusion/ej2-base": ~35.2.12
+    "@syncfusion/ej2-popups": ~35.2.12
+  checksum: 402d5c8aae4f28279cf301113a11b9cc0b72a7cf4563ac0e41276317cf3692543473284c8f06c55c29e969ffc0a985ac06cdf749a4758d588c2fa4bdc3333513
   languageName: node
   linkType: hard
 

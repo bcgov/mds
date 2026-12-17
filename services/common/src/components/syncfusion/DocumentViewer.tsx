@@ -198,6 +198,7 @@ export const ViewPdf: React.FC<ViewPDFProps> = ({
       height="80vh"
       enableAnnotation={true}
       enableFormDesigner={false}
+      enablePageOrganizer={false}
       polygonSettings={{ fillColor: 'yellow', opacity: 0.6, strokeColor: 'orange' }}
       documentLoad={handleDocumentLoaded}
       ajaxRequestInitiate={handleAjaxRequestInitiate}

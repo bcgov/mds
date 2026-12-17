@@ -40,6 +40,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Open file (Ctrl+O)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-open-document e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_open"
                   style=""
@@ -69,6 +70,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Show first page (Ctrl+← or Ctrl+↑)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-first-page-navigation e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_firstPage"
                   style=""
@@ -95,6 +97,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Show previous page (←)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-previous-page-navigation e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_previousPage"
                   style=""
@@ -121,6 +124,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Show next page (→)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-next-page-navigation e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_nextPage"
                   style=""
@@ -147,6 +151,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Show last page (Ctrl+→ or Ctrl+↓)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-last-page-navigation e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_lastPage"
                   style=""
@@ -221,6 +226,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Zoom out (Ctrl+Minus)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-zoom-out e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_zoomOut"
                   style=""
@@ -247,6 +253,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Zoom in (Ctrl+Plus)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-zoom-in e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_zoomIn"
                   style=""
@@ -313,6 +320,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                     value="100%"
                   />
                   <span
+                    aria-hidden="true"
                     class="e-input-group-icon e-ddl-icon e-search-icon"
                   />
                 </span>
@@ -328,6 +336,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Text selection tool (Shift+V)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-text-select-tool e-pv-tbar-btn e-tooltip e-pv-select"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_selectTool"
                   style=""
@@ -354,10 +363,11 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Pan mode (Shift+H)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-pan-tool e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_handTool"
                   style=""
-                  tabindex="-1"
+                  tabindex="0"
                   type="button"
                 >
                   <span
@@ -383,6 +393,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Undo (Ctrl+Z)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-undo e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_undo"
                   style=""
@@ -409,6 +420,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Redo (Ctrl+Y)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-redo e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_redo"
                   style=""
@@ -438,6 +450,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Add Comments"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-comment e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_comment"
                   style=""
@@ -497,6 +510,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Search"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-text-search e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_search"
                   style=""
@@ -523,6 +537,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Edit Annotation"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-annotation e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation"
                   style=""
@@ -542,6 +557,33 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 </button>
               </div>
               <div
+                class="e-toolbar-item e-pv-redaction-container e-hidden e-popup-text e-overlay"
+                id="preview-permit-amendment-pdf_redactionContainer"
+              >
+                <button
+                  aria-disabled="true"
+                  aria-label="Redaction"
+                  class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-redaction e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="-1"
+                  id="preview-permit-amendment-pdf_redaction"
+                  style=""
+                  tabindex="-1"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-redaction-icon e-pv-icon e-icon-left"
+                    id="preview-permit-amendment-pdf_redactionIcon"
+                  />
+                  <span
+                    class="e-tbar-btn-text"
+                    id="preview-permit-amendment-pdf_redactionText"
+                  >
+                    Redaction
+                  </span>
+                </button>
+              </div>
+              <div
                 class="e-toolbar-item e-pv-formdesigner-container e-popup-text e-overlay"
                 id="preview-permit-amendment-pdf_formdesignerContainer"
               >
@@ -549,6 +591,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Add and Edit Form Fields"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-formdesigner e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_formdesigner"
                   style=""
@@ -575,6 +618,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Print file (Ctrl+P)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-print-document e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_print"
                   style=""
@@ -601,6 +645,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Download file (Ctrl+S)"
                   class="e-tbar-btn e-tbtn-txt e-control e-btn e-lib e-pv-download-document e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_download"
                   style=""
@@ -654,6 +699,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Highlight Text"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-highlight e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_highlight"
                   style=""
@@ -674,6 +720,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Underline Text"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-underline e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_underline"
                   style=""
@@ -694,6 +741,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Strikethrough Text"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-strikethrough e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_strikethrough"
                   style=""
@@ -714,6 +762,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Squiggly Text"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-squiggly e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_squiggly"
                   style=""
@@ -738,6 +787,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Add Shapes"
                   class="e-pv-annotation-shapes-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_annotation_shapes"
                   tabindex="0"
@@ -763,6 +813,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Calibrate"
                   class="e-pv-annotation-calibrate-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_annotation_calibrate"
                   tabindex="0"
@@ -787,6 +838,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Free Text"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-freeTextEdit e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_annotation_freeTextEdit"
                   style=""
@@ -817,6 +869,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 >
                   <div
                     class="e-menu-wrapper e-custom-scroll e-lib e-keyboard e-pv-stamp"
+                    data-ripple="true"
                   >
                     <ul
                       class="e-lib e-menu e-control e-menu-parent"
@@ -827,10 +880,10 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                       <li
                         aria-expanded="false"
                         aria-haspopup="true"
-                        aria-label="menuitem_14"
+                        aria-label="preview-permit-amendment-pdf-add-stamp-menu-item"
                         class="e-menu-item e-menu-caret-icon"
                         data-value="null"
-                        id="menuitem_14"
+                        id="preview-permit-amendment-pdf-add-stamp-menu-item"
                         role="menuitem"
                         tabindex="-1"
                       >
@@ -858,6 +911,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="dropdownbutton"
                   class="e-pv-annotation-handwritten-container e-control e-tooltip e-lib e-dropdown-btn e-btn e-pv-handwritten-popup e-icon-btn"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_annotation_signature"
                   tabindex="0"
@@ -882,6 +936,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Draw Ink"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-ink e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_annotation_ink"
                   style=""
@@ -938,6 +993,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                     autocapitalize="off"
                     autocomplete="off"
                     class="e-input e-lib e-keyboard"
+                    data-tabindex="-1"
                     role="combobox"
                     spellcheck="false"
                     tabindex="-1"
@@ -945,6 +1001,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                     value="Helvetica"
                   />
                   <span
+                    aria-hidden="true"
                     class="e-input-group-icon e-ddl-icon e-search-icon"
                   />
                 </span>
@@ -990,6 +1047,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                     autocapitalize="off"
                     autocomplete="off"
                     class="e-input e-lib e-keyboard"
+                    data-tabindex="-1"
                     role="combobox"
                     spellcheck="false"
                     tabindex="-1"
@@ -997,6 +1055,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                     value="16px"
                   />
                   <span
+                    aria-hidden="true"
                     class="e-input-group-icon e-ddl-icon e-search-icon"
                   />
                 </span>
@@ -1010,6 +1069,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Font Color"
                   class="e-pv-annotation-textcolor-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_textcolor"
                   tabindex="-1"
@@ -1033,6 +1093,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Text Align"
                   class="e-pv-annotation-textalign-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_textalign"
                   tabindex="-1"
@@ -1055,6 +1116,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Font Style"
                   class="e-pv-annotation-textprop-container e-control e-dropdown-btn e-lib e-btn e-caret-hide e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_textproperties"
                   tabindex="-1"
@@ -1072,6 +1134,143 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 class="e-toolbar-item e-pv-text-separator-container e-separator e-hidden"
               />
               <div
+                class="e-toolbar-item e-pv-border-style-container e-template e-hidden"
+              >
+                <span
+                  aria-describedby="preview-permit-amendment-pdf_annotation_borderstyle"
+                  aria-disabled="false"
+                  aria-expanded="false"
+                  aria-label="dropdownlist"
+                  class="e-input-group e-control-wrapper e-pv-prop-dropdown e-ddl e-lib e-keyboard e-valid-input e-control e-tooltip e-overlay"
+                  role="combobox"
+                  style="width: 100px; display: flex; align-items: center;"
+                  tabindex="-1"
+                >
+                  <select
+                    aria-disabled="true"
+                    aria-hidden="true"
+                    aria-label="dropdownlist"
+                    class="e-ddl-hidden"
+                    data-tabindex="-1"
+                    id="preview-permit-amendment-pdf_annotation_borderstyle_hidden"
+                    name="preview-permit-amendment-pdf_annotation_borderstyle"
+                    tabindex="-1"
+                  >
+                    <option
+                      selected=""
+                      value="None"
+                    >
+                      None
+                    </option>
+                  </select>
+                  <button
+                    aria-disabled="false"
+                    aria-label="Border Style"
+                    class="e-pv-annotation-border-style-container e-control e-dropdownlist e-lib"
+                    data-tabindex="-1"
+                    id="preview-permit-amendment-pdf_annotation_borderstyle"
+                    style="display: none;"
+                    tabindex="-1"
+                  />
+                  <span
+                    class="e-input-value"
+                  >
+                    
+                
+                    <svg
+                      height="20"
+                      width="100"
+                    >
+                      
+                    
+                      <line
+                        stroke="black"
+                        stroke-dasharray="0, 0"
+                        stroke-width="2"
+                        x1="5"
+                        x2="95"
+                        y1="10"
+                        y2="10"
+                      />
+                      
+                
+                    </svg>
+                    
+            
+                  </span>
+                  <input
+                    aria-expanded="false"
+                    class="e-input"
+                    data-tabindex="-1"
+                    readonly=""
+                    role="combobox"
+                    style="display: none;"
+                    tabindex="-1"
+                    type="text"
+                    value="None"
+                  />
+                  <span
+                    aria-hidden="true"
+                    class="e-input-group-icon e-ddl-icon e-search-icon"
+                  />
+                </span>
+              </div>
+              <div
+                class="e-toolbar-item e-pv-start-arrow-container e-template e-hidden"
+              >
+                <span
+                  aria-describedby="preview-permit-amendment-pdf_annotation_startarrow"
+                  aria-disabled="false"
+                  aria-expanded="false"
+                  aria-label="dropdownlist"
+                  class="e-input-group e-control-wrapper e-pv-prop-dropdown e-ddl e-lib e-keyboard e-valid-input e-control e-tooltip e-overlay"
+                  role="combobox"
+                  style="width: 100px; display: flex; align-items: center;"
+                  tabindex="-1"
+                >
+                  <select
+                    aria-disabled="true"
+                    aria-hidden="true"
+                    aria-label="dropdownlist"
+                    class="e-ddl-hidden"
+                    data-tabindex="-1"
+                    id="preview-permit-amendment-pdf_annotation_startarrow_hidden"
+                    name="preview-permit-amendment-pdf_annotation_startarrow"
+                    tabindex="-1"
+                  >
+                    <option
+                      selected=""
+                      value="None"
+                    >
+                      None
+                    </option>
+                  </select>
+                  <button
+                    aria-disabled="false"
+                    aria-label="Start Arrow"
+                    class="e-pv-annotation-start-arrow-container e-control e-dropdownlist e-lib"
+                    data-tabindex="-1"
+                    id="preview-permit-amendment-pdf_annotation_startarrow"
+                    style="display: none;"
+                    tabindex="-1"
+                  />
+                  <input
+                    aria-expanded="false"
+                    class="e-input"
+                    data-tabindex="-1"
+                    readonly=""
+                    role="combobox"
+                    tabindex="-1"
+                    type="text"
+                    value="None"
+                  />
+                  <span
+                    aria-hidden="true"
+                    class="e-input-group-icon e-ddl-icon e-search-icon"
+                  />
+                </span>
+              </div>
+              <div
                 class="e-toolbar-item e-pv-color-template-container e-template e-overlay e-hidden"
               >
                 <button
@@ -1080,6 +1279,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Change Color"
                   class="e-pv-annotation-color-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_color"
                   tabindex="-1"
@@ -1103,6 +1303,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Change Stroke Color"
                   class="e-pv-annotation-stroke-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_stroke"
                   tabindex="-1"
@@ -1126,6 +1327,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Change Border Thickness"
                   class="e-pv-annotation-thickness-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_thickness"
                   tabindex="-1"
@@ -1148,6 +1350,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-haspopup="true"
                   aria-label="Change Opacity"
                   class="e-pv-annotation-opacity-container e-control e-dropdown-btn e-lib e-btn e-icon-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_opacity"
                   tabindex="-1"
@@ -1162,6 +1365,46 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 </button>
               </div>
               <div
+                class="e-toolbar-item e-pv-eraser-template-container e-template e-hidden"
+              >
+                <div
+                  class="e-split-btn-wrapper e-pv-annotation-eraser-container e-popup-text e-overlay"
+                  id="preview-permit-amendment-pdf_annotation_eraserContainer"
+                >
+                  <button
+                    aria-disabled="true"
+                    aria-expanded="false"
+                    aria-label="Eraser"
+                    aria-owns="preview-permit-amendment-pdf_annotation_eraser_dropdownbtn-popup"
+                    class="e-pv-annotation-eraser-container e-control e-lib e-btn e-icon-btn e-split-btn e-keyboard e-tooltip e-pv-annotation-eraser e-pv-tbar-btn"
+                    data-ripple="true"
+                    data-tabindex="-1"
+                    id="preview-permit-amendment-pdf_annotation_eraser"
+                    tabindex="-1"
+                    type="button"
+                  >
+                    <span
+                      class="e-pv-ink-eraser-icon e-pv-icon"
+                      id="preview-permit-amendment-pdf_annotation_eraserIcon"
+                    />
+                  </button>
+                  <button
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-label="dropdownbutton"
+                    class="e-icon-btn e-control e-dropdown-btn e-lib e-btn"
+                    data-ripple="true"
+                    id="preview-permit-amendment-pdf_annotation_eraser_dropdownbtn"
+                    tabindex="0"
+                    type="button"
+                  >
+                    <span
+                      class="e-btn-icon e-icons e-caret"
+                    />
+                  </button>
+                </div>
+              </div>
+              <div
                 class="e-toolbar-item e-pv-opacity-separator-container e-separator e-hidden"
               />
               <div
@@ -1172,6 +1415,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="true"
                   aria-label="Delete annotation (delete)"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-delete e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_delete"
                   style=""
@@ -1201,6 +1445,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                   aria-disabled="false"
                   aria-label="Comment Panel (Ctrl+Alt+0)"
                   class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-comment-panel e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="0"
                   id="preview-permit-amendment-pdf_annotation_commentPanel"
                   style=""
@@ -1220,7 +1465,8 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 <button
                   aria-disabled="false"
                   aria-label="Close Annotation Toolbar"
-                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-tools-close e-pv-tbar-btn"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-tools-close e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
                   data-tabindex="-1"
                   id="preview-permit-amendment-pdf_annotation_close"
                   style=""
@@ -1237,10 +1483,185 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
           </div>
         </div>
         <div
+          aria-disabled="false"
+          aria-label="Redaction Toolbar"
+          aria-orientation="horizontal"
+          class="e-pv-redaction-toolbar e-control e-toolbar e-lib e-pv-toolbar-scroll e-toolpop e-keyboard"
+          id="preview-permit-amendment-pdf_redaction_toolbar"
+          role="toolbar"
+          style="display: none;"
+        >
+          <div
+            class="e-toolbar-items e-tbar-pos"
+          >
+            <div
+              class="e-toolbar-left"
+              role="group"
+            >
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-mark-for-redaction-container e-popup-text"
+                id="preview-permit-amendment-pdf_markForRedactionContainer"
+              >
+                <button
+                  aria-disabled="false"
+                  aria-label="Mark for Redaction"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-mark-for-redaction e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="0"
+                  id="preview-permit-amendment-pdf_markForRedaction"
+                  style=""
+                  tabindex="0"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-text-redact-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_markForRedactionIcon"
+                  />
+                </button>
+              </div>
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-redact-pages-container e-popup-text"
+                id="preview-permit-amendment-pdf_redactPagesContainer"
+              >
+                <button
+                  aria-disabled="false"
+                  aria-label="Redact Pages"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-redact-pages e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="0"
+                  id="preview-permit-amendment-pdf_redactPages"
+                  style=""
+                  tabindex="0"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-redact-pages-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_redactPagesIcon"
+                  />
+                </button>
+              </div>
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-redaction-panel-container e-popup-text"
+                id="preview-permit-amendment-pdf_redactionPanelContainer"
+              >
+                <button
+                  aria-disabled="false"
+                  aria-label="Redaction Panel"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-redaction-panel e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="0"
+                  id="preview-permit-amendment-pdf_redactionPanel"
+                  style=""
+                  tabindex="0"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-redaction-panel-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_redactionPanelIcon"
+                  />
+                </button>
+              </div>
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-redaction-container e-popup-text e-overlay"
+                id="preview-permit-amendment-pdf_redactContainer"
+              >
+                <button
+                  aria-disabled="true"
+                  aria-label="Redact"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-redaction e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="-1"
+                  id="preview-permit-amendment-pdf_redact"
+                  style=""
+                  tabindex="-1"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-redaction-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_redactIcon"
+                  />
+                </button>
+              </div>
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-annotation-delete-container e-popup-text e-overlay"
+                id="preview-permit-amendment-pdf_redaction_deleteContainer"
+              >
+                <button
+                  aria-disabled="true"
+                  aria-label="Delete annotation (delete)"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-delete e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="-1"
+                  id="preview-permit-amendment-pdf_redaction_delete"
+                  style=""
+                  tabindex="-1"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-annotation-delete-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_redaction_deleteIcon"
+                  />
+                </button>
+              </div>
+            </div>
+            <div
+              class="e-toolbar-center"
+              role="group"
+            />
+            <div
+              class="e-toolbar-right"
+              role="group"
+            >
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-annotation-comment-panel-container e-popup-text"
+                id="preview-permit-amendment-pdf_redaction_commentPanelContainer"
+              >
+                <button
+                  aria-disabled="false"
+                  aria-label="Comment Panel (Ctrl+Alt+0)"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-comment-panel e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="0"
+                  id="preview-permit-amendment-pdf_redaction_commentPanel"
+                  style=""
+                  tabindex="0"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-comment-panel-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_redaction_commentPanelIcon"
+                  />
+                </button>
+              </div>
+              <div
+                class="e-toolbar-item e-tbtn-align e-pv-annotation-tools-close-container e-popup-text"
+                id="preview-permit-amendment-pdf_redaction_closeContainer"
+              >
+                <button
+                  aria-disabled="false"
+                  aria-label="Close Annotation Toolbar"
+                  class="e-tbar-btn e-control e-btn e-lib e-icon-btn e-pv-annotation-tools-close e-pv-tbar-btn e-tooltip"
+                  data-ripple="true"
+                  data-tabindex="0"
+                  id="preview-permit-amendment-pdf_redaction_close"
+                  style=""
+                  tabindex="0"
+                  type="button"
+                >
+                  <span
+                    class="e-pv-annotation-tools-close-icon e-pv-icon"
+                    id="preview-permit-amendment-pdf_redaction_closeIcon"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
           class="e-pv-viewer-container e-enable-text-selection"
           id="preview-permit-amendment-pdf_viewerContainer"
           style="left: 0px; right: 0px; width: 0px; height: 0px; cursor: auto;"
-          tabindex="-1"
+          tabindex="0"
         >
           <div
             class="e-pv-page-container"
@@ -1315,6 +1736,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
         <div
           class="e-pv-sidebar-content"
           id="preview-permit-amendment-pdf_sideBarContent"
+          tabindex="0"
         >
           <div
             class="e-pv-thumbnail-view e-pv-thumbnail-row"
@@ -1368,6 +1790,17 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
             id="preview-permit-amendment-pdf_commentPanelTitle"
             tabindex="-1"
           />
+          <button
+            aria-label="filter button"
+            class="e-btn e-pv-tbar-btn e-pv-comment-panel-filter-btn e-btn"
+            id="preview-permit-amendment-pdf_annotation_filter_btn"
+            type="button"
+          >
+            <span
+              class="e-pv-filter-icon e-pv-icon"
+              id="preview-permit-amendment-pdf_annotation_filter_icon"
+            />
+          </button>
           <button
             aria-label="annotation button"
             class="e-btn e-pv-tbar-btn e-pv-comment-panel-title-close-div e-btn"
@@ -1519,6 +1952,10 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 type="checkbox"
               />
               <span
+                class="e-ripple-container"
+                data-ripple="true"
+              />
+              <span
                 class="e-icons e-frame"
               />
               <span
@@ -1539,6 +1976,10 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
                 id="preview-permit-amendment-pdf_match_any_word"
                 tabindex="0"
                 type="checkbox"
+              />
+              <span
+                class="e-ripple-container"
+                data-ripple="true"
               />
               <span
                 class="e-icons e-frame"
@@ -1590,7 +2031,7 @@ exports[`PreviewPermitAmendmentDocument fetches and displays document when docum
       </div>
     </div>
     <ul
-      id="contextmenu_15"
+      id="contextmenu_14"
       style="display: none;"
     />
   </div>
