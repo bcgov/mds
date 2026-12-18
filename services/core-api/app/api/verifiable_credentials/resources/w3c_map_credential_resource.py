@@ -1,6 +1,6 @@
 from json import dumps, loads
 from hashlib import md5
-from werkzeug.exceptions import BadRequest, ServiceUnavailable
+from werkzeug.exceptions import BadRequest, BadGateway, ServiceUnavailable
 from flask_restx import Resource, reqparse
 
 from app.extensions import api
@@ -71,6 +71,16 @@ class W3CCredentialIssueResource(Resource, UserMixin):
             raise BadRequest(
                 result["error_msg"] or
                 f"payload could not be produced for permit_amendment_guid={permit_amendment_guid}")
+        if result["status"] == "failed":
+            raise BadGateway(
+                result["error_msg"] or
+                f"UNTP publisher failed to publish permit_amendment_guid={permit_amendment_guid}")
+        if result["collision"]:
+            # A matching record may be from an earlier failed attempt, which shouldn't be reported as published
+            existing_record = PermitAmendmentOrgBookPublish.find_by_unsigned_payload_hash(result["hash"])
+            if not existing_record or not existing_record.publish_state:
+                raise BadGateway(
+                    f"A previous publish attempt failed for permit_amendment_guid={permit_amendment_guid}")
 
         return {
             "hash": result["hash"],
