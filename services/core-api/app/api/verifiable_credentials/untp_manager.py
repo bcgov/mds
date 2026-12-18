@@ -285,10 +285,15 @@ class UNTPCredentialManager():
     def prepare_permit_amendment_untp_credential_without_id(
             cls, permit_amendment_guid: str) -> tuple[dict | None, str | None]:
         pa = PermitAmendment.find_by_permit_amendment_guid(permit_amendment_guid, unsafe=True)
-        mine = Mine.find_by_mine_guid(pa.mine_guid)
+        mine = Mine.find_by_mine_guid(pa.mine_guid) if pa else None
         if not pa or not mine:
             current_app.logger.warning(
                 f"Permit Amendment or mine not found for permit_amendment_guid={permit_amendment_guid}"
+            )
+            return None, None
+        if mine.latitude is None or mine.longitude is None:
+            current_app.logger.warning(
+                f"mine is missing latitude/longitude, skipping mine_no={mine.mine_no} permit_amendment_guid={permit_amendment_guid}"
             )
             return None, None
         #get other permit_amendments

@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from app.api.verifiable_credentials.anoncred_manager import AnonCredCredentialManager
@@ -109,3 +110,26 @@ class TestAnonCredCredentialManager:
         assert untp_post_resp
         assert str(untp_post_resp["data"]["permittee"]["identifier"]) == str(poe.registration_id)
         assert untp_post_resp["data"]["permit"]["identifier"] == "MX-1234567"
+
+    def test_produce_untp_cc_map_payload_null_if_mine_missing_coordinates(self, db_session):
+        mine, permit = create_mine_and_permit(permit_kwargs={"permit_no": "M-1234567"})
+        # Null the coordinates after creation since the factory builds geom from them
+        mine.latitude = None
+        mine.longitude = None
+        permittee_appt = MinePartyAppointmentFactory(permittee=True, permit_id=permit.permit_id)
+
+        poe = PartyBCRegistrationFactory(party_guid=permittee_appt.party_guid)
+        permittee_appt.party.party_bc_registration = poe
+
+        pa_cred, party_guid = UNTPCredentialManager.prepare_permit_amendment_untp_credential_without_id(
+            str(permit.permit_amendments[0].permit_amendment_guid))
+
+        assert pa_cred is None
+        assert party_guid is None
+
+    def test_produce_untp_cc_map_payload_null_if_permit_amendment_not_found(self, db_session):
+        pa_cred, party_guid = UNTPCredentialManager.prepare_permit_amendment_untp_credential_without_id(
+            str(uuid4()))
+
+        assert pa_cred is None
+        assert party_guid is None

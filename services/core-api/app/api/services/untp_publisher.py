@@ -51,19 +51,19 @@ class UNTPPublisherService():
             "client_id": Config.CHIEF_PERMITTING_OFFICER_DID_WEB,
             "client_secret": Config.UNTP_PUBLISHER_CLIENT_SECRET
         }
-        token_resp = requests.post(token_url, json=payload)
+        token_resp = requests.post(token_url, json=payload, timeout=60)
         token_resp.raise_for_status()
         self.token = token_resp.json()["access_token"]
         return token_resp.json()["access_token"]
 
     def publish_cred(self, payload: CredentialPublishRequest) -> requests.Response:
         resp = requests.post(
-            cred_publish_url, json=payload.model_dump(), headers=self.get_headers())
+            cred_publish_url, json=payload.model_dump(), headers=self.get_headers(), timeout=60)
         if resp.status_code == 403:
             # if 403, get new token and try a second time.
             self.get_new_token()
             resp = requests.post(
-                cred_publish_url, json=payload.model_dump(), headers=self.get_headers())
+                cred_publish_url, json=payload.model_dump(), headers=self.get_headers(), timeout=60)
         return resp
 
     def get_cred_contents(self, credential_url: str) -> dict[str, Any]:
