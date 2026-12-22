@@ -17,5 +17,6 @@
   "notice_of_work_tier": true,
   "now_application_document_search": true,
   "bc_registries_search": true,
-  "now_file_management": true
+  "now_file_management": true,
+  "mine_search": true
 }

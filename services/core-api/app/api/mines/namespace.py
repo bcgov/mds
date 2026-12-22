@@ -74,6 +74,12 @@ from app.api.mines.mine.resources.mine_verified_status import (
     MineVerifiedStatusListResource,
     MineVerifiedStatusResource,
 )
+from app.api.mines.search.resources.mine_search_resource import (
+    MineSearchIndexStatusResource,
+    MineSearchIndexResource,
+    MineSearchResource,
+    MineSearchSourcesResource,
+)
 from app.api.mines.permits.permit.resources.permit import (
     PermitListResource,
     PermitResource,
@@ -222,6 +228,13 @@ api = Namespace('mines', description='Mine related operations')
 api.add_resource(MineResource, '/<string:mine_no_or_guid>')
 api.add_resource(MineListResource, '')
 api.add_resource(MineMapResource, '/map-list')
+api.add_resource(MineSearchResource, '/<string:mine_guid>/search')
+api.add_resource(MineSearchSourcesResource, '/<string:mine_guid>/search/sources')
+api.add_resource(MineSearchIndexResource, '/<string:mine_guid>/search/index')
+api.add_resource(
+    MineSearchIndexStatusResource,
+    '/<string:mine_guid>/search/index/status',
+)
 
 api.add_resource(MineListSearch, '/search')
 api.add_resource(MineTenureTypeCodeResource, '/mine-tenure-type-codes')

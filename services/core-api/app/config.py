@@ -245,6 +245,17 @@ class Config(object):
     PERMITS_ENDPOINT = os.environ.get('PERMITS_ENDPOINT', None)
     PERMITS_CLIENT_ID = os.environ.get('PERMITS_CLIENT_ID', None)
     PERMITS_CLIENT_SECRET = os.environ.get('PERMITS_CLIENT_SECRET', None)
+    MINE_SEARCH_MAX_CONCURRENT_DOCUMENTS = int(
+        os.environ.get('MINE_SEARCH_MAX_CONCURRENT_DOCUMENTS', '3'))
+    MINE_SEARCH_REQUESTS_PER_MINUTE = int(
+        os.environ.get('MINE_SEARCH_REQUESTS_PER_MINUTE', '30'))
+    MINE_SEARCH_MAX_BULK_MINES = int(os.environ.get('MINE_SEARCH_MAX_BULK_MINES', '50'))
+    MINE_SEARCH_MAX_CONCURRENT_BULK = int(
+        os.environ.get('MINE_SEARCH_MAX_CONCURRENT_BULK', '3'))
+    MINE_SEARCH_MMS_ARCHIVE_MAX_FILES = int(
+        os.environ.get('MINE_SEARCH_MMS_ARCHIVE_MAX_FILES', '500'))
+    MINE_SEARCH_BULK_TASK_PRIORITY = int(
+        os.environ.get('MINE_SEARCH_BULK_TASK_PRIORITY', '9'))
 
     # EPIC
     EPIC_API_URL = os.environ.get('EPIC_API_URL', 'https://projects.eao.gov.bc.ca/api/v2/')

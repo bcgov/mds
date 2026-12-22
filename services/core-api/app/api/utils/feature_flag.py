@@ -24,6 +24,7 @@ class Feature(Enum):
     MINESPACE_SIGNUP = 'minespace_signup'
     GLOBAL_SEARCH_V2 = 'global_search_v2'
     NOW_APPLICATION_DOCUMENT_SEARCH = 'now_application_document_search'
+    MINE_SEARCH = 'mine_search'
     NOTICE_OF_WORK_NATIONS = 'notice_of_work_nations'
     BC_REGISTRIES_SEARCH = 'bc_registries_search'
     NOW_FILE_MANAGEMENT = 'now_file_management'

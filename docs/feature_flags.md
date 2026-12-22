@@ -19,6 +19,7 @@ export enum Feature {
   MAJOR_PROJECT_DECISION_PACKAGE = "major_project_decision_package",
   FLAGSMITH = "flagsmith",
   TSF_V2 = "tsf_v2",
+  MINE_SEARCH = "mine_search",
 }
 ```
 
@@ -115,3 +116,5 @@ from app.api.utils.feature_flag import is_feature_enabled, Feature
 if is_feature_enabled(Feature.TSF_V2):
     # Do something if TSF_V2 feature is enabled
 ```
+
+`MINE_SEARCH` gates the mine-scoped search experience and its Core API endpoints.

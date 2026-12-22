@@ -131,7 +131,10 @@ def make_celery(app):
         beat_scheduler='redbeat.RedBeatScheduler',
         redbeat_redis_url=Config.CELERY_READBEAT_BROKER_URL,
         redbeat_lock_key='core-api',
-        imports=['app.api.email_tracking.email_status_tasks'])
+        imports=[
+            'app.api.email_tracking.email_status_tasks',
+            'app.api.mines.search.tasks',
+        ])
 
     celery.steps['worker'].add(HealthCheckProbe)
 
