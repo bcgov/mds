@@ -11,7 +11,7 @@ from app.api.search.search.now_application_search_service import (
 
 @pytest.fixture
 def mock_oauth_session():
-    with patch('app.api.search.search.permits_oauth_client.OAuth2Session') as mock:
+    with patch('app.api.search.search.now_application_search_service.OAuth2Session') as mock:
         session_instance = MagicMock()
         mock.return_value = session_instance
         session_instance.fetch_token.return_value = {'access_token': 'test_token'}
@@ -19,7 +19,7 @@ def mock_oauth_session():
 
 @pytest.fixture(autouse=True)
 def mock_oidc_configuration():
-    with patch('app.api.search.search.permits_oauth_client.requests.get') as mock_get:
+    with patch('app.api.search.search.now_application_search_service.requests.get') as mock_get:
         response = MagicMock()
         response.raise_for_status.return_value = None
         response.json.return_value = {'token_endpoint': 'https://example.com/token'}
