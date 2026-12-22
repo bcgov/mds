@@ -37,6 +37,7 @@ export enum Feature {
   GLOBAL_SEARCH_V2 = "global_search_v2",
   NOTICE_OF_WORK_TIER = "notice_of_work_tier",
   NOW_APPLICATION_DOCUMENT_SEARCH = "now_application_document_search",
+  MINE_SEARCH = "mine_search",
   NOTICE_OF_WORK_NATIONS = 'notice_of_work_nations',
   INSPECTOR_PERMIT_PACKAGE_TYPE_SELECTOR = "inspector_permit_package_type_selector",
   CDV_PERMIT_PACKAGE_FILES = "cdv_permit_package_files",

@@ -41,11 +41,15 @@ export const DOCUMENT_MANAGER_TOKEN_GET_URL = (documentManagerGuid) =>
   `/download-token/${documentManagerGuid}`;
 export const DOCUMENT_MANAGER_DOCUMENT = (documentManagerGuid) =>
   `/documents/${documentManagerGuid}`;
-export const DOCUMENT_MANAGER_DOCUMENT_VERSION = (documentManagerGuid, documentManagerVersionGuid) =>
-  `/documents/${documentManagerGuid}/versions/${documentManagerVersionGuid}`;
-export const MINESPACE_USER = (mine_guid?) => `/users/minespace${mine_guid ? `?${queryString.stringify({ mine_guid })}` : ""}`;
+export const DOCUMENT_MANAGER_DOCUMENT_VERSION = (
+  documentManagerGuid,
+  documentManagerVersionGuid
+) => `/documents/${documentManagerGuid}/versions/${documentManagerVersionGuid}`;
+export const MINESPACE_USER = (mine_guid?) =>
+  `/users/minespace${mine_guid ? `?${queryString.stringify({ mine_guid })}` : ""}`;
 export const UPDATE_MINESPACE_USER = (id) => `/users/minespace/${id}`;
-export const NEW_MINESPACE_USER_MINES = (params = {}) => `/users/minespace/mines?${queryString.stringify(params)}`;
+export const NEW_MINESPACE_USER_MINES = (params = {}) =>
+  `/users/minespace/mines?${queryString.stringify(params)}`;
 export const NEW_MINESPACE_USER_DOCUMENTS = `/users/minespace/documents`;
 export const NEW_MINESPACE_USER_ACCESS_REQUEST = `/users/minespace/access-request`;
 export const PROVINCE_CODES = "/parties/sub-division-codes";
@@ -104,13 +108,16 @@ export const STANDARD_PERMIT_CONDITION = (permitConditionGuid) =>
   `/mines/permits/standard-conditions/${permitConditionGuid}`;
 
 export const PERMIT_CONDITION_TAGS = () => `/mines/permits/condition-tags`;
-export const PERMIT_CONDITION_TAG = (tagGuid) =>
-  `/mines/permits/condition-tags/${tagGuid}`;
-export const PERMIT_CONDITION_INSERT_TEMPLATE = (permitAmendmentGuid: string, standardPermitConditionGuid: string) =>
+export const PERMIT_CONDITION_TAG = (tagGuid) => `/mines/permits/condition-tags/${tagGuid}`;
+export const PERMIT_CONDITION_INSERT_TEMPLATE = (
+  permitAmendmentGuid: string,
+  standardPermitConditionGuid: string
+) =>
   `/mines/permits/amendments/${permitAmendmentGuid}/standard_permit_conditions/${standardPermitConditionGuid}`;
 
-export const PERMIT_AMENDMENT_CONDITION_ASSIGN_REVIEWER = (params?: { permit_amendment_id: number }) =>
-  `mines/permits/condition-category/assign-review-user?${queryString.stringify(params ?? {})}`;
+export const PERMIT_AMENDMENT_CONDITION_ASSIGN_REVIEWER = (params?: {
+  permit_amendment_id: number;
+}) => `mines/permits/condition-category/assign-review-user?${queryString.stringify(params ?? {})}`;
 
 export const PERMIT_SERVICE_EXTRACTION = `/mines/permits/condition-extraction`;
 export const POLL_PERMIT_SERVICE_EXTRACTION = (taskId: string) =>
@@ -144,7 +151,8 @@ export const REPORT_ERROR = `/report-error`;
 export const EPIC_INFO = (mineGuid) => `/mines/${mineGuid}/epic`;
 
 // Search
-export const SEARCH = (params) => (params ? `/search?${queryString.stringify(params, { arrayFormat: 'comma' })}` : "/search");
+export const SEARCH = (params) =>
+  params ? `/search?${queryString.stringify(params, { arrayFormat: "comma" })}` : "/search";
 export const SEARCH_OPTIONS = "/search/options";
 export const SIMPLE_SEARCH = "/search/simple";
 
@@ -156,6 +164,16 @@ export const NOW_APPLICATION_DOCUMENT_INDEX = (nowApplicationGuid: string) =>
   `/now-applications/${nowApplicationGuid}/document-search/index`;
 export const NOW_APPLICATION_DOCUMENT_INDEX_STATUS = (nowApplicationGuid: string) =>
   `/now-applications/${nowApplicationGuid}/document-search/index/status`;
+export const MINE_SEARCH = (mineGuid: string) => `/mines/${mineGuid}/search`;
+export const MINE_SEARCH_INDEX_SOURCES = (mineGuid: string) => `/mines/${mineGuid}/search/sources`;
+export const MINE_SEARCH_INDEX = (mineGuid: string) => `/mines/${mineGuid}/search/index`;
+export const MINE_SEARCH_INDEX_STATUS = (mineGuid: string) =>
+  `/mines/${mineGuid}/search/index/status`;
+export const MINE_SEARCH_BULK = "/mines/search/index/bulk";
+export const MINE_SEARCH_BULK_RUNS = "/mines/search/index/runs";
+export const MINE_SEARCH_BULK_RUN = (runId: string) => `/mines/search/index/runs/${runId}`;
+export const MINE_SEARCH_BULK_RETRY = (runId: string) => `/mines/search/index/runs/${runId}/retry`;
+export const MINE_SEARCH_MINE_PICKER = "/mines/search/index/mine-picker";
 
 // Reporting
 export const DASHBOARD = (dashboardId, type = "dashboard") => `/reporting/${type}/${dashboardId}`;
@@ -193,17 +211,26 @@ export const PROJECT_SUMMARY_MINISTRY_COMMENTS = (project_summary_guid) =>
 export const PROJECT_SUMMARY_ENVIRONMENT_AUTHORIZATION_STATUSES = () =>
   "/projects/project-summary-environment-authorization-statuses";
 
-export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION_GET = (projectSummaryGuid: string, project_summary_authorization_guid = "") =>
+export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION_GET = (
+  projectSummaryGuid: string,
+  project_summary_authorization_guid = ""
+) =>
   `/projects/${projectSummaryGuid}/ams-final-application?${project_summary_authorization_guid ? queryString.stringify({ project_summary_authorization_guid }) : ""}`;
 
-export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION = (projectSummaryGuid: string, project_summary_authorization_guid = "") =>
-  `/projects/${projectSummaryGuid}/ams-final-application/${project_summary_authorization_guid}`;
+export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION = (
+  projectSummaryGuid: string,
+  project_summary_authorization_guid = ""
+) => `/projects/${projectSummaryGuid}/ams-final-application/${project_summary_authorization_guid}`;
 
-export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION_MINESPACE_EDITABILITY = (projectSummaryGuid: string, project_summary_authorization_guid = "") =>
+export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION_MINESPACE_EDITABILITY = (
+  projectSummaryGuid: string,
+  project_summary_authorization_guid = ""
+) =>
   `/projects/${projectSummaryGuid}/ams-final-application/${project_summary_authorization_guid}/minespace-edit`;
 
-export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION_DOCUMENTS = (projectSummaryGuid: string) =>
-  `/projects/${projectSummaryGuid}/ams-final-application/documents`;
+export const PROJECT_SUMMARY_ENVIRONMENT_FINAL_APPLICATION_DOCUMENTS = (
+  projectSummaryGuid: string
+) => `/projects/${projectSummaryGuid}/ams-final-application/documents`;
 
 //New file version upload
 export const NEW_VERSION_DOCUMENTS = ({ mineGuid, mineDocumentGuid }) =>
@@ -302,7 +329,8 @@ export const REPORT_SUBMISSIONS = (params?) =>
   `/mines/reports/submissions?${queryString.stringify(params)}`;
 export const MINE_REPORT_DEFINITIONS = (params = {}) =>
   `/mines/reports/definitions?${queryString.stringify(params)}`;
-export const EXPIRED_REPORT_DEFINITIONS = (mineReportDefinitionGuid: string) => `/mines/reports/definition/${mineReportDefinitionGuid}`
+export const EXPIRED_REPORT_DEFINITIONS = (mineReportDefinitionGuid: string) =>
+  `/mines/reports/definition/${mineReportDefinitionGuid}`;
 export const MINE_REPORT_DEFINITION = "/mines/reports/definitions";
 export const MINE_REPORT_DUE_DATE_TYPES = "/mines/reports/due-date-types";
 export const MINE_REPORTS = (mineGuid, params?) =>
@@ -442,8 +470,10 @@ export const MINE_COMMENTS = (mineGuid) => `/mines/${mineGuid}/comments`;
 export const MINE_COMMENT = (mineGuid, commentGuid) => `/mines/${mineGuid}/comments/${commentGuid}`;
 
 // OrgBook
-export const BC_REGISTRATION_SEARCH = (search_name) => `/bc-registration/search?${queryString.stringify({ search_name })}`;
-export const ORGBOOK_CREDENTIAL = (credentialId) => `/bc-registration/orgbook/credential/${credentialId}`;
+export const BC_REGISTRATION_SEARCH = (search_name) =>
+  `/bc-registration/search?${queryString.stringify({ search_name })}`;
+export const ORGBOOK_CREDENTIAL = (credentialId) =>
+  `/bc-registration/orgbook/credential/${credentialId}`;
 
 // Activities
 export const ACTIVITIES = () => "/activities";

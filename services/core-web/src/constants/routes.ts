@@ -63,6 +63,8 @@ import ViewPermitRedirect from "@/components/mine/Permit/ViewPermitRedirect";
 import TagManagement from "@/components/admin/permitConditions/TagManagement";
 import MineUserAccessPage from "@/components/mine/Users/MineUserAccessPage";
 import EmaApplicationSuccessPage from "@mds/common/components/project/EmaApplicationSuccessPage";
+import MineSearch from "@/components/mine/Search/MineSearch";
+import MineSearchBulk from "@/components/mine/Search/MineSearchBulk";
 
 const withoutDefaultParams = (params, defaults) => {
   const newParams = JSON.parse(JSON.stringify(params));
@@ -120,8 +122,9 @@ export const MINE_HOME_PAGE = {
     if (newParams) {
       newParams = withoutDefaultParams(params, MINE_HOME_PAGE_MAP_DEFAULT_PARAMS);
     }
-    return `/dashboard/mines?map=true${!isEmpty(newParams) ? `&${queryString.stringify({ ...newParams }, { sort: false })}` : ""
-      }`;
+    return `/dashboard/mines?map=true${
+      !isEmpty(newParams) ? `&${queryString.stringify({ ...newParams }, { sort: false })}` : ""
+    }`;
   },
   component: Dashboard,
   helpKey: "Mines",
@@ -171,6 +174,20 @@ export const MINE_DOCUMENTS = {
   helpKey: "Mine-Documents",
 };
 
+export const MINE_SEARCH = {
+  route: "/mine-dashboard/:id/search",
+  dynamicRoute: (id: string) => `/mine-dashboard/${id}/search`,
+  component: MineSearch,
+  helpKey: "Mine-Search",
+};
+
+export const MINE_SEARCH_BULK = {
+  route: "/mine-dashboard/:id/search/bulk",
+  dynamicRoute: (id: string) => `/mine-dashboard/${id}/search/bulk`,
+  component: MineSearchBulk,
+  helpKey: "Mine-Search-Bulk",
+};
+
 export const MINE_PERMITS = {
   route: "/mine-dashboard/:id/permits-and-approvals/permits",
   dynamicRoute: (id) => `/mine-dashboard/${id}/permits-and-approvals/permits`,
@@ -178,9 +195,9 @@ export const MINE_PERMITS = {
   helpKey: "Mine-Permits",
 };
 
-
 export const VIEW_MINE_PERMIT_AMENDMENT = {
-  route: "/mine-dashboard/:id/permits-and-approvals/permits/:permitGuid/permit-amendment/:permitAmendmentGuid/:tab",
+  route:
+    "/mine-dashboard/:id/permits-and-approvals/permits/:permitGuid/permit-amendment/:permitAmendmentGuid/:tab",
   dynamicRoute: (id, permitGuid, permitAmendmentGuid, tab = "overview") =>
     `/mine-dashboard/${id}/permits-and-approvals/permits/${permitGuid}/permit-amendment/${permitAmendmentGuid}/${tab}`,
   hashRoute: (id, permitGuid, permitAmendmentGuid, tab = "overview", link = "") =>
@@ -247,7 +264,7 @@ export const MINE_PRE_APPLICATIONS = {
 };
 
 export const MAJOR_PROJECTS = {
-  ...MINE_PRE_APPLICATIONS
+  ...MINE_PRE_APPLICATIONS,
 };
 
 export const ADD_PROJECT_SUMMARY = {
@@ -266,7 +283,8 @@ export const EDIT_PROJECT_SUMMARY = {
     activeTab = "basic-information",
     viewMode = true
   ) =>
-    `/pre-applications/${projectGuid}/project-description/${projectSummaryGuid}/${viewMode ? "view" : "edit"
+    `/pre-applications/${projectGuid}/project-description/${projectSummaryGuid}/${
+      viewMode ? "view" : "edit"
     }/${activeTab}`,
   component: ProjectSummary,
   helpKey: "Edit-Project-Summary",
@@ -291,25 +309,30 @@ export const EDIT_PROJECT = {
 
 export const ENVIRONMENTAL_MANAGEMENT_ACT_FINAL_APPLICATION_SUCCESS = {
   route: "/projects/:projectGuid/ema-application/success",
-  dynamicRoute: (projectGuid) =>
-    `/projects/${projectGuid}/ema-application/success`,
+  dynamicRoute: (projectGuid) => `/projects/${projectGuid}/ema-application/success`,
   component: EmaApplicationSuccessPage,
   helpKey: "Ema-Final-Application-Submitted",
-}
+};
 
 export const AMS_FINAL_APPLICATION = {
-  route: "/projects/:projectGuid/project-summary/:projectSummaryGuid/application/:projectSummaryAuthorizationGuid/:tab",
-  dynamicRoute: (projectGuid, projectSummaryGuid, projectSummaryAuthorizationGuid, tab = "basic-information") =>
+  route:
+    "/projects/:projectGuid/project-summary/:projectSummaryGuid/application/:projectSummaryAuthorizationGuid/:tab",
+  dynamicRoute: (
+    projectGuid,
+    projectSummaryGuid,
+    projectSummaryAuthorizationGuid,
+    tab = "basic-information"
+  ) =>
     `/projects/${projectGuid}/project-summary/${projectSummaryGuid}/application/${projectSummaryAuthorizationGuid}/${tab}`,
   component: EnvApplicationPage,
-  helpKey: "ENV-Final-Application"
-}
-
+  helpKey: "ENV-Final-Application",
+};
 
 export const PROJECT_APPLICATION = {
   route: "/pre-applications/:projectGuid/major-mine-application",
   dynamicRoute: (projectGuid) => `/pre-applications/${projectGuid}/major-mine-application`,
-  hashRoute: (projectGuid, link) => `/pre-applications/${projectGuid}/major-mine-application/${link}`,
+  hashRoute: (projectGuid, link) =>
+    `/pre-applications/${projectGuid}/major-mine-application/${link}`,
   component: MajorMineApplicationTab,
   helpKey: "Major-Mine-Application",
 };
@@ -342,7 +365,8 @@ export const MINE_TAILINGS_DETAILS = {
   route:
     "/mine-dashboard/:mineGuid/permits-and-approvals/tailings/:tailingsStorageFacilityGuid/:tab/:userAction",
   dynamicRoute: (tsfGuid, mineGuid, tab = "basic-information", isEditMode = false) =>
-    `/mine-dashboard/${mineGuid}/permits-and-approvals/tailings/${tsfGuid}/${tab}/${isEditMode ? "edit" : "view"
+    `/mine-dashboard/${mineGuid}/permits-and-approvals/tailings/${tsfGuid}/${tab}/${
+      isEditMode ? "edit" : "view"
     }`,
   component: MineTailingsDetailsPage,
   helpKey: "Mine-Tailings-Details",
@@ -360,7 +384,8 @@ export const EDIT_TAILINGS_STORAGE_FACILITY = {
   route:
     "/mine-dashboard/:id/permits-and-approvals/tailings/:tailingsStorageFacilityGuid/:tab/:userAction",
   dynamicRoute: (tsfGuid, mineGuid, tab = "basic-information", isEditMode = false) =>
-    `/mine-dashboard/${mineGuid}/permits-and-approvals/tailings/${tsfGuid}/${tab}/${isEditMode ? "edit" : "view"
+    `/mine-dashboard/${mineGuid}/permits-and-approvals/tailings/${tsfGuid}/${tab}/${
+      isEditMode ? "edit" : "view"
     }`,
   component: MineTailingsDetailsPage,
   helpKey: "Mine-Tailings-Details",
@@ -468,7 +493,7 @@ export const REPORTING_DASHBOARD = {
   route: "/dashboard/reporting/general",
   component: ReportingDashboard,
   helpKey: "Reporting-Dashboard",
-  priority: 1
+  priority: 1,
 };
 
 export const VARIANCE_DASHBOARD = {
@@ -503,7 +528,7 @@ export const REPORTS_DASHBOARD = {
     )}`,
   component: ReportsHomePage,
   helpKey: "Reports",
-  priority: 1
+  priority: 1,
 };
 
 export const EXECUTIVE_REPORTING_DASHBOARD = {
@@ -517,6 +542,14 @@ export const ADMIN_DASHBOARD = {
   route: "/admin/dashboard",
   component: AdminDashboard,
   helpKey: "Admin-Dashbaord",
+};
+
+export const ADMIN_MINE_SEARCH_INDEXING = {
+  route: "/admin/dashboard/mine-search/indexing/:id?",
+  dynamicRoute: (id?: string) =>
+    id ? `/admin/dashboard/mine-search/indexing/${id}` : "/admin/dashboard/mine-search/indexing",
+  component: MineSearchBulk,
+  helpKey: "Mine-Search-Bulk",
 };
 
 export const ADMIN_PERMIT_CONDITION_MANAGEMENT = {
@@ -555,7 +588,8 @@ export const ADMIN_CONTACT_MANAGEMENT = {
 export const ADMIN_HSRC_COMPLIANCE_CODE_MANAGEMENT = {
   route: "/admin/hsrc-management/:tab",
   component: ComplianceManagement,
-  dynamicRoute: (tab: string, params = {}) => `/admin/hsrc-management/${tab}?${queryString.stringify(params)}`,
+  dynamicRoute: (tab: string, params = {}) =>
+    `/admin/hsrc-management/${tab}?${queryString.stringify(params)}`,
   helpKey: "HSRC-Code-Management",
 };
 
@@ -567,7 +601,8 @@ export const ADMIN_PERMIT_CONDITION_TAG_MANAGEMENT = {
 
 export const SEARCH_RESULTS = {
   route: "/search",
-  dynamicRoute: ({ q, t = null }: Record<string, string | null>) => (t ? `/search?q=${q}&t=${t}` : `/search?q=${q}`),
+  dynamicRoute: ({ q, t = null }: Record<string, string | null>) =>
+    t ? `/search?q=${q}&t=${t}` : `/search?q=${q}`,
   component: SearchResults,
   helpKey: "Search-Results",
 };
@@ -577,7 +612,6 @@ export const PERMIT_CONDITION_SEARCH = {
   component: PermitConditionSearch,
   helpKey: "Permit-Condition-Search-Results",
 };
-
 
 export const NOTICE_OF_WORK_APPLICATIONS = {
   route: "/dashboard/reporting/notice-of-work",
@@ -630,7 +664,8 @@ export const VIEW_NOTICE_OF_WORK_APPLICATION = {
 export const EDIT_PERMIT_CONDITIONS = {
   // this is the old page
   route: "/:mine_guid/permits/:permit_guid/permit-amendment/:id/edit-permit-conditions",
-  dynamicRoute: (mine_guid, permit_guid, id) => `/${mine_guid}/permits/${permit_guid}/permit-amendment/${id}/edit-permit-conditions`,
+  dynamicRoute: (mine_guid, permit_guid, id) =>
+    `/${mine_guid}/permits/${permit_guid}/permit-amendment/${id}/edit-permit-conditions`,
   component: PermitConditionManagement,
   helpKey: "Edit-Permit-Conditions",
 };
@@ -670,7 +705,8 @@ export const EDIT_DAM = {
     isEditMode = false,
     canEditDam = false
   ) =>
-    `/mine-dashboard/${mineGuid}/tailings-storage-facility/${tailingsStorageFacilityGuid}/${isEditMode ? "edit" : "view"
+    `/mine-dashboard/${mineGuid}/tailings-storage-facility/${tailingsStorageFacilityGuid}/${
+      isEditMode ? "edit" : "view"
     }/${canEditDam ? "editDam" : "viewDam"}/dam/${damGuid}`,
   component: DamsDetailsPage,
   helpKey: "Edit-Dam",

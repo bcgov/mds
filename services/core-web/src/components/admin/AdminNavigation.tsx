@@ -4,6 +4,8 @@ import { Menu } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { includes } from "lodash";
 import * as routes from "@/constants/routes";
+import { Feature } from "@mds/common/utils/featureFlag";
+import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 
 interface AdminNavigationProps {
   activeButton: string;
@@ -11,9 +13,31 @@ interface AdminNavigationProps {
 }
 
 const AdminNavigation: FC<AdminNavigationProps> = (props) => {
+  const featureFlags = useFeatureFlag();
+  const mineSearchEnabled = featureFlags?.isFeatureEnabled?.(Feature.MINE_SEARCH) ?? false;
   const ifActiveButton = (route) => (includes(props.activeButton, route) ? "active-menu-btn" : "");
 
   const items = [
+    ...(mineSearchEnabled
+      ? [
+          {
+            label: "Mine Search",
+            icon: <DownOutlined />,
+            key: "submenu-mine-search",
+            id: ifActiveButton("mine-search"),
+            children: [
+              {
+                key: "mine-search-indexing",
+                label: (
+                  <Link to={routes.ADMIN_MINE_SEARCH_INDEXING.dynamicRoute()}>
+                    Bulk indexing
+                  </Link>
+                ),
+              },
+            ],
+          },
+        ]
+      : []),
     {
       label: "Mine Verification",
       icon: <DownOutlined />,

@@ -28,6 +28,40 @@ from .cli_commands.generate_history_table_migration import (
 
 def register_commands(app):
 
+    @app.cli.command('index-mines')
+    @click.option(
+        '--mine-guid',
+        'mine_guids',
+        multiple=True,
+        help='Mine GUID to index. May be provided more than once.',
+    )
+    @click.option('--all', 'include_all', is_flag=True, help='Index every non-deleted mine.')
+    @click.option(
+        '--source-type',
+        'source_types',
+        multiple=True,
+        help='Document source type to include. May be provided more than once.',
+    )
+    @click.option(
+        '--mode',
+        type=click.Choice(['changed', 'full']),
+        default='changed',
+        show_default=True,
+    )
+    def index_mines_command(mine_guids, include_all, source_types, mode):
+        """Queue mine document indexing runs."""
+        if mine_guids and include_all:
+            raise click.UsageError('Use either --mine-guid or --all, not both.')
+        from app.cli_commands.index_mines import index_mines
+
+        queued, skipped = index_mines(
+            mine_guids=list(mine_guids),
+            source_types=list(source_types) or None,
+            mode=mode,
+            include_all=include_all,
+        )
+        click.echo(f'Queued {queued} mine indexing run(s); skipped {skipped}.')
+
     @app.cli.command()
     def import_idir():
         from app.cli_jobs.IDIR_jobs import import_empr_idir_users

@@ -80,6 +80,13 @@ from app.api.mines.search.resources.mine_search_resource import (
     MineSearchResource,
     MineSearchSourcesResource,
 )
+from app.api.mines.search.resources.mine_search_bulk_resource import (
+    MineSearchBulkResource,
+    MineSearchIndexRunResource,
+    MineSearchMinePickerResource,
+    MineSearchRetryIndexRunResource,
+    MineSearchRunsResource,
+)
 from app.api.mines.permits.permit.resources.permit import (
     PermitListResource,
     PermitResource,
@@ -235,6 +242,14 @@ api.add_resource(
     MineSearchIndexStatusResource,
     '/<string:mine_guid>/search/index/status',
 )
+api.add_resource(MineSearchBulkResource, '/search/index/bulk')
+api.add_resource(MineSearchRunsResource, '/search/index/runs')
+api.add_resource(MineSearchIndexRunResource, '/search/index/runs/<string:run_id>')
+api.add_resource(
+    MineSearchRetryIndexRunResource,
+    '/search/index/runs/<string:run_id>/retry',
+)
+api.add_resource(MineSearchMinePickerResource, '/search/index/mine-picker')
 
 api.add_resource(MineListSearch, '/search')
 api.add_resource(MineTenureTypeCodeResource, '/mine-tenure-type-codes')

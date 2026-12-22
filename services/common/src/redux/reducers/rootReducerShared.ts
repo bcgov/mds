@@ -45,6 +45,7 @@ import mineReportPermitRequirementReducer, { mineReportPermitRequirementReducerT
 import permitConditionDiffReducer, { permitConditionDiffReducerType } from "../slices/permitConditionDiffSlice";
 import permitSearchReducer, { permitSearchReducerType } from "../slices/permitSearchSlice";
 import nowApplicationSearchReducer, { nowApplicationSearchReducerType } from "../slices/nowApplicationSearchSlice";
+import mineSearchReducer, { mineSearchReducerType } from "../slices/mineSearchSlice";
 import damReducer, { damReducerType } from "../slices/damSlice";
 import tailingsReducer, { tsfReducerType } from "../slices/tailingsSlice";
 import amsFinalAppReducer, { amsAppReducerType } from "../slices/amsFinalApplicationSlice";
@@ -93,6 +94,7 @@ export const sharedReducer = {
   [permitConditionDiffReducerType]: permitConditionDiffReducer,
   [permitSearchReducerType]: permitSearchReducer,
   [nowApplicationSearchReducerType]: nowApplicationSearchReducer,
+  [mineSearchReducerType]: mineSearchReducer,
   [permitConditionTagReducerType]: permitConditionTagReducer,
   [amsAppReducerType]: amsFinalAppReducer,
   [mineReportStatsReducerType]: mineReportStatsReducer,

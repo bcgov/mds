@@ -32,7 +32,10 @@ export class AdminDashboard extends Component {
 
   handleActiveButton = (path) => {
     const lastPath = path.split("/").pop();
-    this.setState({ activeNavButton: path, openSubMenuKey: [lastPath] });
+    const openSubMenuKey = path.includes("/mine-search/indexing")
+      ? ["mine-search-indexing"]
+      : [lastPath];
+    this.setState({ activeNavButton: path, openSubMenuKey });
   };
 
   render() {

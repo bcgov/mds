@@ -3,6 +3,12 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import MineNavigation from "@/components/mine/MineNavigation";
 import { IMine } from "@mds/common/interfaces";
+import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
+import { Feature } from "@mds/common/utils/featureFlag";
+
+jest.mock("@mds/common/providers/featureFlags/useFeatureFlag", () => ({
+  useFeatureFlag: jest.fn(),
+}));
 
 // antd's horizontal Menu only renders submenu contents in a lazily-mounted
 // popup/portal on hover, which isn't reliably testable in jsdom. Since what
@@ -13,14 +19,12 @@ import { IMine } from "@mds/common/interfaces";
 jest.mock("antd", () => {
   const actual = jest.requireActual("antd");
   const renderItems = (items: any[]) =>
-    items
-      .filter(Boolean)
-      .map((item) => (
-        <div key={item.key} data-testid={item.key}>
-          {item.label}
-          {item.children && renderItems(item.children)}
-        </div>
-      ));
+    items.filter(Boolean).map((item) => (
+      <div key={item.key} data-testid={item.key}>
+        {item.label}
+        {item.children && renderItems(item.children)}
+      </div>
+    ));
   return {
     ...actual,
     Menu: ({ items }: { items: any[] }) => <div>{renderItems(items)}</div>,
@@ -36,12 +40,17 @@ const props = {
   openSubMenuKey: [],
 };
 
-const renderMenu = (mine: IMine) =>
-  render(
-    <MemoryRouter>
-      <MineNavigation mine={mine} {...props} />
-    </MemoryRouter>
-  );
+const renderMenu = (mine: IMine, mineSearchEnabled = false) =>
+  (() => {
+    (useFeatureFlag as jest.Mock).mockReturnValue({
+      isFeatureEnabled: (feature) => feature === Feature.MINE_SEARCH && mineSearchEnabled,
+    });
+    return render(
+      <MemoryRouter>
+        <MineNavigation mine={mine} {...props} />
+      </MemoryRouter>
+    );
+  })();
 
 describe("MineNavigation", () => {
   it("renders properly for a major mine", () => {
@@ -66,5 +75,15 @@ describe("MineNavigation", () => {
     expect(getByText("Permits")).toBeInTheDocument();
     expect(getByText("Variances")).toBeInTheDocument();
     expect(getByText("Applications")).toBeInTheDocument();
+  });
+
+  it("shows Mine Search only when its feature flag is enabled", () => {
+    const enabled = renderMenu({ ...baseMine, major_mine_ind: false }, true);
+    expect(enabled.getByText("Search this mine")).toBeInTheDocument();
+    expect(enabled.getByText("BETA")).toBeInTheDocument();
+    enabled.unmount();
+
+    const disabled = renderMenu({ ...baseMine, major_mine_ind: false });
+    expect(disabled.queryByText("Search this mine")).not.toBeInTheDocument();
   });
 });
