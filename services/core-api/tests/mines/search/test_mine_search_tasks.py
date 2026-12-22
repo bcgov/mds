@@ -53,6 +53,7 @@ def test_download_batch_keeps_successes_when_another_document_fails(app):
 def test_index_task_continues_after_download_failures(app, all_downloads_fail):
     run = SimpleNamespace(
         mine_document_index_run_id="run-id",
+        now_application_guid=None,
         mine_guid=MINE_GUID,
         status="running",
         trigger_type="manual",
@@ -146,6 +147,7 @@ def test_index_task_continues_after_download_failures(app, all_downloads_fail):
 def test_index_task_continues_when_a_batch_is_rejected(app):
     run = SimpleNamespace(
         mine_document_index_run_id="run-id",
+        now_application_guid=None,
         mine_guid=MINE_GUID,
         status="running",
         trigger_type="manual",
@@ -203,6 +205,7 @@ def test_index_task_continues_when_a_batch_is_rejected(app):
 def test_index_task_continues_shares_one_permits_task_for_duplicate_documents(app):
     run = SimpleNamespace(
         mine_document_index_run_id="run-id",
+        now_application_guid=None,
         mine_guid=MINE_GUID,
         status="running",
         trigger_type="manual",

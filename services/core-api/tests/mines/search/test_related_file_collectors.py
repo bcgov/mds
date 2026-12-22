@@ -68,9 +68,9 @@ def test_incident_collector_joins_documents_in_requested_mine():
     with patch.object(MineIncidentDocumentXref, "query", query):
         manifest = IncidentCollector.collect(MINE_GUID)
 
-    query.join.assert_any_call(
-        MineIncident,
-        MineIncidentDocumentXref.mine_incident_id == MineIncident.mine_incident_id,
+    incident_join = next(args for args, _ in query.join.call_args_list if args[0] is MineIncident)
+    assert incident_join[1].compare(
+        MineIncidentDocumentXref.mine_incident_id == MineIncident.mine_incident_id
     )
     visibility_filters = " ".join(
         str(predicate) for predicate in query.filter.call_args.args
