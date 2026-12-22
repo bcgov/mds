@@ -15,6 +15,9 @@ from .pipelines.permit_condition_search.resources.permit_condition_search_resour
 from .pipelines.document_search.resources.document_search_resource import (
     router as document_search_router,
 )
+from .pipelines.document_search.resources.mine_search_resource import (
+    router as mine_search_router,
+)
 
 DEBUG_MODE = os.environ.get("DEBUG_MODE", "False").lower() == "true"
 
@@ -32,6 +35,7 @@ mds = FastAPI()
 mds.include_router(permit_condition_router)
 mds.include_router(permit_condition_search_router)
 mds.include_router(document_search_router)
+mds.include_router(mine_search_router)
 
 if DEBUG_MODE:
     if not os.path.exists("debug"):

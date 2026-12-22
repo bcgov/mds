@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, List
+from typing import Any, List, Optional
 
 from app.pipelines.document_search.artifact_chunk_builder import (
     build_artifact_search_chunks,
@@ -23,22 +23,28 @@ from haystack import Pipeline, component
 @component
 class MetadataBuilderComponent:
     @component.output_types(chunk_metadata=DocumentChunkMetadata)
-    def run(self, now_application_guid: str, doc_meta: dict):
+    def run(self, now_application_guid: Optional[str], doc_meta: dict):
         return {
             "chunk_metadata": DocumentChunkMetadata(
-                now_application_guid=now_application_guid,
                 mine_guid=doc_meta.get("mine_guid", ""),
                 document_manager_guid=doc_meta.get("document_manager_guid", ""),
                 document_name=doc_meta.get("document_name", ""),
                 document_type=doc_meta.get("document_type", ""),
+                now_application_guid=now_application_guid,
                 submitted_date=doc_meta.get("submitted_date"),
+                source_type=doc_meta.get("source_type", "now_application"),
+                source_guid=doc_meta.get("source_guid") or doc_meta.get("mine_document_guid"),
+                source_label=doc_meta.get("source_label"),
+                record_id=doc_meta.get("record_id"),
+                as_of=doc_meta.get("as_of"),
+                content_hash=doc_meta.get("content_hash"),
             )
         }
 
 
 @component
 class AnalyzeDocumentComponent:
-    @component.output_types(analyze_result=Any, paragraph_documents=List[Any])
+    @component.output_types(analyze_result=Any, paragraph_documents=List[Any], page_count=int)
     def run(self, tmp_path: str):
         from app.pipelines.document_search.indexing import document_intelligence
 
@@ -50,6 +56,7 @@ class AnalyzeDocumentComponent:
         return {
             "analyze_result": analyze_result,
             "paragraph_documents": paragraph_documents,
+            "page_count": len(analyze_result.pages or []),
         }
 
 

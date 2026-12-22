@@ -62,10 +62,36 @@ def test_document_chunker_run():
 
 def test_document_chunker_make_id():
     chunker = DocumentChunker()
-    id1 = chunker._make_id("now", "doc", 0)
-    id2 = chunker._make_id("now", "doc", 1)
-    id3 = chunker._make_id("now", "doc", 0)
+    id1 = chunker._make_id("mine", "mine_document", "doc", "0")
+    id2 = chunker._make_id("mine", "mine_document", "doc", "1")
+    id3 = chunker._make_id("mine", "mine_document", "doc", "0")
     
     assert id1 != id2
     assert id1 == id3
-    assert len(id1) == 16
+    assert len(id1) == 64
+
+
+def test_document_chunker_includes_mine_source_metadata():
+    chunker = DocumentChunker()
+    metadata = DocumentChunkMetadata(
+        mine_guid="mine_guid",
+        document_manager_guid="doc_guid",
+        document_name="permit.pdf",
+        document_type="Permit",
+        source_type="mine_document",
+        source_guid="mine_document_guid",
+        as_of="2025-01-01",
+        content_hash="content-hash",
+    )
+    document = Document(
+        content=json.dumps({"text": "A sufficiently long paragraph to ensure it is included in the search index."})
+    )
+
+    chunk = chunker.run([document], metadata)["chunks"][0]
+
+    assert chunk["now_application_guid"] is None
+    assert chunk["source_type"] == "mine_document"
+    assert chunk["source_guid"] == "mine_document_guid"
+    assert chunk["source_label"] == "permit.pdf"
+    assert chunk["as_of"] == "2025-01-01"
+    assert chunk["content_hash"] == "content-hash"

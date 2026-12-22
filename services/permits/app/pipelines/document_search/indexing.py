@@ -7,7 +7,7 @@ focused modules so each indexing stage is easier to reason about and evolve.
 """
 
 import logging
-from typing import List
+from typing import List, Optional
 
 from app.pipelines.document_search.components.document_chunker import (
     DocumentChunker,
@@ -75,7 +75,12 @@ __all__ = [
 # Pipeline stages (Haystack-style: extract -> transform -> enrich -> index)
 # ---------------------------------------------------------------------------
 
-def delete_document_chunks(search_client: SearchClient, document_manager_guid: str) -> int:
+def delete_document_chunks(
+    search_client: SearchClient,
+    document_manager_guid: str,
+    scope_field: Optional[str] = None,
+    scope_guid: Optional[str] = None,
+) -> int:
     """
     Deletes all indexed chunks for a given document_manager_guid before re-indexing.
 
@@ -85,11 +90,17 @@ def delete_document_chunks(search_client: SearchClient, document_manager_guid: s
 
     Paginates in batches of 500 to handle large documents safely.
     """
+    filter_expression = f"document_manager_guid eq '{document_manager_guid}'"
+    if scope_field and scope_guid:
+        if scope_field not in {"mine_guid", "now_application_guid"}:
+            raise ValueError(f"Unsupported index scope field: {scope_field}")
+        filter_expression = f"{filter_expression} and {scope_field} eq '{scope_guid}'"
+
     deleted = 0
     while True:
         results = search_client.search(
             search_text='*',
-            filter=f"document_manager_guid eq '{document_manager_guid}'",
+            filter=filter_expression,
             select=['id'],
             top=500,
         )
@@ -104,7 +115,7 @@ def delete_document_chunks(search_client: SearchClient, document_manager_guid: s
     return deleted
 
 
-def embed_chunks(chunks: List[dict], on_progress=None) -> List[dict]:
+def embed_chunks(chunks: List[dict], on_progress=None, on_usage=None) -> List[dict]:
     """
     Generates embeddings for all chunks and attaches them in-place.
     Batches calls to stay within Azure OpenAI request limits.
@@ -112,21 +123,39 @@ def embed_chunks(chunks: List[dict], on_progress=None) -> List[dict]:
 
     *on_progress(done, total)* is called after each batch if provided.
     """
-    texts = [chunk['content'] for chunk in chunks]
+    grouped_chunks = {}
+    if on_usage:
+        for chunk in chunks:
+            source_type = chunk.get('source_type')
+            item_guid = chunk.get('document_manager_guid')
+            if not source_type or not item_guid:
+                raise ValueError("Usage tracking requires source_type and a document identifier")
+            item_key = f'{source_type}:{item_guid}'
+            grouped_chunks.setdefault((source_type, item_key), []).append(chunk)
+    else:
+        grouped_chunks[(None, None)] = chunks
 
-    embeddings: List[List[float]] = []
-    for i in range(0, len(texts), EMBED_BATCH_SIZE):
-        batch = texts[i : i + EMBED_BATCH_SIZE]
-        response = openai_client.embeddings.create(
-            input=batch,
-            model=config.openai.embedding_model,
-        )
-        embeddings.extend(item.embedding for item in response.data)
-        if on_progress:
-            on_progress(min(i + EMBED_BATCH_SIZE, len(texts)), len(texts))
+    completed = 0
+    total = len(chunks)
+    for (source_type, item_key), item_chunks in grouped_chunks.items():
+        for i in range(0, len(item_chunks), EMBED_BATCH_SIZE):
+            batch_chunks = item_chunks[i : i + EMBED_BATCH_SIZE]
+            response = openai_client.embeddings.create(
+                input=[chunk['content'] for chunk in batch_chunks],
+                model=config.openai.embedding_model,
+            )
+            for chunk, result in zip(batch_chunks, response.data):
+                chunk['embedding'] = result.embedding
 
-    for chunk, embedding in zip(chunks, embeddings):
-        chunk['embedding'] = embedding
+            if on_usage:
+                total_tokens = getattr(getattr(response, 'usage', None), 'total_tokens', None)
+                if total_tokens is None:
+                    raise RuntimeError("Embedding response did not include total_tokens")
+                on_usage(source_type, item_key, total_tokens)
+
+            completed += len(batch_chunks)
+            if on_progress:
+                on_progress(completed, total)
 
     return chunks
 
@@ -150,9 +179,10 @@ def push_to_index(search_client: SearchClient, chunks: List[dict], on_progress=N
 
 def extract_and_chunk_file(
     tmp_path: str,
-    now_application_guid: str,
+    now_application_guid: Optional[str],
     doc_meta: dict,
-) -> tuple[List[dict], List[dict]]:
+    return_usage: bool = False,
+) -> tuple[List[dict], List[dict]] | tuple[List[dict], List[dict], dict]:
     """
     Runs Document Intelligence on *tmp_path*, then builds text and artifact chunks.
     Returns chunk dicts ready for embedding and extracted artifact payloads.
@@ -178,7 +208,12 @@ def extract_and_chunk_file(
                 'doc_meta': doc_meta,
                 'tmp_path': tmp_path,
             },
-        }
+        },
+        include_outputs_from={'analyzer'},
     )
 
-    return result['chunk_merger']['chunks'], result['chunk_merger']['artifacts']
+    chunks = result['chunk_merger']['chunks']
+    artifacts = result['chunk_merger']['artifacts']
+    if return_usage:
+        return chunks, artifacts, {'di_pages': result['analyzer']['page_count']}
+    return chunks, artifacts

@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import app.pipelines.document_search.indexing as indexing
@@ -61,6 +62,54 @@ def test_embed_chunks():
         assert result[1]["embedding"] == [0.3, 0.4]
         mock_progress.assert_called()
 
+
+def test_embed_chunks_reports_batch_usage_by_item():
+    chunks = [
+        {"content": "first", "source_type": "mine_document", "document_manager_guid": "doc1"},
+        {"content": "second", "source_type": "mine_document", "document_manager_guid": "doc1"},
+        {"content": "third", "source_type": "permit", "document_manager_guid": "doc2"},
+    ]
+    responses = []
+    for token_count, result_count in ((12, 2), (4, 1)):
+        response = MagicMock()
+        response.data = [MagicMock(embedding=[token_count])] * result_count
+        response.usage = SimpleNamespace(total_tokens=token_count)
+        responses.append(response)
+
+    usage_records = []
+    with patch("app.pipelines.document_search.indexing.openai_client") as mock_openai, \
+         patch("app.pipelines.document_search.indexing.EMBED_BATCH_SIZE", 2):
+        mock_openai.embeddings.create.side_effect = responses
+        embed_chunks(
+            chunks,
+            on_usage=lambda source_type, item_key, quantity: usage_records.append(
+                (source_type, item_key, quantity)
+            ),
+        )
+
+    assert usage_records == [
+        ("mine_document", "mine_document:doc1", 12),
+        ("permit", "permit:doc2", 4),
+    ]
+
+
+def test_embed_chunks_fails_when_usage_is_missing():
+    response = MagicMock()
+    response.data = [MagicMock(embedding=[0.1])]
+    response.usage = None
+
+    with patch("app.pipelines.document_search.indexing.openai_client") as mock_openai:
+        mock_openai.embeddings.create.return_value = response
+        with pytest.raises(RuntimeError, match="did not include total_tokens"):
+            embed_chunks(
+                [{
+                    "content": "text",
+                    "source_type": "mine_document",
+                    "document_manager_guid": "doc1",
+                }],
+                on_usage=lambda *_: None,
+            )
+
 def test_push_to_index(mock_search_client):
     chunks = [{"id": "1", "content": "text1"}, {"id": "2", "content": "text2"}]
     mock_search_client.upload_documents.return_value = [
@@ -74,6 +123,7 @@ def test_push_to_index(mock_search_client):
     assert succeeded == 2
     mock_search_client.upload_documents.assert_called_once_with(documents=chunks)
     mock_progress.assert_called()
+
 
 def test_extract_and_chunk_file():
     tmp_path = "/tmp/test.pdf"
@@ -91,15 +141,19 @@ def test_extract_and_chunk_file():
 
         mock_analyze_result = MagicMock()
         mock_analyze_result.paragraphs = [MagicMock()]
+        mock_analyze_result.pages = [object(), object()]
         mock_analyze_result.tables = []
         mock_di.run_document_intelligence.return_value = mock_analyze_result
         mock_di.add_metadata_to_document.return_value = "doc1"
         mock_chunker.run.return_value = {"chunks": [{"id": "c1", "content": "chunk1"}]}
 
-        chunks, artifacts = extract_and_chunk_file(tmp_path, now_guid, doc_meta)
+        chunks, artifacts, usage = extract_and_chunk_file(
+            tmp_path, now_guid, doc_meta, return_usage=True
+        )
 
         assert len(chunks) == 1
         assert artifacts == []
+        assert usage['di_pages'] == 2
         assert chunks[0]["content"] == "chunk1"
         mock_di.run_document_intelligence.assert_called_once()
         mock_chunker.run.assert_called_once()
@@ -135,15 +189,19 @@ def test_extract_and_chunk_file_includes_table_chunks():
 
         mock_analyze_result = MagicMock()
         mock_analyze_result.paragraphs = [MagicMock()]
+        mock_analyze_result.pages = [object(), object()]
         mock_analyze_result.tables = [mock_table]
         mock_di.run_document_intelligence.return_value = mock_analyze_result
         mock_di.add_metadata_to_document.return_value = "doc1"
         mock_chunker.run.return_value = {"chunks": [{"id": "c1", "content": "chunk1"}]}
 
-        chunks, artifacts = extract_and_chunk_file(tmp_path, now_guid, doc_meta)
+        chunks, artifacts, usage = extract_and_chunk_file(
+            tmp_path, now_guid, doc_meta, return_usage=True
+        )
 
         assert len(artifacts) == 1
         assert len(chunks) == 2
+        assert usage['di_pages'] == 2
         assert any("Headers: ColA, ColB" in chunk["content"] for chunk in chunks)
         table_chunks = [chunk for chunk in chunks if chunk.get("artifact_type") == "table"]
         assert len(table_chunks) == 1

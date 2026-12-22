@@ -1,9 +1,9 @@
-import hashlib
 import json
 import logging
 from dataclasses import dataclass
 from typing import List, Optional
 
+from app.pipelines.document_search.chunk_ids import make_chunk_id
 from haystack import Document, component
 
 logger = logging.getLogger(__name__)
@@ -15,12 +15,18 @@ MIN_CHUNK_LENGTH = 50
 
 @dataclass
 class DocumentChunkMetadata:
-    now_application_guid: str
     mine_guid: str
     document_manager_guid: str
     document_name: str
     document_type: str
+    now_application_guid: Optional[str] = None
     submitted_date: Optional[str] = None
+    source_type: str = "now_application"
+    source_guid: Optional[str] = None
+    source_label: Optional[str] = None
+    record_id: Optional[str] = None
+    as_of: Optional[str] = None
+    content_hash: Optional[str] = None
 
 
 @component
@@ -32,8 +38,7 @@ class DocumentChunker:
     Each paragraph becomes one dict. Very short paragraphs (e.g. page numbers,
     section headers with no content) are filtered out via MIN_CHUNK_LENGTH.
 
-    The chunk ID is deterministic: sha256(now_application_guid + document_manager_guid + chunk_index)
-    so re-indexing the same document always overwrites the same records without duplicates.
+    The chunk ID is deterministic for the mine, source type, item and chunk position.
     """
 
     @component.output_types(chunks=list, chunk_count=int)
@@ -53,10 +58,14 @@ class DocumentChunker:
             if len(content) < MIN_CHUNK_LENGTH:
                 continue
 
+            scope_guid = metadata.mine_guid or metadata.now_application_guid
+            if not scope_guid:
+                raise ValueError("A mine or NoW application GUID is required to index document chunks")
             chunk_id = self._make_id(
-                metadata.now_application_guid,
+                scope_guid,
+                metadata.source_type,
                 metadata.document_manager_guid,
-                chunk_index,
+                str(chunk_index),
             )
 
             artifact_bounding_box = (
@@ -68,6 +77,12 @@ class DocumentChunker:
                 "content": content,
                 "now_application_guid": metadata.now_application_guid,
                 "mine_guid": metadata.mine_guid,
+                "source_type": metadata.source_type,
+                "source_guid": metadata.source_guid or metadata.document_manager_guid,
+                "source_label": metadata.source_label or metadata.document_name,
+                "record_id": metadata.record_id,
+                "as_of": metadata.as_of or metadata.submitted_date or None,
+                "content_hash": metadata.content_hash,
                 "document_manager_guid": metadata.document_manager_guid,
                 "document_name": metadata.document_name,
                 "document_type": metadata.document_type,
@@ -95,6 +110,11 @@ class DocumentChunker:
     # Helpers
     # ------------------------------------------------------------------
 
-    def _make_id(self, now_application_guid: str, document_manager_guid: str, index: int) -> str:
-        key = f"{now_application_guid}:{document_manager_guid}:{index}"
-        return hashlib.sha256(key.encode()).hexdigest()[:16]
+    def _make_id(
+        self,
+        scope_guid: str,
+        source_type: str,
+        item_guid: str,
+        chunk_index: str,
+    ) -> str:
+        return make_chunk_id(scope_guid, source_type, item_guid, chunk_index)

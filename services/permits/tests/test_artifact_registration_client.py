@@ -129,3 +129,51 @@ def test_upload_document_artifacts_returns_skipped_stats_when_oauth_is_unavailab
         "skipped": 1,
         "failed": 0,
     }
+
+
+def test_mine_artifacts_are_uploaded_to_a_mine_scoped_folder(monkeypatch):
+    monkeypatch.setenv("DOCUMENT_MANAGER_URL", "http://document-manager:5001")
+    mock_session = MagicMock()
+    mock_session.token = {"access_token": "token-123"}
+
+    with patch(
+        "app.pipelines.document_search.artifact_registration_client.build_permits_oauth_session",
+        return_value=mock_session,
+    ), patch(
+        "app.pipelines.document_search.artifact_registration_client.requests.post",
+        return_value=_MockResponse(
+            payload={
+                "document_manager_guid": "artifact-doc-guid",
+                "upload": {
+                    "uploadId": "upload-1",
+                    "parts": [{"part": 1, "size": 4, "url": "https://upload/part/1"}],
+                },
+            }
+        ),
+    ) as mock_post, patch(
+        "app.pipelines.document_search.artifact_registration_client.requests.put",
+        return_value=_MockResponse(headers={"ETag": "etag-1"}),
+    ), patch(
+        "app.pipelines.document_search.artifact_registration_client.requests.patch",
+        return_value=_MockResponse(),
+    ):
+        result = upload_document_artifacts(
+            source_document_manager_guid="src-guid",
+            mine_guid="mine-guid",
+            now_application_guid=None,
+            artifacts=[
+                {
+                    "type": "image",
+                    "artifact_id": "a-1",
+                    "_artifact_upload": {
+                        "file_name": "a-1.png",
+                        "mime_type": "image/png",
+                        "content_bytes": b"data",
+                    },
+                }
+            ],
+            include_upload_stats=True,
+        )
+
+    assert mock_post.call_args.kwargs["headers"]["Folder"] == "permits/mine/mine-guid/artifacts/src-guid"
+    assert result["upload_stats"]["uploaded"] == 1

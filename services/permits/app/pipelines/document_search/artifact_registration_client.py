@@ -256,6 +256,17 @@ def _artifact_document_summary(artifact_id, uploaded_artifact):
     }
 
 
+def _with_mine_folder(artifacts, mine_guid, source_document_manager_guid):
+    folder = f"permits/mine/{mine_guid}/artifacts/{source_document_manager_guid}"
+    scoped = []
+    for artifact in artifacts or []:
+        upload_data = (artifact or {}).get('_artifact_upload')
+        if upload_data:
+            artifact = {**artifact, '_artifact_upload': {'folder': folder, **upload_data}}
+        scoped.append(artifact)
+    return scoped
+
+
 def upload_document_artifacts(
     source_document_manager_guid,
     mine_guid,
@@ -287,6 +298,9 @@ def upload_document_artifacts(
         source_document_manager_guid,
         now_application_guid,
     )
+
+    if not now_application_guid and mine_guid:
+        artifacts = _with_mine_folder(artifacts, mine_guid, source_document_manager_guid)
 
     session = build_permits_oauth_session()
     if not session:

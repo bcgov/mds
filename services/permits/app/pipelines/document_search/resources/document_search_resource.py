@@ -42,19 +42,36 @@ FILE_UPLOAD_PATH = os.environ.get("FILE_UPLOAD_PATH", "/file-uploads")
 # cancel endpoints to aggregate across all tasks for an application.
 # ---------------------------------------------------------------------------
 _redis = redis_lib.Redis.from_url(CACHE_REDIS_URL, decode_responses=True)
-_TASK_KEY_PREFIX = "now_doc_index:"
-_TASK_SET_PREFIX = "now_doc_index_tasks:"
+_TASK_KEY_PREFIXES = {
+    "now_application": "now_doc_index",
+    "mine": "mine_doc_index",
+}
+_TASK_SET_PREFIXES = {
+    "now_application": "now_doc_index_tasks",
+    "mine": "mine_doc_index_tasks",
+}
 _TASK_KEY_TTL = 60 * 60 * 24 * 7  # 7 days
 
 _RUNNING_STATES = {"PENDING", "STARTED", "PROGRESS", "RETRY"}
 
 
-def _task_key(now_application_guid: str, document_manager_guid: str) -> str:
-    return f"{_TASK_KEY_PREFIX}{now_application_guid}:{document_manager_guid}"
+def _scope_prefix(prefixes: dict, scope_type: str) -> str:
+    try:
+        return prefixes[scope_type]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported document-indexing scope: {scope_type}") from exc
 
 
-def _task_set_key(now_application_guid: str) -> str:
-    return f"{_TASK_SET_PREFIX}{now_application_guid}"
+def _task_key(scope_guid: str, document_manager_guid: str, scope_type: str = "now_application") -> str:
+    return f"{_scope_prefix(_TASK_KEY_PREFIXES, scope_type)}:{scope_guid}:{document_manager_guid}"
+
+
+def _task_key_pattern(scope_guid: str, scope_type: str = "now_application") -> str:
+    return f"{_scope_prefix(_TASK_KEY_PREFIXES, scope_type)}:{scope_guid}:*"
+
+
+def _task_set_key(scope_guid: str, scope_type: str = "now_application") -> str:
+    return f"{_scope_prefix(_TASK_SET_PREFIXES, scope_type)}:{scope_guid}"
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +211,7 @@ async def cancel_indexing(now_application_guid: str):
     celery_app = run_now_document_indexing.app
 
     # Identify document GUIDs associated with these tasks to clean up their chunks
-    doc_keys = _redis.keys(f"{_TASK_KEY_PREFIX}{now_application_guid}:*")
+    doc_keys = _redis.keys(_task_key_pattern(now_application_guid))
     doc_guids_to_clean = []
     for key in doc_keys:
         tid = _redis.get(key)
@@ -210,7 +227,7 @@ async def cancel_indexing(now_application_guid: str):
         for doc_guid in doc_guids_to_clean:
             try:
                 delete_document_chunks(now_document_search_search_client, doc_guid)
-                _redis.delete(f"{_TASK_KEY_PREFIX}{now_application_guid}:{doc_guid}")
+                _redis.delete(_task_key(now_application_guid, doc_guid))
             except Exception as e:
                 logger.error(
                     "Failed to delete chunks for document %s during cancellation of NoW application %s: %s",
@@ -336,14 +353,52 @@ async def _process_documents(documents):
     yield _format_event("ai_start", {})
 
 
-async def _process_llm_output(replies: list[ChatMessage]):
+async def _process_llm_output(replies: list[ChatMessage], include_usage: bool = False):
     for reply in replies:
-        yield _format_event("prompt", {"answers": [reply.text]})
+        payload = {"answers": [reply.text]}
+        if include_usage:
+            payload["usage"] = _llm_usage(reply)
+        yield _format_event("prompt", payload)
     yield _format_event("ai_complete", {})
 
 
 def _format_event(event_type: str, data) -> ServerSentEvent:
     return ServerSentEvent(json.dumps(data), event=event_type)
+
+
+def _task_usage(task_results) -> list:
+    usage_records = []
+    for result in task_results:
+        payload = result.result if result.state == "SUCCESS" else result.info
+        if isinstance(payload, dict):
+            usage_records.extend(payload.get("usage") or [])
+    return usage_records
+
+
+def _llm_usage(reply: ChatMessage) -> list:
+    metadata = getattr(reply, "meta", None)
+    if not isinstance(metadata, dict):
+        return []
+    usage = metadata.get("usage")
+    if not isinstance(usage, dict):
+        return []
+
+    model = metadata.get("model") or config.openai.deployment_name
+    usage_records = []
+    for meter, keys in (
+        ("llm_input_tokens", ("prompt_tokens", "input_tokens")),
+        ("llm_output_tokens", ("completion_tokens", "output_tokens")),
+    ):
+        quantity = next((usage[key] for key in keys if usage.get(key) is not None), None)
+        if quantity is not None:
+            usage_records.append({
+                "meter": meter,
+                "model": model,
+                "quantity": quantity,
+            })
+    if not usage_records:
+        logger.warning("LLM response metadata did not include input or output token counts")
+    return usage_records
 
 
 # ---------------------------------------------------------------------------
@@ -374,7 +429,7 @@ async def get_indexing_status(now_application_guid: str):
 
     if task_ids:
         # Filter out stale/superseded task IDs (e.g. from previous runs) to avoid status poisoning.
-        doc_keys = _redis.keys(f"{_TASK_KEY_PREFIX}{now_application_guid}:*")
+        doc_keys = _redis.keys(_task_key_pattern(now_application_guid))
         latest_task_ids = set()
         for key in doc_keys:
             tid = _redis.get(key)

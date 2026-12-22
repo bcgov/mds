@@ -1,10 +1,10 @@
-import hashlib
 import json
 import re
 from typing import Any, List, Optional
 
 from app.pipelines.document_search.components.document_chunker import (
     DocumentChunkMetadata,
+    make_chunk_id,
 )
 from tabulate import tabulate
 
@@ -100,14 +100,19 @@ def _artifact_chunk(
     artifact_type = artifact.get('type')
     return {
         'id': make_artifact_chunk_id(
-            chunk_metadata.now_application_guid,
-            chunk_metadata.document_manager_guid,
+            chunk_metadata,
             artifact_type or 'artifact',
             artifact.get('artifact_id', ''),
         ),
         'content': content_text,
         'now_application_guid': chunk_metadata.now_application_guid,
         'mine_guid': chunk_metadata.mine_guid,
+        'source_type': chunk_metadata.source_type,
+        'source_guid': chunk_metadata.source_guid or chunk_metadata.document_manager_guid,
+        'source_label': chunk_metadata.source_label or chunk_metadata.document_name,
+        'record_id': chunk_metadata.record_id,
+        'as_of': chunk_metadata.as_of or chunk_metadata.submitted_date or None,
+        'content_hash': chunk_metadata.content_hash,
         'document_manager_guid': chunk_metadata.document_manager_guid,
         'document_name': chunk_metadata.document_name,
         'document_type': chunk_metadata.document_type,
@@ -129,13 +134,19 @@ def _artifact_chunk(
 
 
 def make_artifact_chunk_id(
-    now_application_guid: str,
-    document_manager_guid: str,
+    chunk_metadata: DocumentChunkMetadata,
     artifact_type: str,
     artifact_id: str,
 ) -> str:
-    key = f'{now_application_guid}:{document_manager_guid}:{artifact_type}:{artifact_id}'
-    return hashlib.sha256(key.encode()).hexdigest()[:16]
+    scope_guid = chunk_metadata.mine_guid or chunk_metadata.now_application_guid
+    if not scope_guid:
+        raise ValueError("A mine or NoW application GUID is required to index artifact chunks")
+    return make_chunk_id(
+        scope_guid,
+        chunk_metadata.source_type,
+        chunk_metadata.document_manager_guid,
+        f"artifact:{artifact_type}:{artifact_id}",
+    )
 
 
 def build_table_markdown(headers: List[str], row_payload: List[dict]) -> Optional[str]:
