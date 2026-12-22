@@ -195,15 +195,17 @@ describe('async actions', () => {
         const mockPost = jest.fn().mockResolvedValue({ data: {} });
         (CustomAxios as jest.Mock).mockReturnValue({ post: mockPost });
 
-        const promise = store.dispatch(indexNowApplicationDocuments('test-guid'));
+        const promise = store.dispatch(
+            indexNowApplicationDocuments({ mineGuid: 'mine-guid', nowApplicationGuid: 'test-guid' })
+        );
 
         // wait a tick for pending
         expect(selectNowIndexing(store.getState())).toBe(true);
 
         await promise;
         expect(mockPost).toHaveBeenCalledWith(
-            expect.stringContaining('/now-applications/test-guid/document-search/index'),
-            {},
+            expect.stringContaining('/mines/mine-guid/search/index'),
+            { source_types: ['now_application'], mode: 'full', now_application_guid: 'test-guid' },
             expect.anything()
         );
         expect(selectNowIndexing(store.getState())).toBe(false);
@@ -215,7 +217,7 @@ describe('async actions', () => {
         const mockGet = jest.fn().mockResolvedValue({ data: { status: 'cancelled' } });
         (CustomAxios as jest.Mock).mockReturnValue({ delete: mockDelete, get: mockGet });
 
-        const promise = store.dispatch(cancelNowIndexing('test-guid'));
+        const promise = store.dispatch(cancelNowIndexing({ mineGuid: 'mine-guid', nowApplicationGuid: 'test-guid' }));
 
         expect(selectNowCancelling(store.getState())).toBe(true);
 
@@ -230,13 +232,13 @@ describe('async actions', () => {
         const mockGet = jest.fn().mockResolvedValue({ data: mockStatus });
         (CustomAxios as jest.Mock).mockReturnValue({ get: mockGet });
 
-        const promise = store.dispatch(fetchNowIndexingStatus('test-guid'));
+        const promise = store.dispatch(fetchNowIndexingStatus({ mineGuid: 'mine-guid', nowApplicationGuid: 'test-guid' }));
 
         expect(selectNowIndexerStatusLoading(store.getState())).toBe(true);
 
         await promise;
         expect(mockGet).toHaveBeenCalledWith(
-            expect.stringContaining('/now-applications/test-guid/document-search/index/status'),
+            expect.stringContaining('/mines/mine-guid/search/index/status?now_application_guid=test-guid'),
             expect.anything()
         );
         expect(selectNowIndexerStatusLoading(store.getState())).toBe(false);

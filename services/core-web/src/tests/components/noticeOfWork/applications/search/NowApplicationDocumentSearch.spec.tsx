@@ -32,7 +32,7 @@ describe("NowApplicationDocumentSearch", () => {
   it("renders splash screen when no results", () => {
     const { container } = render(
       <ReduxWrapper initialState={initialState}>
-        <NowApplicationDocumentSearch nowApplicationGuid={""} />
+        <NowApplicationDocumentSearch mineGuid="mine-guid" nowApplicationGuid={""} />
       </ReduxWrapper>
     );
     expect(container).toMatchSnapshot();
@@ -50,7 +50,7 @@ describe("NowApplicationDocumentSearch", () => {
     };
     const { container } = render(
       <ReduxWrapper initialState={stateWithResults}>
-        <NowApplicationDocumentSearch nowApplicationGuid={""} />
+        <NowApplicationDocumentSearch mineGuid="mine-guid" nowApplicationGuid={""} />
       </ReduxWrapper>
     );
     expect(container).toMatchSnapshot();
@@ -69,7 +69,7 @@ describe("NowApplicationDocumentSearch", () => {
     };
     const { container } = render(
       <ReduxWrapper initialState={stateIndexing}>
-        <NowApplicationDocumentSearch nowApplicationGuid={""} />
+        <NowApplicationDocumentSearch mineGuid="mine-guid" nowApplicationGuid={""} />
       </ReduxWrapper>
     );
     expect(container).toMatchSnapshot();
@@ -90,7 +90,7 @@ describe("NowApplicationDocumentSearch", () => {
 
     render(
       <ReduxWrapper initialState={stateWithArtifactFilters}>
-        <NowApplicationDocumentSearch nowApplicationGuid={""} />
+        <NowApplicationDocumentSearch mineGuid="mine-guid" nowApplicationGuid={""} />
       </ReduxWrapper>
     );
 

@@ -160,10 +160,6 @@ export const PERMIT_CONDITION_SEARCH = "/search/permit-conditions";
 
 export const NOW_APPLICATION_DOCUMENT_SEARCH = (nowApplicationGuid: string) =>
   `/now-applications/${nowApplicationGuid}/document-search`;
-export const NOW_APPLICATION_DOCUMENT_INDEX = (nowApplicationGuid: string) =>
-  `/now-applications/${nowApplicationGuid}/document-search/index`;
-export const NOW_APPLICATION_DOCUMENT_INDEX_STATUS = (nowApplicationGuid: string) =>
-  `/now-applications/${nowApplicationGuid}/document-search/index/status`;
 export const MINE_SEARCH = (mineGuid: string) => `/mines/${mineGuid}/search`;
 export const MINE_SEARCH_INDEX_SOURCES = (mineGuid: string) => `/mines/${mineGuid}/search/sources`;
 export const MINE_SEARCH_INDEX = (mineGuid: string) => `/mines/${mineGuid}/search/index`;

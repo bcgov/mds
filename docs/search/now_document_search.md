@@ -73,7 +73,13 @@ Key searchable/filterable fields include:
 | --- | --- |
 | `content` | Searchable text used for keyword, vector, and answer context. |
 | `now_application_guid` | Mandatory filter for application isolation. |
-| `mine_guid` | Stored for future mine-scoped search use cases. |
+| `mine_guid` | Mine scope for mine search; filterable but not exposed as a facet. |
+| `source_type` | Category of the source document or record. |
+| `source_guid` | Identifier of the source entity. |
+| `source_label` | Human-readable source label for results. |
+| `record_id` | Record identifier used for updates and pruning. |
+| `as_of` | Source freshness timestamp. |
+| `content_hash` | Content fingerprint used to detect changed source content. |
 | `document_manager_guid` | Links the chunk back to the source document. |
 | `document_name` | Display, search, sort, and facet field. |
 | `document_type` | Display and facet field. |

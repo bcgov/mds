@@ -60,9 +60,13 @@ export type NowIndexerStatusValue =
   | "running"
   | "success"
   | "error"
-  | "transientFailure"
   | "partial"
   | "cancelled";
+
+export interface NowIndexScope {
+  mineGuid: string;
+  nowApplicationGuid: string;
+}
 
 export interface NowIndexerStatus {
   status: NowIndexerStatusValue;
@@ -168,12 +172,16 @@ const nowApplicationSearchSlice = createAppSlice({
      * re-run — existing records are overwritten by deterministic chunk IDs.
      */
     indexNowApplicationDocuments: create.asyncThunk(
-      async (nowApplicationGuid: string, thunkApi) => {
+      async ({ mineGuid, nowApplicationGuid }: NowIndexScope, thunkApi) => {
         thunkApi.dispatch(showLoading());
         const headers = createRequestHeader();
         await CustomAxios({ errorToastMessage: "Failed to index documents" }).post(
-          `${ENVIRONMENT.apiUrl}${API.NOW_APPLICATION_DOCUMENT_INDEX(nowApplicationGuid)}`,
-          {},
+          `${ENVIRONMENT.apiUrl}${API.MINE_SEARCH_INDEX(mineGuid)}`,
+          {
+            source_types: ["now_application"],
+            mode: "full",
+            now_application_guid: nowApplicationGuid,
+          },
           headers
         );
         thunkApi.dispatch(hideLoading());
@@ -197,14 +205,14 @@ const nowApplicationSearchSlice = createAppSlice({
      * status badge returns to its last known state on the next poll.
      */
     cancelNowIndexing: create.asyncThunk(
-      async (nowApplicationGuid: string, thunkApi) => {
+      async (scope: NowIndexScope, thunkApi) => {
         const headers = createRequestHeader();
         await CustomAxios({ errorToastMessage: "Failed to cancel indexing" }).delete(
-          `${ENVIRONMENT.apiUrl}${API.NOW_APPLICATION_DOCUMENT_INDEX(nowApplicationGuid)}`,
+          `${ENVIRONMENT.apiUrl}${API.MINE_SEARCH_INDEX(scope.mineGuid)}`,
           headers
         );
         // Re-fetch status immediately so the badge updates without waiting for the next poll.
-        thunkApi.dispatch(fetchNowIndexingStatus(nowApplicationGuid));
+        thunkApi.dispatch(fetchNowIndexingStatus(scope));
       },
       {
         pending: (state) => {
@@ -250,12 +258,12 @@ const nowApplicationSearchSlice = createAppSlice({
       }
     ),
     fetchNowIndexingStatus: create.asyncThunk(
-      async (nowApplicationGuid: string, thunkApi) => {
+      async ({ mineGuid, nowApplicationGuid }: NowIndexScope, thunkApi) => {
         const headers = createRequestHeader();
         const response = await CustomAxios({
           errorToastMessage: "Failed to fetch indexing status",
         }).get(
-          `${ENVIRONMENT.apiUrl}${API.NOW_APPLICATION_DOCUMENT_INDEX_STATUS(nowApplicationGuid)}`,
+          `${ENVIRONMENT.apiUrl}${API.MINE_SEARCH_INDEX_STATUS(mineGuid)}?now_application_guid=${nowApplicationGuid}`,
           headers
         );
         return response.data as NowIndexerStatus;

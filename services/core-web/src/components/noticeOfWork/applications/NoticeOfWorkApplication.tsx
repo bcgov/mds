@@ -230,6 +230,7 @@ export const NoticeOfWorkApplication: FC<NoticeOfWorkApplicationProps> = (props)
             {isImported && (
               <LoadingWrapper condition={isTabLoaded}>
                 <NowApplicationDocumentSearch
+                  mineGuid={noticeOfWork.mine_guid}
                   nowApplicationGuid={noticeOfWork.now_application_guid}
                   noticeOfWork={noticeOfWork}
                 />

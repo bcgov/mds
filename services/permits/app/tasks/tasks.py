@@ -319,25 +319,6 @@ def run_document_indexing(
     )
 
 
-@celery_app.task(bind=True)
-def run_now_document_indexing(self, now_application_guid: str, tmp_paths: list, doc_metadata_list: list):
-    """
-    Celery task kept for existing NoW consumers: indexes NoW application documents.
-
-    *tmp_paths* is a list of absolute paths on the shared ``fileuploads`` volume.
-    Each path corresponds positionally to an entry in *doc_metadata_list*.
-    Temp files are always deleted, whether the task succeeds or fails.
-    """
-    return _run_document_indexing_task(
-        task=self,
-        scope_type="now_application",
-        scope_guid=now_application_guid,
-        now_application_guid=now_application_guid,
-        tmp_paths=tmp_paths,
-        doc_metadata_list=doc_metadata_list,
-    )
-
-
 @contextmanager
 def task_context(task):
     t = context.set(task)

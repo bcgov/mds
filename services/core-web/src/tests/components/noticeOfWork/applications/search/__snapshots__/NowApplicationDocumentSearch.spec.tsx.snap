@@ -27,7 +27,7 @@ exports[`NowApplicationDocumentSearch renders in indexing state 1`] = `
           <button
             aria-expanded="false"
             aria-haspopup="dialog"
-            aria-label="Indexing status: Indexing…"
+            aria-label="Indexing status: Indexing"
             class="ant-btn ant-btn-default index-status-drawer__trigger"
             type="button"
           >
@@ -44,7 +44,7 @@ exports[`NowApplicationDocumentSearch renders in indexing state 1`] = `
             <span
               class="ant-tag ant-tag-processing"
             >
-              Indexing…
+              Indexing
             </span>
           </button>
         </div>

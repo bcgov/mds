@@ -3,7 +3,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 from app.tasks.tasks import (
     run_document_indexing,
-    run_now_document_indexing,
 )
 
 
@@ -20,7 +19,7 @@ def mock_indexing():
          patch("app.tasks.tasks.push_to_index") as m_push:
         yield m_del, m_ext, m_emb, m_push
 
-def test_run_now_document_indexing_success(mock_search_client, mock_indexing):
+def test_run_document_indexing_now_scope_success(mock_search_client, mock_indexing):
     mock_del, mock_ext, mock_emb, mock_push = mock_indexing
     
     # Setup mocks
@@ -36,11 +35,11 @@ def test_run_now_document_indexing_success(mock_search_client, mock_indexing):
     mock_push.return_value = 1
     
     # Patch update_state on the task object itself
-    with patch.object(run_now_document_indexing, "update_state") as mock_update_state:
+    with patch.object(run_document_indexing, "update_state") as mock_update_state:
         tmp_paths = ["/tmp/file1.pdf"]
         doc_meta_list = [{"document_manager_guid": "doc1"}]
         
-        result = run_now_document_indexing.run("now_guid", tmp_paths, doc_meta_list)
+        result = run_document_indexing.run("now_application", "now_guid", tmp_paths, doc_meta_list)
         
         assert result["succeeded"] == 1
         assert result["chunk_count"] == 1
@@ -59,36 +58,36 @@ def test_run_now_document_indexing_success(mock_search_client, mock_indexing):
         mock_push.assert_called_once()
         assert mock_update_state.called
 
-def test_run_now_document_indexing_no_chunks(mock_search_client, mock_indexing):
+def test_run_document_indexing_now_scope_no_chunks(mock_search_client, mock_indexing):
     mock_del, mock_ext, mock_emb, mock_push = mock_indexing
     
     mock_ext.return_value = ([], [], {"di_pages": 0})
     
-    with patch.object(run_now_document_indexing, "update_state"):
-        result = run_now_document_indexing.run("now_guid", ["/tmp/f1"], [{"document_manager_guid": "d1"}])
+    with patch.object(run_document_indexing, "update_state"):
+        result = run_document_indexing.run("now_application", "now_guid", ["/tmp/f1"], [{"document_manager_guid": "d1"}])
         
         assert result["succeeded"] == 0
         assert result["chunk_count"] == 0
         assert result["usage"][0]["meter"] == "di_pages"
         mock_push.assert_not_called()
 
-def test_run_now_document_indexing_cleanup(mock_search_client, mock_indexing):
+def test_run_document_indexing_now_scope_cleanup(mock_search_client, mock_indexing):
     mock_del, mock_ext, mock_emb, mock_push = mock_indexing
     mock_ext.return_value = ([], [], {"di_pages": 0})
     
-    with patch.object(run_now_document_indexing, "update_state"):
+    with patch.object(run_document_indexing, "update_state"):
         with patch("os.unlink") as mock_unlink:
-            run_now_document_indexing.run("now_guid", ["/tmp/f1"], [{"document_manager_guid": "d1"}])
+            run_document_indexing.run("now_application", "now_guid", ["/tmp/f1"], [{"document_manager_guid": "d1"}])
             mock_unlink.assert_called_once_with("/tmp/f1")
 
-def test_run_now_document_indexing_error_cleanup(mock_search_client, mock_indexing):
+def test_run_document_indexing_now_scope_error_cleanup(mock_search_client, mock_indexing):
     mock_del, mock_ext, mock_emb, mock_push = mock_indexing
     mock_ext.side_effect = Exception("error")
     
-    with patch.object(run_now_document_indexing, "update_state"):
+    with patch.object(run_document_indexing, "update_state"):
         with patch("os.unlink") as mock_unlink:
             with pytest.raises(Exception):
-                run_now_document_indexing.run("now_guid", ["/tmp/f1"], [{"document_manager_guid": "d1"}])
+                run_document_indexing.run("now_application", "now_guid", ["/tmp/f1"], [{"document_manager_guid": "d1"}])
             mock_unlink.assert_called_once_with("/tmp/f1")
 
 

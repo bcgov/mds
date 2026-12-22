@@ -44,15 +44,3 @@ def test_now_search_keeps_path_scope_when_caller_supplies_scope_filter():
     assert filters["operator"] == "AND"
     assert filters["conditions"][0]["conditions"][0]["value"] == application_guid
     assert filters["conditions"][1]["conditions"][0]["value"] == caller_guid
-
-
-def test_now_indexing_endpoints_are_retained():
-    routes = {
-        (method, route.path)
-        for route in resource.router.routes
-        for method in route.methods
-    }
-
-    assert ("POST", "/document_search/{now_application_guid}/index") in routes
-    assert ("DELETE", "/document_search/{now_application_guid}/index") in routes
-    assert ("GET", "/document_search/{now_application_guid}/index/status") in routes

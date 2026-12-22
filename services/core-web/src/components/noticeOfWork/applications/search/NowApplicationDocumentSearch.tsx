@@ -1,19 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, Popconfirm, Progress, Segmented, Space, Tag, Tooltip, Typography } from "antd";
-import { SyncOutlined } from "@ant-design/icons";
+import { Segmented, Typography } from "antd";
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 import {
   clearNowSearch,
-  cancelNowIndexing,
   fetchNowIndexingStatus,
-  indexNowApplicationDocuments,
-  NowIndexerStatus,
   searchNowApplicationDocuments,
   selectNowAiLoading,
   selectNowAllFacets,
   selectNowDocumentLoading,
   selectNowIndexerStatus,
-  selectNowCancelling,
   selectNowIndexing,
   selectNowSearchFilters,
   selectNowSearchLoading,
@@ -34,11 +29,10 @@ import { NowDocumentSearchResult } from "@mds/common/interfaces/search/facet-sea
 import { Feature } from "@mds/common/utils/featureFlag";
 import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import ScopedAiSearch from "@/components/search/ScopedAiSearch";
-import IndexStatusDrawer from "@/components/search/IndexStatusDrawer";
-import CoreButton from "@mds/common/components/common/CoreButton";
-import { CoreTooltip } from "@/components/common/CoreTooltip";
+import NowApplicationIndexPanel from "./NowApplicationIndexPanel";
 
 interface NowApplicationDocumentSearchProps {
+  mineGuid: string;
   nowApplicationGuid: string;
   // Used to tell which search results are archived files
   noticeOfWork?: {
@@ -73,20 +67,8 @@ const toDocumentManagerGuids = (documents = []) =>
 // Poll frequently while indexing is in progress so the progress bar moves smoothly.
 const STATUS_POLL_INTERVAL_ACTIVE_MS = 2_000;
 
-const getStatusPresentation = (status: NowIndexerStatus | null) => {
-  const presentations = {
-    never_run: { label: "Never indexed", badgeStatus: "default", tagColor: "default" },
-    running: { label: "Indexing…", badgeStatus: "processing", tagColor: "processing" },
-    success: { label: "Indexed", badgeStatus: "success", tagColor: "success" },
-    error: { label: "Index error", badgeStatus: "error", tagColor: "error" },
-    transientFailure: { label: "Index warning", badgeStatus: "warning", tagColor: "warning" },
-    partial: { label: "Partially indexed", badgeStatus: "warning", tagColor: "warning" },
-    cancelled: { label: "Index cancelled", badgeStatus: "default", tagColor: "default" },
-  } as const;
-  return presentations[status?.status ?? "never_run"] ?? presentations.never_run;
-};
-
 const NowApplicationDocumentSearch: React.FC<NowApplicationDocumentSearchProps> = ({
+  mineGuid,
   nowApplicationGuid,
   noticeOfWork,
 }) => {
@@ -96,7 +78,6 @@ const NowApplicationDocumentSearch: React.FC<NowApplicationDocumentSearchProps> 
   const loading = useAppSelector(selectNowSearchLoading);
   const aiLoading = useAppSelector(selectNowAiLoading);
   const indexing = useAppSelector(selectNowIndexing);
-  const cancelling = useAppSelector(selectNowCancelling);
   const indexerStatus = useAppSelector(selectNowIndexerStatus);
   const query = useAppSelector(selectNowSearchQuery);
   const selectedFilters = useAppSelector(selectNowSearchFilters);
@@ -120,8 +101,8 @@ const NowApplicationDocumentSearch: React.FC<NowApplicationDocumentSearchProps> 
   const documentManagerGuids = getDocumentManagerGuids(showArchivedFilter ? archivedFilter : "all");
 
   const refreshStatus = useCallback(
-    () => dispatch(fetchNowIndexingStatus(nowApplicationGuid)),
-    [dispatch, nowApplicationGuid]
+    () => dispatch(fetchNowIndexingStatus({ mineGuid, nowApplicationGuid })),
+    [dispatch, mineGuid, nowApplicationGuid]
   );
 
   useEffect(() => {
@@ -143,19 +124,6 @@ const NowApplicationDocumentSearch: React.FC<NowApplicationDocumentSearchProps> 
   }, [indexerStatus?.status, refreshStatus]);
 
   const hasActiveSearch = Boolean(query || selectedFilters?.length > 0);
-  const isRunning = indexerStatus?.status === "running";
-  const isIndexed = Boolean(indexerStatus && indexerStatus.status !== "never_run");
-  const statusPresentation = getStatusPresentation(indexerStatus);
-  const indexButton = (
-    <Button
-      icon={<SyncOutlined spin={indexing} />}
-      className="margin-none"
-      loading={indexing}
-      onClick={() => dispatch(indexNowApplicationDocuments(nowApplicationGuid))}
-    >
-      {isIndexed ? "Re-Index Documents" : "Index Documents"}
-    </Button>
-  );
 
   const debouncedSearch = useMemo(
     () =>
@@ -201,68 +169,7 @@ const NowApplicationDocumentSearch: React.FC<NowApplicationDocumentSearchProps> 
       loading={loading}
       aiLoading={aiLoading}
       indexPanel={
-        <IndexStatusDrawer
-          statusLabel={statusPresentation.label}
-          badgeStatus={statusPresentation.badgeStatus}
-          tagColor={statusPresentation.tagColor}
-          title="Notice of Work indexing"
-        >
-          <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-            <Tag color={statusPresentation.tagColor}>{statusPresentation.label}</Tag>
-            {indexerStatus?.status === "running" && (
-              <Progress percent={indexerStatus.percent ?? 0} status="active" />
-            )}
-            {indexerStatus?.error_message && (
-              <Typography.Text type="danger">{indexerStatus.error_message}</Typography.Text>
-            )}
-            <Space>
-              {isRunning ? (
-                <Popconfirm
-                  title="Cancel indexing? This will stop the current indexing job. You can re-index at any time."
-                  okText="Cancel indexing"
-                  okButtonProps={{ danger: true }}
-                  cancelText="Keep running"
-                  onConfirm={() => dispatch(cancelNowIndexing(nowApplicationGuid))}
-                >
-                  <Tooltip title="Cancel Indexing">
-                    <CoreButton
-                      aria-label="Cancel"
-                      loading={cancelling}
-                      className="form-btn margin-none"
-                      type="primary"
-                      danger
-                    >
-                      Cancel
-                    </CoreButton>
-                  </Tooltip>
-                </Popconfirm>
-              ) : isIndexed ? (
-                <Popconfirm
-                  title="Re-index documents? This will re-scan all application documents."
-                  onConfirm={() => dispatch(indexNowApplicationDocuments(nowApplicationGuid))}
-                  okText="Re-index"
-                  cancelText="Cancel"
-                >
-                  {indexButton}
-                </Popconfirm>
-              ) : (
-                indexButton
-              )}
-              <CoreTooltip
-                icon="question"
-                title="This process downloads and analyzes all application documents to make their content searchable by the AI."
-              />
-            </Space>
-            {indexerStatus?.last_run_end && (
-              <Typography.Text type="secondary">
-                Last indexed: {new Date(indexerStatus.last_run_end).toLocaleString()}
-                {indexerStatus.document_count
-                  ? ` · ${indexerStatus.document_count.toLocaleString()} documents`
-                  : ""}
-              </Typography.Text>
-            )}
-          </Space>
-        </IndexStatusDrawer>
+        <NowApplicationIndexPanel mineGuid={mineGuid} nowApplicationGuid={nowApplicationGuid} />
       }
       headerControls={
         showArchivedFilter && (
