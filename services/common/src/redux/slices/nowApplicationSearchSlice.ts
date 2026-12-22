@@ -1,8 +1,13 @@
 import { createAppSlice } from "@mds/common/redux/createAppSlice";
 import { hideLoading, showLoading } from "react-redux-loading-bar";
 import { ENVIRONMENT } from "@mds/common/constants/environment";
-import { RootState } from "../rootState";
+import type { RootState } from "../rootState";
 import { createRequestHeader } from "../utils/RequestHeaders";
+import {
+  createScopedSearchSlice,
+  ScopedSearchExecutor,
+  SearchEventType,
+} from "@mds/common/redux/slices/createScopedSearchSlice";
 import {
   ConditionOperator,
   Facet,
@@ -11,20 +16,11 @@ import {
   SearchQuery,
   SearchResult,
 } from "@mds/common/interfaces/search/facet-search.interface";
-import { createEventSource } from "eventsource-client";
 import * as API from "@mds/common/constants/API";
 import CustomAxios from "@mds/common/redux/customAxios";
 
 export const nowApplicationSearchReducerType = "nowApplicationSearch";
-
-export enum SearchEventType {
-  DOCUMENTS = "documents",
-  AI_START = "ai_start",
-  PROMPT = "prompt",
-  AI_COMPLETE = "ai_complete",
-  COMPLETE = "complete",
-  ERROR = "error",
-}
+export { SearchEventType } from "@mds/common/redux/slices/createScopedSearchSlice";
 
 export type NowApplicationSearchFilters = Array<{ category: string; value: string }>;
 
@@ -65,10 +61,12 @@ export type NowIndexerStatusValue =
   | "success"
   | "error"
   | "transientFailure"
+  | "partial"
   | "cancelled";
 
 export interface NowIndexerStatus {
   status: NowIndexerStatusValue;
+  run_id?: string | null;
   items_processed: number;
   document_count?: number;
   error_count: number;
@@ -109,8 +107,14 @@ const initialState: NowApplicationSearchState = {
   nowApplicationGuid: null,
 };
 
-// Only the latest search updates the results, so a slower earlier search can't overwrite them
-let latestNowSearchSource = null;
+interface NowApplicationSearchPayload {
+  nowApplicationGuid: string;
+  query: string;
+  filters: NowApplicationSearchFilters;
+  documentManagerGuids?: string[];
+}
+
+let searchNowApplicationDocumentsPayload: ScopedSearchExecutor<NowApplicationSearchPayload>;
 
 const nowApplicationSearchSlice = createAppSlice({
   name: nowApplicationSearchReducerType,
@@ -160,10 +164,8 @@ const nowApplicationSearchSlice = createAppSlice({
     }),
 
     /**
-     * Triggers document indexing for a NoW application via the core-api proxy.
-     * Downloads all application documents from Document Manager and indexes them
-     * in Azure AI Search via the permits service. Safe to re-run — existing records
-     * are overwritten by deterministic chunk IDs.
+     * Starts a mine-pipeline indexing run scoped to one NoW application. Safe to
+     * re-run — existing records are overwritten by deterministic chunk IDs.
      */
     indexNowApplicationDocuments: create.asyncThunk(
       async (nowApplicationGuid: string, thunkApi) => {
@@ -228,122 +230,8 @@ const nowApplicationSearchSlice = createAppSlice({
      *   documents → ai_start → prompt → ai_complete
      */
     searchNowApplicationDocuments: create.asyncThunk(
-      async (
-        payload: {
-          nowApplicationGuid: string;
-          query: string;
-          filters: NowApplicationSearchFilters;
-          documentManagerGuids?: string[];
-        },
-        thunkApi
-      ) => {
-        thunkApi.dispatch(setNowFilters(payload.filters));
-        thunkApi.dispatch(setNowQuery(payload.query));
-
-        // Closed before the empty file list check below, so an earlier search can't overwrite its empty results
-        if (latestNowSearchSource) {
-          // close() doesn't call onDisconnect, so the earlier search's loading bar is hidden here
-          latestNowSearchSource.close();
-          latestNowSearchSource = null;
-          thunkApi.dispatch(hideLoading());
-        }
-
-        // An empty file list (e.g. Hide archived when every file is archived) leaves nothing to search, so there are no results. 
-        // This is handled here rather than relying on how the search service treats an empty "in" filter - instead prevent it from ever trying.
-        if (payload.documentManagerGuids?.length === 0) {
-          thunkApi.dispatch(updateNowSearchResults({ documents: [], prompt: null }));
-          thunkApi.dispatch(setNowDocumentLoading(false));
-          thunkApi.dispatch(setNowAiLoading(false));
-          return null;
-        }
-
-        thunkApi.dispatch(showLoading());
-        thunkApi.dispatch(setNowDocumentLoading(true));
-        thunkApi.dispatch(setNowAiLoading(true));
-
-        const headers = createRequestHeader();
-
-        const searchQuery: SearchQuery = {
-          query: payload.query,
-          filters: buildNowSearchFilters(payload.filters, payload.documentManagerGuids),
-        };
-
-        const state = thunkApi.getState() as RootState;
-        const currentFilters = state.nowApplicationSearch.filters;
-
-        let eventSource = null;
-
-        try {
-          eventSource = createEventSource({
-            url: `${ENVIRONMENT.apiUrl}${API.NOW_APPLICATION_DOCUMENT_SEARCH(payload.nowApplicationGuid)}`,
-            body: JSON.stringify(searchQuery),
-            fetch: fetch,
-            method: "POST",
-            headers: {
-              ...headers.headers,
-              Accept: "text/event-stream",
-              "Content-Type": "application/json",
-            },
-
-            onMessage: ({ event, data }) => {
-              if (eventSource !== latestNowSearchSource) {
-                return;
-              }
-              const eventPayload = JSON.parse(data);
-              const updatedState: RootState = thunkApi.getState();
-
-              switch (event) {
-                case SearchEventType.AI_START:
-                  thunkApi.dispatch(setNowAiLoading(true));
-                  break;
-                case SearchEventType.DOCUMENTS:
-                  thunkApi.dispatch(updateNowSearchResults(eventPayload));
-                  thunkApi.dispatch(setNowDocumentLoading(false));
-                  if (
-                    updatedState.nowApplicationSearch.filters.length === 0 &&
-                    currentFilters.length > 0
-                  ) {
-                    thunkApi.dispatch(setNowFilters(currentFilters));
-                  }
-                  break;
-                case SearchEventType.PROMPT:
-                  thunkApi.dispatch(updateNowPromptResults(eventPayload));
-                  break;
-                case SearchEventType.AI_COMPLETE:
-                  thunkApi.dispatch(setNowAiLoading(false));
-                  break;
-                case SearchEventType.ERROR:
-                  thunkApi.dispatch(
-                    updateNowPromptResults({ answers: [eventPayload.message] })
-                  );
-                  thunkApi.dispatch(setNowDocumentLoading(false));
-                  thunkApi.dispatch(setNowAiLoading(false));
-                  break;
-              }
-            },
-
-            onDisconnect: () => {
-              eventSource.close();
-              if (eventSource === latestNowSearchSource) {
-                latestNowSearchSource = null;
-              }
-              thunkApi.dispatch(hideLoading());
-            },
-          });
-          latestNowSearchSource = eventSource;
-
-          return null;
-        } catch (error) {
-          console.error("NoW document search error:", error);
-          thunkApi.dispatch(hideLoading());
-          thunkApi.dispatch(setNowDocumentLoading(false));
-          thunkApi.dispatch(setNowAiLoading(false));
-          if (eventSource) {
-            eventSource.close();
-          }
-          throw error;
-        }
-      },
+      async (payload: NowApplicationSearchPayload, thunkApi) =>
+        searchNowApplicationDocumentsPayload(payload, thunkApi),
       {
         pending: (state) => {
           state.loading = true;
@@ -364,7 +252,9 @@ const nowApplicationSearchSlice = createAppSlice({
     fetchNowIndexingStatus: create.asyncThunk(
       async (nowApplicationGuid: string, thunkApi) => {
         const headers = createRequestHeader();
-        const response = await CustomAxios({ errorToastMessage: "Failed to fetch indexing status" }).get(
+        const response = await CustomAxios({
+          errorToastMessage: "Failed to fetch indexing status",
+        }).get(
           `${ENVIRONMENT.apiUrl}${API.NOW_APPLICATION_DOCUMENT_INDEX_STATUS(nowApplicationGuid)}`,
           headers
         );
@@ -386,25 +276,89 @@ const nowApplicationSearchSlice = createAppSlice({
   }),
   selectors: {
     selectNowSearchQuery: (state: NowApplicationSearchState): string => state.query,
-    selectNowSearchFilters: (
-      state: NowApplicationSearchState
-    ): NowApplicationSearchFilters => state.filters,
+    selectNowSearchFilters: (state: NowApplicationSearchState): NowApplicationSearchFilters =>
+      state.filters,
     selectNowSearchResults: (state: NowApplicationSearchState): SearchResult | null =>
       state.results,
     selectNowSearchLoading: (state: NowApplicationSearchState): boolean => state.loading,
-    selectNowDocumentLoading: (state: NowApplicationSearchState): boolean =>
-      state.documentLoading,
+    selectNowDocumentLoading: (state: NowApplicationSearchState): boolean => state.documentLoading,
     selectNowAiLoading: (state: NowApplicationSearchState): boolean => state.aiLoading,
     selectNowIndexing: (state: NowApplicationSearchState): boolean => state.indexing,
     selectNowCancelling: (state: NowApplicationSearchState): boolean => state.cancelling,
-    selectNowAllFacets: (
-      state: NowApplicationSearchState
-    ): { [key: string]: Facet[] } => state.allFacets,
+    selectNowAllFacets: (state: NowApplicationSearchState): { [key: string]: Facet[] } =>
+      state.allFacets,
     selectNowIndexerStatus: (state: NowApplicationSearchState): NowIndexerStatus | null =>
       state.indexerStatus,
     selectNowIndexerStatusLoading: (state: NowApplicationSearchState): boolean =>
       state.indexerStatusLoading,
   },
+});
+
+searchNowApplicationDocumentsPayload = createScopedSearchSlice<
+  NowApplicationSearchPayload,
+  NowApplicationSearchFilters
+>({
+  url: (payload) =>
+    `${ENVIRONMENT.apiUrl}${API.NOW_APPLICATION_DOCUMENT_SEARCH(payload.nowApplicationGuid)}`,
+  requestBody: (payload): SearchQuery => ({
+    query: payload.query,
+    filters: buildNowSearchFilters(payload.filters, payload.documentManagerGuids),
+  }),
+  beforeSearch: (payload, thunkApi) => {
+    thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowFilters(payload.filters));
+    thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowQuery(payload.query));
+    return (thunkApi.getState() as RootState).nowApplicationSearch.filters;
+  },
+  shouldSkip: (payload) => payload.documentManagerGuids?.length === 0,
+  onSkip: (_payload, thunkApi) => {
+    thunkApi.dispatch(
+      nowApplicationSearchSlice.actions.updateNowSearchResults({
+        documents: [],
+        prompt: null,
+      })
+    );
+  },
+  onMessage: (event, eventPayload, thunkApi, currentFilters) => {
+    const updatedState = thunkApi.getState() as RootState;
+    switch (event) {
+      case SearchEventType.AI_START:
+        thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowAiLoading(true));
+        break;
+      case SearchEventType.DOCUMENTS:
+        thunkApi.dispatch(
+          nowApplicationSearchSlice.actions.updateNowSearchResults(eventPayload as SearchResult)
+        );
+        thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowDocumentLoading(false));
+        if (updatedState.nowApplicationSearch.filters.length === 0 && currentFilters?.length) {
+          thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowFilters(currentFilters));
+        }
+        break;
+      case SearchEventType.PROMPT:
+        thunkApi.dispatch(
+          nowApplicationSearchSlice.actions.updateNowPromptResults(
+            eventPayload as HaystackPromptSearchResult
+          )
+        );
+        break;
+      case SearchEventType.AI_COMPLETE:
+        thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowAiLoading(false));
+        break;
+      case SearchEventType.ERROR:
+        thunkApi.dispatch(
+          nowApplicationSearchSlice.actions.updateNowPromptResults({
+            answers: [(eventPayload as { message: string }).message],
+          })
+        );
+        thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowDocumentLoading(false));
+        thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowAiLoading(false));
+        break;
+    }
+  },
+  setDocumentLoading: (thunkApi, value) =>
+    thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowDocumentLoading(value)),
+  setAiLoading: (thunkApi, value) =>
+    thunkApi.dispatch(nowApplicationSearchSlice.actions.setNowAiLoading(value)),
+  errorLabel: "NoW document search error",
 });
 
 export const {

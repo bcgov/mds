@@ -31,7 +31,10 @@ const MarkdownViewer: React.FC<MarkdownViewerProps> = ({ markdown }) => {
     // Smoothly scroll to the condition when a reference is clicked.
     const handleClick = (event: React.MouseEvent | React.KeyboardEvent) => {
         const target = event.target as HTMLAnchorElement;
-        if (target.tagName === 'A' && target.href.includes('#condition-')) {
+        if (
+            target.tagName === 'A' &&
+            (target.href.includes('#condition-') || target.href.includes('#mine-search-source-'))
+        ) {
             event.preventDefault();
             const hash = target.href.split('#')[1];
             const element = document.getElementById(hash);

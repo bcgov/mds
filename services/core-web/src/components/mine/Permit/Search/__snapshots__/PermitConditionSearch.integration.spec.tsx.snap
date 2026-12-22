@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`PermitConditionSearch Integration Tests shows and applies filters 1`] = `
 <div>
@@ -7,28 +7,39 @@ exports[`PermitConditionSearch Integration Tests shows and applies filters 1`] =
     id="PERMIT_CONDITION_SEARCH"
   >
     <section
-      class="ant-layout permit-search__layout"
+      class="ant-layout permit-search__layout permit-condition-search"
     >
       <main
         class="ant-layout-content permit-search__content"
       >
         <div
-          class="ant-row"
+          class="ant-row ant-row-space-between ant-row-middle"
           style="margin: -12px -8px -12px -8px; width: 100%;"
         >
           <div
             class="ant-col ant-col-24"
             style="padding: 12px 8px 12px 8px;"
           >
-            <h1
-              class="ant-typography"
-              style="margin-bottom: 0px;"
+            <div
+              class="ant-row ant-row-space-between ant-row-middle scoped-ai-search__header"
             >
-              Permit Condition Search
-            </h1>
+              <div
+                class="ant-col"
+              >
+                <h1
+                  class="ant-typography"
+                  style="margin-bottom: 0px;"
+                >
+                  Permit Condition Search
+                </h1>
+              </div>
+              <div
+                class="ant-col"
+              />
+            </div>
           </div>
           <div
-            class="ant-col ant-col-24"
+            class="ant-col ant-col-24 scoped-ai-search__query"
             style="padding: 12px 8px 12px 8px;"
           >
             <div
@@ -138,7 +149,7 @@ exports[`PermitConditionSearch Integration Tests shows and applies filters 1`] =
               style="margin-left: -8px; margin-right: -8px;"
             >
               <div
-                class="ant-col ant-col-16"
+                class="ant-col ant-col-xs-24 ant-col-lg-16"
                 style="padding-left: 8px; padding-right: 8px;"
               >
                 <div
@@ -150,86 +161,82 @@ exports[`PermitConditionSearch Integration Tests shows and applies filters 1`] =
                     style="padding-top: 12px; padding-bottom: 12px;"
                   >
                     <div
-                      class="ant-row ant-row-space-between ant-row-middle permit-search__filter-section"
+                      class="search-results__heading"
                     >
-                      <div
-                        class="ant-col"
-                      >
+                      <div>
+                        <h3
+                          class="ant-typography"
+                        >
+                          Search results
+                        </h3>
                         <span
                           class="ant-typography ant-typography-secondary"
                         >
-                          <span
-                            class="ant-typography ant-typography-secondary"
-                          >
-                            <strong>
-                              1
-                            </strong>
-                          </span>
-                           results
-                           for "
-                          <span
-                            class="ant-typography ant-typography-secondary"
-                          >
-                            <i>
-                              water quality
-                            </i>
-                          </span>
-                          "
+                          1
+                           
+                          result
+                           for "water quality"
                         </span>
                       </div>
                       <div
-                        class="ant-col"
+                        class="ant-space ant-space-horizontal ant-space-align-center"
+                        style="flex-wrap: wrap; margin-bottom: -8px;"
                       >
-                        <button
-                          ant-click-animating-without-extra-node="true"
-                          class="ant-btn ant-btn-default"
-                          type="button"
+                        <div
+                          class="ant-space-item"
+                          style="padding-bottom: 8px;"
                         >
-                          <span
-                            aria-label="filter"
-                            class="anticon anticon-filter"
-                            role="img"
+                          <button
+                            ant-click-animating-without-extra-node="true"
+                            class="ant-btn ant-btn-default"
+                            type="button"
                           >
-                            <svg
-                              aria-hidden="true"
-                              class=""
-                              data-icon="filter"
-                              fill="currentColor"
-                              focusable="false"
-                              height="1em"
-                              viewBox="64 64 896 896"
-                              width="1em"
+                            <span
+                              aria-label="filter"
+                              class="anticon anticon-filter"
+                              role="img"
                             >
-                              <path
-                                d="M880.1 154H143.9c-24.5 0-39.8 26.7-27.5 48L349 597.4V838c0 17.7 14.2 32 31.8 32h262.4c17.6 0 31.8-14.3 31.8-32V597.4L907.7 202c12.2-21.3-3.1-48-27.6-48zM603.4 798H420.6V642h182.9v156zm9.6-236.6l-9.5 16.6h-183l-9.5-16.6L212.7 226h598.6L613 561.4z"
-                              />
-                            </svg>
-                          </span>
-                          <span>
-                            Filters
-                          </span>
-                          <span
-                            class="ant-badge ant-badge-not-a-wrapper"
-                          >
-                            <sup
-                              class="ant-scroll-number ant-badge-count"
-                              data-show="true"
-                              style="background-color: rgb(24, 144, 255); margin-left: 8px; margin-right: -8px;"
-                              title="1"
+                              <svg
+                                aria-hidden="true"
+                                class=""
+                                data-icon="filter"
+                                fill="currentColor"
+                                focusable="false"
+                                height="1em"
+                                viewBox="64 64 896 896"
+                                width="1em"
+                              >
+                                <path
+                                  d="M880.1 154H143.9c-24.5 0-39.8 26.7-27.5 48L349 597.4V838c0 17.7 14.2 32 31.8 32h262.4c17.6 0 31.8-14.3 31.8-32V597.4L907.7 202c12.2-21.3-3.1-48-27.6-48zM603.4 798H420.6V642h182.9v156zm9.6-236.6l-9.5 16.6h-183l-9.5-16.6L212.7 226h598.6L613 561.4z"
+                                />
+                              </svg>
+                            </span>
+                            <span>
+                              Filters
+                            </span>
+                            <span
+                              class="ant-badge ant-badge-not-a-wrapper"
                             >
-                              <span
-                                class="ant-scroll-number-only"
-                                style="transition: none;"
+                              <sup
+                                class="ant-scroll-number ant-badge-count"
+                                data-show="true"
+                                style="background-color: rgb(24, 144, 255); margin-left: 8px; margin-right: -8px;"
+                                title="1"
                               >
                                 <span
-                                  class="ant-scroll-number-only-unit current"
+                                  class="ant-scroll-number-only"
+                                  style="transition: none;"
                                 >
-                                  1
+                                  <span
+                                    class="ant-scroll-number-only-unit current"
+                                  >
+                                    1
+                                  </span>
                                 </span>
-                              </span>
-                            </sup>
-                          </span>
-                        </button>
+                              </sup>
+                            </span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                     <div
@@ -281,19 +288,13 @@ exports[`PermitConditionSearch Integration Tests shows and applies filters 1`] =
                         </div>
                       </div>
                     </div>
-                    <div
-                      class="ant-divider ant-divider-horizontal"
-                      role="separator"
-                      style="margin: 12px 0px 0px;"
-                    />
                   </div>
                   <div
                     class="ant-col ant-col-24"
                     style="padding-top: 12px; padding-bottom: 12px;"
                   >
                     <div
-                      class="ant-list ant-list-vertical ant-list-split permit-search__results-list"
-                      style="background: rgb(255, 255, 255); border-radius: 8px;"
+                      class="ant-list ant-list-vertical ant-list-split permit-search__results-list search-results__list"
                     >
                       <div
                         class="ant-spin-nested-loading"
@@ -486,7 +487,7 @@ exports[`PermitConditionSearch Integration Tests shows and applies filters 1`] =
                 </div>
               </div>
               <div
-                class="ant-col ant-col-8"
+                class="ant-col ant-col-xs-24 ant-col-lg-8"
                 style="padding-left: 8px; padding-right: 8px;"
               >
                 <div

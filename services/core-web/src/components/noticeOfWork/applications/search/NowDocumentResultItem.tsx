@@ -35,8 +35,7 @@ const FilterTag = ({
 );
 
 // Scores from Azure hybrid search sit in roughly the 1–4 range.
-const normalizeScore = (score: number) =>
-  Math.min(Math.round(((score - 1) / 3) * 100), 100);
+const normalizeScore = (score: number) => Math.min(Math.round(((score - 1) / 3) * 100), 100);
 
 const displayFormat = (text: string) =>
   text
@@ -98,9 +97,7 @@ const NowDocumentResultItem: React.FC<NowDocumentResultItemProps> = ({
   // Azure Search returns highlighted fragments with the matched term wrapped in **...**
   // (configured via highlight_pre_tag / highlight_post_tag on the document store).
   // Join multiple fragments with an ellipsis so the reader gets a readable snippet.
-  const highlightSnippet = highlights?.content?.length
-    ? highlights.content.join(" … ")
-    : null;
+  const highlightSnippet = highlights?.content?.length ? highlights.content.join(" … ") : null;
 
   const isPermitPackage = document_type?.toLowerCase().includes("permit");
   const hasArtifactImage = Boolean(artifact_presigned_url);
@@ -110,22 +107,25 @@ const NowDocumentResultItem: React.FC<NowDocumentResultItemProps> = ({
   const hasArtifactCaption = Boolean(artifact_caption);
 
   const formattedDate = submitted_date ? dayjs(submitted_date).format("MMM D, YYYY") : null;
-  const hasBoundingBox = artifact_bounding_box_left && artifact_bounding_box_top && artifact_bounding_box_right && artifact_bounding_box_bottom;
+  const hasBoundingBox =
+    artifact_bounding_box_left &&
+    artifact_bounding_box_top &&
+    artifact_bounding_box_right &&
+    artifact_bounding_box_bottom;
   const pageNumber = artifact_page_number || artifact_page_number === 0 ? artifact_page_number : 0;
-  const documentViewerLocation =
-    hasBoundingBox
-      ? {
+  const documentViewerLocation = hasBoundingBox
+    ? {
         pageNumber: pageNumber,
         boundingBox: hasBoundingBox
           ? {
-            left: artifact_bounding_box_left,
-            top: artifact_bounding_box_top,
-            right: artifact_bounding_box_right,
-            bottom: artifact_bounding_box_bottom,
-          }
+              left: artifact_bounding_box_left,
+              top: artifact_bounding_box_top,
+              right: artifact_bounding_box_right,
+              bottom: artifact_bounding_box_bottom,
+            }
           : undefined,
       }
-      : null;
+    : null;
 
   const matchPercent = useMemo(() => normalizeScore(score), [score]);
   const [isTableExpanded, setIsTableExpanded] = useState(false);
@@ -241,7 +241,9 @@ const NowDocumentResultItem: React.FC<NowDocumentResultItemProps> = ({
                   color="purple"
                   className="permit-search__artifact-tag"
                   label={displayFormat(artifact_category)}
-                  onClick={onFilterClick && (() => onFilterClick("artifact_category", artifact_category))}
+                  onClick={
+                    onFilterClick && (() => onFilterClick("artifact_category", artifact_category))
+                  }
                 />
               )}
               {typeof artifact_page_number === "number" && (
@@ -255,9 +257,7 @@ const NowDocumentResultItem: React.FC<NowDocumentResultItemProps> = ({
                   }
                 />
               )}
-              {isPermitPackage && (
-                <Tag color="gold">Permit Package</Tag>
-              )}
+              {isPermitPackage && <Tag color="gold">Permit Package</Tag>}
               {isArchived && <Tag>Archived</Tag>}
             </Space>
           </Col>

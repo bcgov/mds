@@ -8,7 +8,7 @@ describe('PermitConditionSearch Integration Tests', () => {
 
     it('shows splash screen initially', () => {
         render(<ReduxWrapper><PermitConditionSearch /></ReduxWrapper>);
-        expect(screen.getByText('Search Permit Conditions')).toBeInTheDocument();
+        expect(screen.getByText('Permit Condition Search')).toBeInTheDocument();
         expect(screen.getByText('Try these example searches')).toBeInTheDocument();
     });
 

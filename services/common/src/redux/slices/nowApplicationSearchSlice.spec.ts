@@ -201,7 +201,11 @@ describe('async actions', () => {
         expect(selectNowIndexing(store.getState())).toBe(true);
 
         await promise;
-        expect(mockPost).toHaveBeenCalled();
+        expect(mockPost).toHaveBeenCalledWith(
+            expect.stringContaining('/now-applications/test-guid/document-search/index'),
+            {},
+            expect.anything()
+        );
         expect(selectNowIndexing(store.getState())).toBe(false);
     });
 
@@ -231,7 +235,10 @@ describe('async actions', () => {
         expect(selectNowIndexerStatusLoading(store.getState())).toBe(true);
 
         await promise;
-        expect(mockGet).toHaveBeenCalled();
+        expect(mockGet).toHaveBeenCalledWith(
+            expect.stringContaining('/now-applications/test-guid/document-search/index/status'),
+            expect.anything()
+        );
         expect(selectNowIndexerStatusLoading(store.getState())).toBe(false);
         expect(selectNowIndexerStatus(store.getState())).toEqual(mockStatus);
     });
