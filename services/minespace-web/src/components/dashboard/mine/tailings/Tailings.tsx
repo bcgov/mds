@@ -1,24 +1,16 @@
 import React, { FC, useContext, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Row, Col, Typography, Button } from "antd";
-import { openModal, closeModal } from "@mds/common/redux/actions/modalActions";
-import {
-  fetchTsfsByMineGuid,
-  getTsfsByMineGuid,
-  updateTailingsStorageFacility,
-} from "@mds/common/redux/slices/tailingsSlice";
+import { fetchTsfsByMineGuid, getTsfsByMineGuid } from "@mds/common/redux/slices/tailingsSlice";
 import PlusCircleFilled from "@ant-design/icons/PlusCircleFilled";
 import { useHistory } from "react-router-dom";
 import { resetForm } from "@common/utils/helpers";
-import { modalConfig } from "@/components/modalContent/config";
 import { EDIT_TAILINGS_STORAGE_FACILITY, ADD_TAILINGS_STORAGE_FACILITY } from "@/constants/routes";
 import { FORM } from "@mds/common/constants/forms";
 import TailingsTable from "./TailingsTable";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import { SidebarContext } from "@mds/common/components/common/SidebarWrapper";
 import { getUserAccessData } from "@mds/common/redux/selectors/authenticationSelectors";
 import { IMine } from "@mds/common/interfaces/mine.interface";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { USER_ROLES } from "@mds/common/constants/environment";
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 import { fetchPartyRelationships } from "@mds/common/redux/slices/partiesSlice";
@@ -29,8 +21,6 @@ export const Tailings: FC = () => {
   const { mine } = useContext<{ mine: IMine }>(SidebarContext);
   const dispatch = useAppDispatch();
   const history = useHistory();
-  const { isFeatureEnabled } = useFeatureFlag();
-  const tsfV2Enabled = isFeatureEnabled(Feature.TSF_V2);
   const userRoles = useSelector(getUserAccessData);
   const canEditTSF = userRoles?.some(
     (r) => r === USER_ROLES.role_minespace_proponent || r === USER_ROLES.role_edit_tsf
@@ -47,10 +37,6 @@ export const Tailings: FC = () => {
       ]).then(() => setIsLoaded(true));
     }
   }, []);
-
-  const handleEditTailings = (values) => {
-    return dispatch(updateTailingsStorageFacility(values)).then(() => dispatch(closeModal()));
-  };
 
   const navigateToEditTailings = async (event, mineTSF, isEditMode) => {
     event.preventDefault();
@@ -72,24 +58,10 @@ export const Tailings: FC = () => {
     history.push(url);
   };
 
-  const openEditTailingsModal = (event, onSubmit, record) => {
-    event.preventDefault();
-    dispatch(
-      openModal({
-        props: {
-          initialValues: record,
-          onSubmit,
-          title: `Edit ${record.mine_tailings_storage_facility_name}`,
-        },
-        content: modalConfig.ADD_TAILINGS,
-      })
-    );
-  };
-
   return (
     <Row>
       <Col span={24}>
-        <Row justify={tsfV2Enabled ? "space-between" : "start"}>
+        <Row justify="space-between">
           <Col>
             <Title level={1}>Tailings Storage Facilities</Title>
             <Paragraph>
@@ -101,7 +73,7 @@ export const Tailings: FC = () => {
             </Paragraph>
             <br />
           </Col>
-          {tsfV2Enabled && canEditTSF && (
+          {canEditTSF && (
             <Col>
               <Button
                 type="primary"
@@ -120,8 +92,6 @@ export const Tailings: FC = () => {
               isLoaded={isLoaded}
               editTailings={navigateToEditTailings}
               tailings={tailings}
-              openEditTailingsModal={openEditTailingsModal}
-              handleEditTailings={handleEditTailings}
               canEditTSF={canEditTSF}
             />
           </Col>

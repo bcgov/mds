@@ -1,7 +1,7 @@
 import React, { FC } from "react";
 import { useHistory, useParams } from "react-router-dom";
 import { EditOutlined, EyeOutlined } from "@ant-design/icons";
-import { Button, Typography } from "antd";
+import { Typography } from "antd";
 import {
   CONSEQUENCE_CLASSIFICATION_CODE_HASH,
   DAM_OPERATING_STATUS_HASH,
@@ -14,9 +14,6 @@ import {
 } from "@mds/common/redux/selectors/staticContentSelectors";
 import { storeDam } from "@mds/common/redux/slices/damSlice";
 import CoreTable from "@mds/common/components/common/CoreTable";
-import { EDIT_OUTLINE_VIOLET } from "@/constants/assets";
-import AuthorizationWrapper from "@/components/common/wrappers/AuthorizationWrapper";
-import * as Permission from "@/constants/permissions";
 import { EDIT_DAM, MINE_TAILINGS_DETAILS } from "@/constants/routes";
 import { IDam, ITailingsStorageFacility } from "@mds/common/interfaces";
 import { ColumnsType } from "antd/lib/table";
@@ -30,13 +27,6 @@ import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 interface MineTailingsTableProps {
   tailings: ITailingsStorageFacility[];
   isLoaded: boolean;
-  openEditTailingsModal: (
-    tailings,
-    handleEditTailings: (event, tailings: ITailingsStorageFacility) => void,
-    record
-  ) => void;
-  handleEditTailings: (event, tailings: ITailingsStorageFacility) => void;
-  tsfV2Enabled: boolean;
   canEditTSF: boolean;
 }
 
@@ -46,13 +36,7 @@ const MineTailingsTable: FC<MineTailingsTableProps> = (props) => {
   const history = useHistory();
   const TSFOperatingStatusCodeHash = useAppSelector(getTSFOperatingStatusCodeOptionsHash);
   const itrmExemptionStatusCodeHash = useAppSelector(getITRBExemptionStatusCodeOptionsHash);
-  const {
-    openEditTailingsModal,
-    handleEditTailings,
-    tailings,
-    tsfV2Enabled,
-    canEditTSF,
-  } = props;
+  const { tailings, canEditTSF } = props;
 
   const transformRowData = (items: ITailingsStorageFacility[]) => {
     return items?.map((tailing) => {
@@ -75,29 +59,6 @@ const MineTailingsTable: FC<MineTailingsTableProps> = (props) => {
       canEditDam
     );
     history.push(url);
-  };
-
-  const renderOldTSFActions = () => {
-    return {
-      key: "actions",
-      fixed: "right",
-      render: (record) => {
-        return (
-          <div>
-            <AuthorizationWrapper permission={Permission.EDIT_TSF}>
-              <Button
-                type="primary"
-                size="small"
-                ghost
-                onClick={(event) => openEditTailingsModal(event, handleEditTailings, record)}
-              >
-                <img src={EDIT_OUTLINE_VIOLET} alt="Edit TSF" />
-              </Button>
-            </AuthorizationWrapper>
-          </div>
-        );
-      },
-    };
   };
 
   const newTSFActions = [
@@ -221,7 +182,7 @@ const MineTailingsTable: FC<MineTailingsTableProps> = (props) => {
       dataIndex: "longitude",
       render: (text) => <div title="Longitude">{text ?? EMPTY_FIELD}</div>,
     },
-    ...(tsfV2Enabled ? [renderActionsColumn({ actions: newTSFActions })] : [renderOldTSFActions()]),
+    renderActionsColumn({ actions: newTSFActions }),
   ];
 
   const damColumns = [
@@ -242,17 +203,13 @@ const MineTailingsTable: FC<MineTailingsTableProps> = (props) => {
       columns={columns as ColumnsType<ITailingsStorageFacility>}
       rowKey="mine_tailings_storage_facility_guid"
       classPrefix="tailings"
-      expandProps={
-        !tsfV2Enabled
-          ? null
-          : {
-            rowKey: "dam_guid",
-            rowExpandable: (record: any) => record.dams?.length > 0,
-            recordDescription: "associated dams",
-            getDataSource: (record: any) => record.dams,
-            subTableColumns: damColumns,
-          }
-      }
+      expandProps={{
+        rowKey: "dam_guid",
+        rowExpandable: (record: any) => record.dams?.length > 0,
+        recordDescription: "associated dams",
+        getDataSource: (record: any) => record.dams,
+        subTableColumns: damColumns,
+      }}
     />
   );
 };

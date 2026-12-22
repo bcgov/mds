@@ -8,7 +8,6 @@ from app.extensions import api, db
 from app.api.utils.access_decorators import requires_role_view_all, requires_any_of, \
     MINESPACE_PROPONENT, EDIT_TSF
 from app.api.utils.resources_mixins import UserMixin
-from app.api.utils.feature_flag import Feature, is_feature_enabled
 
 from app.api.mines.mine.models.mine import Mine
 from app.api.mines.tailings.models.tailings import MineTailingsStorageFacility, StorageLocation, TailingsStorageFacilityType, FacilityType
@@ -19,8 +18,6 @@ from app.api.mines.response_models import MINE_TSF_DETAIL_MODEL, MINE_TSF_MODEL
 
 
 class MineTailingsStorageFacilityListResource(Resource, UserMixin):
-    tsf_v2 = is_feature_enabled(Feature.TSF_V2)
-
     parser = reqparse.RequestParser()
     parser.add_argument(
         'mine_tailings_storage_facility_name',
@@ -33,31 +30,31 @@ class MineTailingsStorageFacilityListResource(Resource, UserMixin):
         type=lambda x: Decimal(x) if x else None,
         help='Longitude point for the mine.',
         location='json',
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'latitude',
         type=lambda x: Decimal(x) if x else None,
         help='Latitude point for the mine.',
         location='json',
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'consequence_classification_status_code',
         type=str,
         trim=True,
         help='Risk Severity Classification',
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'tsf_operating_status_code',
         type=str,
         trim=True,
         help='Operating Status of the storage facility',
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'itrb_exemption_status_code',
         type=str,
         trim=True,
         help='Independent Tailings Review Board Member',
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'eor_party_guid',
         type=str,
@@ -77,7 +74,7 @@ class MineTailingsStorageFacilityListResource(Resource, UserMixin):
         location='json',
         choices=list(StorageLocation),
         store_missing=False,
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'facility_type',
         type=FacilityType,
@@ -85,7 +82,7 @@ class MineTailingsStorageFacilityListResource(Resource, UserMixin):
         location='json',
         choices=list(FacilityType),
         store_missing=False,
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'tailings_storage_facility_type',
         type=TailingsStorageFacilityType,
@@ -93,14 +90,14 @@ class MineTailingsStorageFacilityListResource(Resource, UserMixin):
         location='json',
         choices=list(TailingsStorageFacilityType),
         store_missing=False,
-        required=tsf_v2)
+        required=True)
     parser.add_argument(
         'mines_act_permit_no',
         type=str,
         help='Mines Act Permit Number',
         location='json',
         store_missing=False,
-        required=tsf_v2)
+        required=True)
 
     @api.doc(description='Gets the tailing storage facilites for the given mine')
     @api.marshal_with(

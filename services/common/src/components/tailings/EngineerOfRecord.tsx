@@ -22,8 +22,6 @@ import ContactDetails from "./ContactDetails";
 import { MinePartyAppointmentTypeCodeEnum } from "@mds/common/constants/enums";
 import { ActionMenuButton } from "../common/ActionMenu";
 import EditTsfAppointmentForm, { AppointmentEditAction } from "./EditTsfAppointmentForm";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils";
 import { getIsCore } from "@mds/common/redux/reducers/authenticationReducer";
 
 const { Paragraph } = Typography;
@@ -40,8 +38,6 @@ export const EngineerOfRecord: FC<EngineerOfRecordProps> = (props) => {
 
   const isCore = useAppSelector(getIsCore);
   const dispatch = useAppDispatch();
-  const { isFeatureEnabled } = useFeatureFlag();
-  const canTerminateAppts = isFeatureEnabled(Feature.TSF_TERMINATE_APPTS);
 
   const { addContactModalConfig } = useContext(TailingsContext);
   const tsfFormName = FORM.ADD_TAILINGS_STORAGE_FACILITY;
@@ -128,7 +124,7 @@ export const EngineerOfRecord: FC<EngineerOfRecordProps> = (props) => {
       label: "Assign New Engineer of Record",
       clickFunction: openCreateEORModal
     },
-    (formValues?.engineer_of_record && canTerminateAppts) && {
+    formValues?.engineer_of_record && {
       key: "terminate",
       label: "Terminate Current Engineer of Record",
       clickFunction: openEditEORModal

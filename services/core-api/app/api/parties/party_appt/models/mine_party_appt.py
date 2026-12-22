@@ -12,7 +12,6 @@ from app.extensions import db, cache
 from app.api.utils.models_mixins import SoftDeleteMixin, AuditMixin, DraftMixin, Base
 from app.api.constants import PERMIT_LINKED_CONTACT_TYPES, TSF_ALLOWED_CONTACT_TYPES, TIMEOUT_24_HOURS
 from app.api.mines.reports.models.mine_report_definition import MineReportDefinition
-from app.api.utils.feature_flag import Feature, is_feature_enabled
 from app.api.mines.reports.models.mine_report import MineReport
 
 from app.api.services.email_service import EmailService
@@ -504,9 +503,6 @@ class MinePartyAppointment(SoftDeleteMixin, AuditMixin, DraftMixin, Base):
         return mpa
 
     def request_termination_report_if_required(self, trigger_with_pending_assignment=False):
-        if not is_feature_enabled(Feature.TSF_TERMINATE_APPTS):
-            return
-
         mine_report_definition = None
         required_reports = {
             'EOR': ['10', '4', '1', '3'],

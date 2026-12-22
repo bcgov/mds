@@ -150,18 +150,12 @@ const Routes = () => (
       <Route
         path={routes.ADD_TAILINGS_STORAGE_FACILITY.route}
         component={ColumnWrapper()(
-          FeatureFlagGuard(Feature.TSF_V2)(
-            AuthenticationGuard()(routes.ADD_TAILINGS_STORAGE_FACILITY.component)
-          )
+          AuthenticationGuard()(routes.ADD_TAILINGS_STORAGE_FACILITY.component)
         )}
       />
       <Route
         path={routes.TAILINGS_SUBMIT_SUCCESS.route}
-        component={ColumnWrapper()(
-          FeatureFlagGuard(Feature.TSF_V2)(
-            AuthenticationGuard()(routes.TAILINGS_SUBMIT_SUCCESS.component)
-          )
-        )}
+        component={ColumnWrapper()(AuthenticationGuard()(routes.TAILINGS_SUBMIT_SUCCESS.component))}
       />
       <Route
         path={routes.EDIT_TAILINGS_STORAGE_FACILITY.route}
@@ -171,15 +165,11 @@ const Routes = () => (
       />
       <Route
         path={routes.ADD_DAM.route}
-        component={ColumnWrapper()(
-          FeatureFlagGuard(Feature.TSF_V2)(AuthenticationGuard()(routes.ADD_DAM.component))
-        )}
+        component={ColumnWrapper()(AuthenticationGuard()(routes.ADD_DAM.component))}
       />
       <Route
         path={routes.EDIT_DAM.route}
-        component={ColumnWrapper()(
-          FeatureFlagGuard(Feature.TSF_V2)(AuthenticationGuard()(routes.EDIT_DAM.component))
-        )}
+        component={ColumnWrapper()(AuthenticationGuard()(routes.EDIT_DAM.component))}
       />
       <Route
         path={routes.ADD_MINE_INCIDENT.route}
