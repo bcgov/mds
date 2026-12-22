@@ -30,8 +30,6 @@ import DocumentCompression from "@mds/common/components/documents/DocumentCompre
 import { MineDocument } from "@mds/common/models/documents/document";
 import { getMineReportDefinitionHash } from "@mds/common/redux/slices/complianceReportsSlice";
 import { PresetStatusColorType } from "antd/lib/_util/colors";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 
 interface MineReportTableProps {
   mineReports: IMineReport[];
@@ -64,8 +62,6 @@ export const MineReportTable: FC<MineReportTableProps> = ({
   const mineReportCategoryOptionsHash = useSelector(getMineReportCategoryOptionsHash);
   const mineReportStatusOptionsHash = useSelector(getMineReportStatusOptionsHash);
   const mineReportDefinitionHash = useSelector(getMineReportDefinitionHash);
-  const { isFeatureEnabled } = useFeatureFlag();
-  const showOverdueLabel = isFeatureEnabled(Feature.REPORT_MANAGEMENT_V2);
 
   const hideColumn = (condition) => (condition ? "column-hide" : "");
 
@@ -166,7 +162,7 @@ export const MineReportTable: FC<MineReportTableProps> = ({
       sorter: isDashboardView || nullableStringSorter("mine_report_status"),
       render: (text, record) => (
         <div title="Status">
-          {record?.report?.is_overdue && showOverdueLabel ? (
+          {record?.report?.is_overdue ? (
             <Badge status="error" text="Overdue" />
           ) : (
             <Badge

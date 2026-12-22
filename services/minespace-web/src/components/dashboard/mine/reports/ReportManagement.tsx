@@ -20,7 +20,6 @@ import ResponsivePagination from "@mds/common/components/common/ResponsivePagina
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 import { getMineReportStatsByMineGuid } from "@mds/common/redux/slices/mineReportStatsSlice";
 import { fetchMineReports } from "@mds/common/redux/slices/reportSlice";
-import { Feature, isFeatureEnabled } from "@mds/common/utils";
 import ReportFilterForm from "@mds/common/components/reports/ReportFilterForm";
 import { MineReportParams } from "@mds/common/interfaces/reports";
 import { getMineReportDefinitionOptions } from "@mds/common/redux/slices/complianceReportsSlice";
@@ -62,7 +61,6 @@ const ReportManagement: FC = () => {
   const mineReports: IMineReport[] = useAppSelector(getMineReports);
   const pageData = useAppSelector(getReportsPageData);
   const stats = useAppSelector(getMineReportStatsByMineGuid(mine.mine_guid));
-  const showPendingReports = isFeatureEnabled(Feature.REPORT_MANAGEMENT_V2);
   const [stateParams, setStateParams] = useState<MineReportParams>(defaultParams);
   const mine_reports_type = [
     Strings.MINE_REPORTS_TYPE.codeRequiredReports,
@@ -246,22 +244,18 @@ const ReportManagement: FC = () => {
                 </div>
               ),
             },
-            ...(showPendingReports
-              ? [
-                  {
-                    key: "upcoming_reports",
-                    label: (
-                      <Row gutter={8}>
-                        <Col>Upcoming Reports</Col>
-                        <Col>
-                          <Badge count={upcomingReportsCount} />
-                        </Col>
-                      </Row>
-                    ),
-                    children: <UpcomingReports mineGuid={mine.mine_guid} openReport={openReport} />,
-                  },
-                ]
-              : []),
+            {
+              key: "upcoming_reports",
+              label: (
+                <Row gutter={8}>
+                  <Col>Upcoming Reports</Col>
+                  <Col>
+                    <Badge count={upcomingReportsCount} />
+                  </Col>
+                </Row>
+              ),
+              children: <UpcomingReports mineGuid={mine.mine_guid} openReport={openReport} />,
+            },
           ]}
         />
       </Col>

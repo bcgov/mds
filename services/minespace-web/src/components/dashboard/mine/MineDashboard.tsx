@@ -28,7 +28,6 @@ const MineDashboard: FC = () => {
   const [mineNotFound, setMineNotFound] = useState(false);
   const { isFeatureEnabled } = useFeatureFlag();
   const showApplications = mine?.major_mine_ind || isFeatureEnabled(Feature.MINESPACE_NOW_STATUS);
-  const showReportStats = isFeatureEnabled(Feature.REPORT_MANAGEMENT_V2);
 
   const loadData = async (mine_guid) => {
     return Promise.all([
@@ -64,10 +63,10 @@ const MineDashboard: FC = () => {
   const reportsBadgeCount = Number(overdueReports) + Number(dueNext90);
 
   useEffect(() => {
-    if (mine?.mine_guid && showReportStats) {
+    if (mine?.mine_guid) {
       dispatch(fetchMineReportStats(mine.mine_guid));
     }
-  }, [mine?.mine_guid, showReportStats]);
+  }, [mine?.mine_guid]);
 
   const dynamicRoute = (key: string) => {
     return MINE_DASHBOARD.dynamicRoute(mine?.mine_guid, key, "");
