@@ -192,6 +192,18 @@ class ObjectStoreStorageService():
                 return False
             raise Exception(f'Failed to check if the file exists: {e}')
 
+    def list_objects(self, prefix):
+        """Yields the key, size, ETag and last-modified time of every object under the prefix."""
+        paginator = self._client.get_paginator('list_objects_v2')
+        for page in paginator.paginate(Bucket=Config.OBJECT_STORE_BUCKET, Prefix=prefix):
+            for item in page.get('Contents', []):
+                yield {
+                    'key': item['Key'],
+                    'size': item['Size'],
+                    'etag': item.get('ETag', '').strip('"'),
+                    'last_modified': item['LastModified'],
+                }
+
     # Returns the ETag of an object
     def s3_etag(self, key):
         try:

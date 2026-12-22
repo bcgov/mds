@@ -308,6 +308,22 @@ class DocumentManagerService():
         return resp.json()
 
     @classmethod
+    def register_mms_archive(cls, mine_no):
+        """Registers a mine's archived MMS files in Document Manager and returns them.
+
+        Runs without a user (Celery), so it authenticates with client credentials."""
+        from app.api.search.search.permits_oauth_client import PermitsOAuthClient
+
+        resp = PermitsOAuthClient().session.post(
+            url=f'{Config.DOCUMENT_MANAGER_URL}/archive/mines/{mine_no}/documents',
+            timeout=120,
+        )
+        if resp.status_code != 200:
+            raise Exception(
+                f'Failed to register MMS archive documents. {resp.status_code}: {resp.text}')
+        return resp.json()['documents']
+
+    @classmethod
     def get_document(cls, request, document_manager_guid):
         resp = requests.get(
             url=f'{cls.document_manager_document_resource_url}/{document_manager_guid}',
@@ -412,7 +428,7 @@ class DocumentManagerService():
 
         resp = requests.get(
             url=f'{Config.DOCUMENT_MANAGER_URL}/documents?token={token}',
-            headers=headers if headers else flask_request.headers,
+            headers=headers if headers is not None else flask_request.headers,
             stream=True
         )
         

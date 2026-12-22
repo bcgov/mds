@@ -115,6 +115,7 @@ class Config(object):
     OBJECT_STORE_ACCESS_KEY = os.environ.get('OBJECT_STORE_ACCESS_KEY', '')
     OBJECT_STORE_BUCKET = os.environ.get('OBJECT_STORE_BUCKET', '')
     S3_PREFIX = os.environ.get('S3_PREFIX', 'mds-files-local/')
+    MMS_ARCHIVE_PREFIX = os.environ.get('MMS_ARCHIVE_PREFIX', 'mms-archive/')
 
     CORE_API_URL = os.environ.get('CORE_API_URL', 'http://mds_backend:5000')
 
