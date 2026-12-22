@@ -1,0 +1,48 @@
+index: permit_amendments
+records:
+  - source_type: permit_amendment
+    type_label: Permit amendment
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ doc.permit_amendment_id }}"
+    guid: "{{ doc.permit_amendment_guid }}"
+    source_label: "{% if doc.permit.permit_no %}Permit {{ doc.permit.permit_no }}{% else %}Permit amendment{% endif %} {{ doc.issue_date }}"
+    deleted: doc.deleted_ind or doc.permit.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+      - Permit: "{{ doc.permit.permit_no }}"
+    fields:
+      - Permit status: "{{ doc.permit.status.description }}"
+      - Status: "{{ doc.status.description or doc.permit_amendment_status_code }}"
+      - Type: "{{ doc.amendment_type.description or doc.permit_amendment_type_code }}"
+      - Received date: "{{ doc.received_date }}"
+      - Issue date: "{{ doc.issue_date }}"
+      - Authorization end date: "{{ doc.authorization_end_date }}"
+      - Issuing inspector: "{{ doc.issuing_inspector_title }}"
+      - Regional office: "{{ doc.regional_office }}"
+      - Description: "{{ doc.description }}"
+      - Security received: "{{ doc.security_received_date }}"
+      - Security not required: "{{ doc.security_not_required }}"
+      - Security not required reason: "{{ doc.security_not_required_reason }}"
+      - Assessed liability adjustment: "{{ doc.liability_adjustment | money }}"
+      - Preamble: "{{ doc.preamble_text }}"
+
+  - source_type: permit_condition
+    type_label: Permit condition
+    for_each: doc.conditions | as_list
+    vars:
+      - c: condition_view(item, doc.conditions)
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ item.permit_condition_id }}"
+    guid: "{{ item.permit_condition_guid }}"
+    source_label: "Permit{% if doc.permit.permit_no %} {{ doc.permit.permit_no }}{% endif %} condition {{ c.path or c.category }}"
+    deleted: c.deleted or doc.deleted_ind or doc.permit.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+      - Permit: "{{ doc.permit.permit_no }}"
+    fields:
+      - Amendment issue date: "{{ doc.issue_date }}"
+      - Category: "{{ c.category }}"
+      - Status: "{{ c.status }}"
+      - Condition path: "{{ c.path }}"
+      - Display order: "{{ c.display_order }}"
+      - Condition: "{{ c.text }}"

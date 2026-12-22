@@ -17,6 +17,7 @@ from app.pipelines.document_search.artifact_region_image import (
 )
 from app.pipelines.document_search.indexing import (
     delete_document_chunks,
+    delete_record_chunks,
     embed_chunks,
     extract_and_chunk_file,
     push_to_index,
@@ -67,7 +68,7 @@ def test_embed_chunks_reports_batch_usage_by_item():
     chunks = [
         {"content": "first", "source_type": "mine_document", "document_manager_guid": "doc1"},
         {"content": "second", "source_type": "mine_document", "document_manager_guid": "doc1"},
-        {"content": "third", "source_type": "permit", "document_manager_guid": "doc2"},
+        {"content": "third", "source_type": "permit", "record_id": "record1"},
     ]
     responses = []
     for token_count, result_count in ((12, 2), (4, 1)):
@@ -89,7 +90,7 @@ def test_embed_chunks_reports_batch_usage_by_item():
 
     assert usage_records == [
         ("mine_document", "mine_document:doc1", 12),
-        ("permit", "permit:doc2", 4),
+        ("permit", "permit:record:record1", 4),
     ]
 
 
@@ -124,6 +125,27 @@ def test_push_to_index(mock_search_client):
     mock_search_client.upload_documents.assert_called_once_with(documents=chunks)
     mock_progress.assert_called()
 
+
+def test_delete_record_chunks_scopes_by_mine_source_and_record(mock_search_client):
+    mock_search_client.search.return_value = [{"id": "record-chunk"}]
+    mock_search_client.delete_documents.return_value = [
+        MagicMock(succeeded=True)
+    ]
+
+    deleted = delete_record_chunks(
+        mock_search_client,
+        "mine-guid",
+        "permit",
+        "record-42",
+    )
+
+    assert deleted == 1
+    assert mock_search_client.search.call_args.kwargs["filter"] == (
+        "mine_guid eq 'mine-guid' and source_type eq 'permit' and record_id eq 'record-42'"
+    )
+    mock_search_client.delete_documents.assert_called_once_with(
+        documents=[{"id": "record-chunk"}]
+    )
 
 def test_extract_and_chunk_file():
     tmp_path = "/tmp/test.pdf"

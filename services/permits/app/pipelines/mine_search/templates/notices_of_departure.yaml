@@ -1,0 +1,18 @@
+index: notices_of_departure
+records:
+  - source_type: notice_of_departure
+    type_label: Notice of departure
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ doc.nod_guid }}"
+    source_label: "{{ doc.nod_no }} {{ doc.nod_title }}"
+    deleted: doc.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+    fields:
+      - Notice number: "{{ doc.nod_no }}"
+      - Title: "{{ doc.nod_title }}"
+      - Description: "{{ doc.nod_description }}"
+      - Type: "{{ doc.nod_type }}"
+      - Status: "{{ doc.nod_status }}"
+      - Submitted: "{{ doc.submission_timestamp }}"
+      - Permit number: "{{ doc.permit.permit_no }}"

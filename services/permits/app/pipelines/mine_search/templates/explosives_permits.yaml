@@ -1,0 +1,19 @@
+index: explosives_permits
+records:
+  - source_type: explosives_permit
+    type_label: Explosives permit
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ doc.explosives_permit_id }}"
+    guid: "{{ doc.explosives_permit_guid }}"
+    source_label: "{% if doc.permit_number %}Explosives permit {{ doc.permit_number }}{% endif %}"
+    deleted: doc.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+    fields:
+      - Permit number: "{{ doc.permit_number }}"
+      - Application number: "{{ doc.application_number }}"
+      - Application status: "{{ doc.application_status }}"
+      - Description: "{{ doc.description }}"
+      - Closed: "{{ doc.is_closed }}"
+      - Issue date: "{{ doc.issue_date }}"
+      - Expiry date: "{{ doc.expiry_date }}"

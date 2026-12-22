@@ -18,13 +18,14 @@ class OpenIdConnectMiddleware(BaseHTTPMiddleware):
                 status_code=401,
                 content={"detail": "Not authenticated"},
             )
-        is_valid, err = validate_oidc_token(authorization)
+        is_valid, claims_or_error = validate_oidc_token(authorization)
 
         if not is_valid:
             return JSONResponse(
                 status_code=401,
-                content={"detail": err},
+                content={"detail": claims_or_error},
             )
 
+        request.state.oidc_claims = claims_or_error
         response = await call_next(request)
         return response

@@ -1,0 +1,25 @@
+index: mine_permits
+records:
+  - source_type: permit
+    type_label: Permit
+    for_each: doc.mine_guids | as_list
+    mine_guid: "{{ item.mine_guid }}"
+    id: "{{ doc.permit_id }}"
+    guid: "{{ doc.permit_guid }}"
+    source_label: "{% if doc.permit_no %}Permit {{ doc.permit_no }}{% endif %}"
+    deleted: doc.deleted_ind
+    breadcrumb:
+      - Mine: "{{ item | mine_label }}"
+    fields:
+      - Permit number: "{{ doc.permit_no }}"
+      - Permit status: "{{ doc.status.description or doc.permit_status_code }}"
+      - Status changed: "{{ doc.status_changed_timestamp }}"
+      - Permittee: "{{ doc.appointments | permittee }}"
+      - Exploration permit: "{{ doc.is_exploration }}"
+      - Tenure: "{{ doc.site_properties | site_property('tenure') }}"
+      - Disturbance: "{{ doc.site_properties | site_property('disturbance') }}"
+      - Commodity: "{{ doc.site_properties | site_property('commodity') }}"
+      - Active security: "{{ doc.bonds | active_security }}"
+      - Fee exemption status: "{{ doc.exemption_fee_status.description }}"
+      - Fee exemption note: "{{ doc.exemption_fee_status_note }}"
+      - Remaining outstanding liability: "{{ doc.remaining_static_liability | money }}"

@@ -1,0 +1,164 @@
+{
+  "explosives_permits": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "9",
+      "source_guid": "ex-guid",
+      "source_label": "Explosives permit EX-9",
+      "source_type": "explosives_permit",
+      "text": "Explosives permit\nMine: Mine A - 1234\nPermit number: EX-9\nApplication number: A-1\nApplication status: Approved\nDescription: Storage\nClosed: No\nIssue date: 2026-02-01\nExpiry date: 2027-02-01"
+    }
+  ],
+  "mine_permits": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "1",
+      "source_guid": "pg1",
+      "source_label": "Permit P-1",
+      "source_type": "permit",
+      "text": "Permit\nMine: Mine A - 1234\nPermit number: P-1\nPermit status: Closed\nStatus changed: 2026-08-17T00:00:00\nPermittee: Jo Acme Ltd\nExploration permit: No\nTenure: Coal\nDisturbance: Surface\nCommodity: Thermal coal\nActive security: $100.50\nFee exemption status: Exempt\nFee exemption note: Prior arrangement\nRemaining outstanding liability: $1,500.00"
+    },
+    {
+      "deleted": false,
+      "mine_guid": "22222222-2222-2222-2222-222222222222",
+      "record_id": "1",
+      "source_guid": "pg1",
+      "source_label": "Permit P-1",
+      "source_type": "permit",
+      "text": "Permit\nMine: Mine B - 99\nPermit number: P-1\nPermit status: Closed\nStatus changed: 2026-08-17T00:00:00\nPermittee: Jo Acme Ltd\nExploration permit: No\nTenure: Coal\nDisturbance: Surface\nCommodity: Thermal coal\nActive security: $100.50\nFee exemption status: Exempt\nFee exemption note: Prior arrangement\nRemaining outstanding liability: $1,500.00"
+    }
+  ],
+  "mine_reports": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "11",
+      "source_guid": "s1",
+      "source_label": "Annual Reconciliation 2026-09-12T08:22:25",
+      "source_type": "report_submission",
+      "text": "Report submission\nMine: Mine A - 1234\nRequired report: Annual Reconciliation\nStatus: Received\nSubmission date: 2026-09-12T08:22:25\nDue date: 2026-08-25\nReceived date: 2026-09-12\nSubmission year: 2026\nSubmitter: Tracy\nDescription: On time\nLatest submission: No"
+    },
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "5",
+      "source_guid": "r-guid",
+      "source_label": "Annual Reconciliation",
+      "source_type": "required_report",
+      "text": "Required report\nMine: Mine A - 1234\nReport: Report Name: Annual Reconciliation\nCategory code: GEC\nDue date: 2026-08-25T00:00:00\nReceived date: 2026-05-01\nSubmission year: 2026\nSubmitter: Tracy\nDescription: Annual\nRelated permit id: 1"
+    }
+  ],
+  "mines": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "11111111-1111-1111-1111-111111111111",
+      "source_guid": "11111111-1111-1111-1111-111111111111",
+      "source_label": "Mine A - 1234",
+      "source_type": "mine_summary",
+      "text": "Mine summary\nMine name: Mine A\nMine number: 1234\nRegion: SE\nStatus: Effective Date: 2026-01-01; Status Xref: Operating\nMine types: Active Ind: Yes; Mine Tenure Type Code: COL; Mine Type Details: Active Ind: Yes; Mine Commodity Code: TC\nWork periods: Work Start Date: 2026-03-01\nMajor mine: Yes\nAlias: Alias A\nLocation: North of town\nNote: Remote site."
+    }
+  ],
+  "notices_of_departure": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "nod-1",
+      "source_guid": "nod-1",
+      "source_label": "NOD-1 Road",
+      "source_type": "notice_of_departure",
+      "text": "Notice of departure\nMine: Mine A - 1234\nNotice number: NOD-1\nTitle: Road\nDescription: A road\nType: Non-substantial\nStatus: Approved\nSubmitted: 2026-04-01T10:00:00\nPermit number: P-1"
+    }
+  ],
+  "now_applications": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "now-1",
+      "source_guid": "now-1",
+      "source_label": "Notice of work NOW-1",
+      "source_type": "now_application",
+      "text": "Notice of work application\nMine: Mine A - 1234\nNotice of work number: NOW-1\nApplication type code: NOW\nStatus: Received\nNotice type code: QIM\nProperty: Prop\nLand description: Lot 1\nWork plan: Dig\nSubmitted date: 2026-03-01\nReceived date: 2026-03-02\nProposed start date: 2026-04-01\nProposed end date: 2026-09-01"
+    }
+  ],
+  "parties": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "party-1",
+      "source_guid": "party-1",
+      "source_label": "Person",
+      "source_type": "party",
+      "text": "Party\nMine: Mine A - 1234\nName: Person\nParty type code: PER\nEmail: jo@example.com\nPhone: 555\nAddresses: Address Line 1: 1 Main St; City: Victoria"
+    },
+    {
+      "deleted": false,
+      "mine_guid": "22222222-2222-2222-2222-222222222222",
+      "record_id": "party-1",
+      "source_guid": "party-1",
+      "source_label": "Person",
+      "source_type": "party",
+      "text": "Party\nName: Person\nParty type code: PER\nEmail: jo@example.com\nPhone: 555\nAddresses: Address Line 1: 1 Main St; City: Victoria"
+    }
+  ],
+  "party_appointments": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "3",
+      "source_guid": "ap-guid",
+      "source_label": "Person MMG 2026-01-01",
+      "source_type": "party_appointment",
+      "text": "Party appointment\nMine: Mine A - 1234\nParty: Person\nAppointment type code: MMG\nStart date: 2026-01-01\nStatus: Active\nAcknowledgement status: Acknowledged\nRelated permit id: 1"
+    }
+  ],
+  "permit_amendments": [
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "7",
+      "source_guid": "a-guid",
+      "source_label": "Permit P-1 2026-08-17",
+      "source_type": "permit_amendment",
+      "text": "Permit amendment\nMine: Mine A - 1234\nPermit: P-1\nPermit status: Closed\nStatus: Active\nType: Amendment\nReceived date: 2026-08-01\nIssue date: 2026-08-17\nAuthorization end date: 2026-10-28\nIssuing inspector: Inspector\nRegional office: Kamloops\nDescription: Tax magazine model say.\nSecurity received: 2026-08-20T00:00:00\nSecurity not required: No\nAssessed liability adjustment: $250.00\nPreamble: Preamble"
+    },
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "1",
+      "source_guid": "c1",
+      "source_label": "Permit P-1 condition General.1",
+      "source_type": "permit_condition",
+      "text": "Permit condition\nMine: Mine A - 1234\nPermit: P-1\nAmendment issue date: 2026-08-17\nCategory: General\nStatus: Active\nCondition path: General.1\nDisplay order: 1\nCondition: General conditions"
+    },
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "2",
+      "source_guid": "c2",
+      "source_label": "Permit P-1 condition General.1.a",
+      "source_type": "permit_condition",
+      "text": "Permit condition\nMine: Mine A - 1234\nPermit: P-1\nAmendment issue date: 2026-08-17\nCategory: General\nStatus: Active\nCondition path: General.1.a\nDisplay order: 1\nCondition: Water must be monitored."
+    },
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "3",
+      "source_guid": "c3",
+      "source_label": "Permit P-1 condition General.1.a",
+      "source_type": "permit_condition",
+      "text": "Permit condition\nMine: Mine A - 1234\nPermit: P-1\nAmendment issue date: 2026-08-17\nCategory: General\nCondition path: General.1.a\nDisplay order: 1\nCondition: Water must be monitored.\nSampling frequency."
+    },
+    {
+      "deleted": false,
+      "mine_guid": "11111111-1111-1111-1111-111111111111",
+      "record_id": "4",
+      "source_guid": "c4",
+      "source_label": "Permit P-1 condition GEC.1.c.",
+      "source_type": "permit_condition",
+      "text": "Permit condition\nMine: Mine A - 1234\nPermit: P-1\nAmendment issue date: 2026-08-17\nCategory: GEC\nCondition path: GEC.1.c.\nDisplay order: 3\nCondition: Nested without step."
+    }
+  ]
+}

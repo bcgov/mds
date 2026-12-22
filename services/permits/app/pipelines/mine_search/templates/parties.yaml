@@ -1,0 +1,17 @@
+index: parties
+records:
+  - source_type: party
+    type_label: Party
+    for_each: doc.appointments | appointed_mines
+    mine_guid: "{{ item.mine_guid }}"
+    id: "{{ doc.party_guid }}"
+    source_label: "{{ doc.party_name or doc.first_name }}"
+    deleted: doc.deleted_ind
+    breadcrumb:
+      - Mine: "{{ item | mine_label }}"
+    fields:
+      - Name: "{{ doc.party_name or doc.first_name }}"
+      - Party type code: "{{ doc.party_type_code }}"
+      - Email: "{{ doc.email }}"
+      - Phone: "{{ doc.phone_no }}"
+      - Addresses: "{{ doc.address }}"

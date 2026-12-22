@@ -1,0 +1,22 @@
+index: now_applications
+records:
+  - source_type: now_application
+    type_label: Notice of work application
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ doc.now_application_guid }}"
+    source_label: "{% if doc.now_number %}Notice of work {{ doc.now_number }}{% endif %}"
+    deleted: doc.application.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+    fields:
+      - Notice of work number: "{{ doc.now_number }}"
+      - Application type code: "{{ doc.application_type_code }}"
+      - Status: "{{ doc.application.status or doc.application.now_application_status_code }}"
+      - Notice type code: "{{ doc.application.notice_of_work_type_code }}"
+      - Property: "{{ doc.application.property_name }}"
+      - Land description: "{{ doc.application.description_of_land }}"
+      - Work plan: "{{ doc.application.work_plan }}"
+      - Submitted date: "{{ doc.application.submitted_date }}"
+      - Received date: "{{ doc.application.received_date }}"
+      - Proposed start date: "{{ doc.application.proposed_start_date }}"
+      - Proposed end date: "{{ doc.application.proposed_end_date }}"

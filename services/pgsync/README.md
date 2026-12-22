@@ -2,6 +2,10 @@
 
 Syncs data from the `mds` Postgres database into Elasticsearch, as defined by `schema.json`. On container start, `start.sh` runs `bootstrap` (one-time setup: creates the Elasticsearch index/mapping if missing, DB triggers, replication slot) and then starts the long-running `pgsync` daemon.
 
+## Mine-search record pipeline
+
+`start.sh` runs `bootstrap` and `pgsync` through `mine_search_sink.py` (PGSync 8). For the record indexes (`mines`, `mine_permits`, `permit_amendments`, `mine_reports`, `party_appointments`, `parties`, `explosives_permits`, `notices_of_departure`, `now_applications`) it swaps in a client that writes to Elasticsearch as usual and then stores the document in Redis and queues a `mine_search.sync_record_document` Celery task on the `permits` queue. The permits worker flattens each document into records, embeds only those whose `content_hash` changed and deletes records the document no longer produces. Children needed for record context (mine, permit, party, conditions, submissions) are nested in these indexes. Changing their shape requires a full reindex.
+
 ## ⚠️ Changing `schema.json`? Read this first.
 
 **Elasticsearch field mappings are immutable once an index is created.** `bootstrap` only creates an index if it does not already exist (`if not indices.exists(index=index): create(...)`) — it will **never** alter the mapping of an index that's already there, no matter how many times you redeploy or restart the pod.
@@ -53,6 +57,10 @@ No Kibana access is required for any of this — the PGSync pod already carries 
 ### Do NOT do this
 
 The `pgsync` Python library ships a `pgsync.helper.teardown()` function. **Never call it.** Its defaults are `drop_db=True` and `truncate_db=True` — by default it drops and truncates the actual Postgres database, not just Elasticsearch. Nothing in the steps above touches Postgres; only the Elasticsearch index and the Kubernetes deployment are ever touched.
+
+## Mine search opt-in
+
+Set `"mine_search": true` on an index in `schema.json` to also queue its documents for Azure AI Search. Each such index needs a matching template in `services/permits/app/pipelines/mine_search/templates/` (see `docs/search/mine_search.md`). Never set it on `documents`.
 
 ## Incident history
 

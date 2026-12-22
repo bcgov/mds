@@ -1,0 +1,41 @@
+index: mine_reports
+records:
+  - source_type: required_report
+    type_label: Required report
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ doc.mine_report_id }}"
+    guid: "{{ doc.mine_report_guid }}"
+    source_label: "{{ doc.definition.report_name }}"
+    deleted: doc.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+    fields:
+      - Report: "{{ doc.definition }}"
+      - Category code: "{{ doc.permit_condition_category_code }}"
+      - Due date: "{{ doc.due_date }}"
+      - Received date: "{{ doc.received_date }}"
+      - Submission year: "{{ doc.submission_year }}"
+      - Submitter: "{{ doc.submitter_name }}"
+      - Description: "{{ doc.description_comment }}"
+      - Related permit id: "{{ doc.permit_id }}"
+
+  - source_type: report_submission
+    type_label: Report submission
+    for_each: doc.submissions | as_list
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ item.mine_report_submission_id }}"
+    guid: "{{ item.mine_report_submission_guid }}"
+    source_label: "{{ doc.definition.report_name }} {{ item.submission_date }}"
+    deleted: item.deleted_ind or doc.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+    fields:
+      - Required report: "{{ doc.definition.report_name }}"
+      - Status: "{{ item.status or item.mine_report_submission_status_code }}"
+      - Submission date: "{{ item.submission_date }}"
+      - Due date: "{{ item.due_date }}"
+      - Received date: "{{ item.received_date }}"
+      - Submission year: "{{ item.submission_year }}"
+      - Submitter: "{{ item.submitter_name }}"
+      - Description: "{{ item.description_comment }}"
+      - Latest submission: "{{ item.is_latest }}"

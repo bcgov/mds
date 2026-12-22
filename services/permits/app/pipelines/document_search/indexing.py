@@ -63,6 +63,7 @@ __all__ = [
     'chunker',
     'openai_client',
     'delete_document_chunks',
+    'delete_record_chunks',
     'embed_chunks',
     'push_to_index',
     'extract_and_chunk_file',
@@ -115,6 +116,48 @@ def delete_document_chunks(
     return deleted
 
 
+def delete_record_chunks(
+    search_client: SearchClient,
+    mine_guid: str,
+    source_type: str,
+    record_id: str,
+    keep_ids: Optional[set[str]] = None,
+) -> int:
+    def escape(value: str) -> str:
+        return value.replace("'", "''")
+
+    filter_expression = (
+        f"mine_guid eq '{escape(mine_guid)}' and "
+        f"source_type eq '{escape(source_type)}' and "
+        f"record_id eq '{escape(record_id)}'"
+    )
+    existing_ids = [
+        result["id"]
+        for result in search_client.search(
+            search_text="*",
+            filter=filter_expression,
+            select=["id"],
+        )
+    ]
+    keep_ids = keep_ids or set()
+    stale_ids = [
+        {"id": document_id}
+        for document_id in existing_ids
+        if document_id not in keep_ids
+    ]
+    deleted = 0
+    for start in range(0, len(stale_ids), 500):
+        batch = stale_ids[start : start + 500]
+        results = search_client.delete_documents(documents=batch)
+        succeeded = sum(1 for result in results if result.succeeded)
+        if succeeded != len(batch):
+            raise RuntimeError(
+                f"Failed to delete {len(batch) - succeeded} mine-search record chunks."
+            )
+        deleted += succeeded
+    return deleted
+
+
 def embed_chunks(chunks: List[dict], on_progress=None, on_usage=None) -> List[dict]:
     """
     Generates embeddings for all chunks and attaches them in-place.
@@ -127,10 +170,14 @@ def embed_chunks(chunks: List[dict], on_progress=None, on_usage=None) -> List[di
     if on_usage:
         for chunk in chunks:
             source_type = chunk.get('source_type')
-            item_guid = chunk.get('document_manager_guid')
+            item_guid = chunk.get('record_id') or chunk.get('document_manager_guid')
             if not source_type or not item_guid:
-                raise ValueError("Usage tracking requires source_type and a document identifier")
-            item_key = f'{source_type}:{item_guid}'
+                raise ValueError("Usage tracking requires source_type and a record or document identifier")
+            item_key = (
+                f'{source_type}:record:{item_guid}'
+                if chunk.get('record_id')
+                else f'{source_type}:{item_guid}'
+            )
             grouped_chunks.setdefault((source_type, item_key), []).append(chunk)
     else:
         grouped_chunks[(None, None)] = chunks

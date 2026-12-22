@@ -1,0 +1,19 @@
+index: mines
+records:
+  - source_type: mine_summary
+    type_label: Mine summary
+    mine_guid: "{{ doc.mine_guid }}"
+    id: "{{ doc.mine_guid }}"
+    source_label: "{{ doc | mine_label }}"
+    deleted: doc.deleted_ind
+    fields:
+      - Mine name: "{{ doc.mine_name }}"
+      - Mine number: "{{ doc.mine_no }}"
+      - Region: "{{ doc.mine_region }}"
+      - Status: "{{ doc.mine_status }}"
+      - Mine types: "{{ doc.mine_types }}"
+      - Work periods: "{{ doc.work_information }}"
+      - Major mine: "{{ doc.major_mine_ind }}"
+      - Alias: "{{ doc.mms_alias }}"
+      - Location: "{{ doc.mine_location_description }}"
+      - Note: "{{ doc.mine_note }}"

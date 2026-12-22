@@ -1,8 +1,10 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
+import app.tasks.tasks as task_module
 from app.tasks.tasks import (
     run_document_indexing,
+    run_mine_record_indexing,
 )
 
 
@@ -133,6 +135,82 @@ def test_run_document_indexing_uses_mine_scope(mock_search_client, mock_indexing
 def test_run_document_indexing_rejects_unknown_scope():
     with pytest.raises(ValueError, match="Unsupported document-indexing scope"):
         run_document_indexing.run("unsupported", "scope-guid", [], [])
+
+
+def test_run_mine_record_indexing_upserts_chunks_then_prunes_stale_chunks():
+    mine_guid = "3978b722-0416-4f3d-b8c1-f587f77a90e3"
+    item = {
+        "mine_guid": mine_guid,
+        "source_type": "permit",
+        "record_id": "42",
+        "content_hash": "hash-42",
+        "text": "Permit M-42 is active.",
+        "deleted": False,
+    }
+    chunks = [{"id": "current-chunk", "content": item["text"]}]
+    search_client = MagicMock()
+
+    with patch.object(task_module, "now_document_search_search_client", search_client), patch.object(
+        task_module, "build_record_chunks", return_value=chunks
+    ), patch.object(
+        task_module, "embed_chunks", side_effect=lambda values, **_: values
+    ), patch.object(
+        task_module, "push_to_index", return_value=1
+    ) as push, patch.object(
+        task_module, "delete_record_chunks", return_value=2
+    ) as delete, patch.object(
+        task_module._record_hash_redis, "set"
+    ) as save_hash:
+        result = run_mine_record_indexing.run(mine_guid, [item])
+
+    assert result["succeeded"] == 1
+    push.assert_called_once()
+    delete.assert_called_once_with(
+        search_client,
+        mine_guid,
+        "permit",
+        "42",
+        keep_ids={"current-chunk"},
+    )
+    save_hash.assert_called_once_with(
+        f"mine_search_record_hash:{mine_guid}:permit:42",
+        "hash-42",
+    )
+
+
+def test_run_mine_record_indexing_deletes_soft_deleted_records_without_embedding():
+    mine_guid = "3978b722-0416-4f3d-b8c1-f587f77a90e3"
+    item = {
+        "mine_guid": mine_guid,
+        "source_type": "permit",
+        "record_id": "42",
+        "content_hash": "deleted-hash",
+        "text": "",
+        "deleted": True,
+    }
+    search_client = MagicMock()
+
+    with patch.object(task_module, "now_document_search_search_client", search_client), patch.object(
+        task_module, "embed_chunks"
+    ) as embed, patch.object(
+        task_module, "push_to_index"
+    ) as push, patch.object(
+        task_module, "delete_record_chunks", return_value=3
+    ) as delete, patch.object(
+        task_module._record_hash_redis, "set"
+    ):
+        result = run_mine_record_indexing.run(mine_guid, [item])
+
+    assert result["record_count"] == 1
+    embed.assert_not_called()
+    push.assert_not_called()
+    delete.assert_called_once_with(
+        search_client,
+        mine_guid,
+        "permit",
+        "42",
+        keep_ids=set(),
+    )
 
 
 def test_run_permit_condition_pipeline_success():

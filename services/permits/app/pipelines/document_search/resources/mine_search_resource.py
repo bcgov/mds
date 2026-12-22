@@ -13,6 +13,7 @@ from app.pipelines.document_search.document_search_pipeline import (
     now_document_search_search_client,
 )
 from app.pipelines.document_search.indexing import delete_document_chunks
+from app.pipelines.document_search.indexing import delete_record_chunks
 from app.pipelines.document_search.resources.document_search_resource import (
     _RUNNING_STATES,
     _format_event,
@@ -23,6 +24,7 @@ from app.pipelines.document_search.resources.document_search_resource import (
     _task_usage,
     _validate_guid,
 )
+from app.pipelines.mine_search.record_indexing import record_hash_key
 from app.pipelines.permit_condition_search.models.search_models import (
     SearchParams,
 )
@@ -52,8 +54,17 @@ def _item_filter(mine_guid: str, item_key: str) -> str:
     if not separator or not source_type or not item_guid:
         raise HTTPException(400, f"Invalid index item key: {item_key}")
     source_type = source_type.replace("'", "''")
+    is_record_key = item_guid.startswith("record:")
+    if is_record_key:
+        item_guid = item_guid.removeprefix("record:")
+        if not item_guid:
+            raise HTTPException(400, f"Invalid index item key: {item_key}")
     item_guid = item_guid.replace("'", "''")
-    item_match = f"(record_id eq '{item_guid}' or document_manager_guid eq '{item_guid}')"
+    item_match = (
+        f"record_id eq '{item_guid}'"
+        if is_record_key
+        else f"(record_id eq '{item_guid}' or document_manager_guid eq '{item_guid}')"
+    )
     return (
         f"{_mine_filter(mine_guid)} and source_type eq '{source_type}' and {item_match}"
     )
@@ -368,7 +379,7 @@ async def get_mine_indexing_status(mine_guid: str):
         for key in doc_keys:
             task_id = _redis.get(key)
             result = results_by_id.get(task_id)
-            if result is None:
+            if result is None or ":record:" in key:
                 continue
             state = result.state
             error_message = None
@@ -475,14 +486,29 @@ async def cancel_mine_indexing(mine_guid: str):
     for key in doc_keys:
         task_id = _redis.get(key)
         if task_id in task_ids:
-            document_guid = key.rsplit(":", 1)[-1]
-            if now_document_search_search_client:
-                delete_document_chunks(
-                    now_document_search_search_client,
-                    document_guid,
-                    scope_field="mine_guid",
-                    scope_guid=mine_guid,
+            record_prefix = f"mine_doc_index:mine:{mine_guid}:record:"
+            if key.startswith(record_prefix):
+                source_type, separator, record_id = key[len(record_prefix) :].partition(
+                    ":"
                 )
+                if separator and now_document_search_search_client:
+                    delete_record_chunks(
+                        now_document_search_search_client,
+                        mine_guid,
+                        source_type,
+                        record_id,
+                    )
+                if separator:
+                    _redis.delete(record_hash_key(mine_guid, source_type, record_id))
+            else:
+                document_guid = key.rsplit(":", 1)[-1]
+                if now_document_search_search_client:
+                    delete_document_chunks(
+                        now_document_search_search_client,
+                        document_guid,
+                        scope_field="mine_guid",
+                        scope_guid=mine_guid,
+                    )
             _redis.delete(key)
 
     for task_id in task_ids:
@@ -519,4 +545,7 @@ async def prune_mine_index(
                 documents=ids
             )
             removed += sum(1 for result in delete_results if result.succeeded)
+        source_type, _, record_key = item_key.partition(":record:")
+        if record_key:
+            _redis.delete(record_hash_key(mine_guid, source_type, record_key))
     return {"status": "success", "removed": removed}

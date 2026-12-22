@@ -11,7 +11,9 @@
                 "mms_alias",
                 "mine_region",
                 "major_mine_ind",
-                "deleted_ind"
+                "deleted_ind",
+                "mine_note",
+                "mine_location_description"
             ],
             "children": [
                 {
@@ -180,7 +182,8 @@
                     }
                 }
             ]
-        }
+        },
+        "mine_search": true
     },
     {
         "database": "mds",
@@ -240,9 +243,54 @@
                             ]
                         }
                     }
+                },
+                {
+                    "table": "mine_party_appt",
+                    "columns": [
+                        "mine_party_appt_id",
+                        "mine_guid",
+                        "deleted_ind"
+                    ],
+                    "label": "appointments",
+                    "relationship": {
+                        "type": "one_to_many",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "party_guid"
+                            ],
+                            "parent": [
+                                "party_guid"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "mine",
+                            "columns": [
+                                "mine_guid",
+                                "mine_name",
+                                "mine_no"
+                            ],
+                            "label": "mine",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "mine_guid"
+                                    ],
+                                    "parent": [
+                                        "mine_guid"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
                 }
             ]
-        }
+        },
+        "mine_search": true
     },
     {
         "database": "mds",
@@ -262,8 +310,84 @@
                 "permit_id",
                 "mine_tailings_storage_facility_guid",
                 "deleted_ind"
+            ],
+            "children": [
+                {
+                    "table": "party",
+                    "columns": [
+                        "party_guid",
+                        "first_name",
+                        "party_name",
+                        "party_type_code",
+                        "email",
+                        "phone_no",
+                        "deleted_ind"
+                    ],
+                    "label": "party",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "party_guid"
+                            ],
+                            "parent": [
+                                "party_guid"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "address",
+                            "columns": [
+                                "suite_no",
+                                "address_line_1",
+                                "address_line_2",
+                                "city",
+                                "sub_division_code",
+                                "post_code",
+                                "address_type_code"
+                            ],
+                            "label": "addresses",
+                            "relationship": {
+                                "type": "one_to_many",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "party_guid"
+                                    ],
+                                    "parent": [
+                                        "party_guid"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "table": "mine",
+                    "columns": [
+                        "mine_guid",
+                        "mine_name",
+                        "mine_no"
+                    ],
+                    "label": "mine",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "mine_guid"
+                            ],
+                            "parent": [
+                                "mine_guid"
+                            ]
+                        }
+                    }
+                }
             ]
-        }
+        },
+        "mine_search": true
     },
     {
         "database": "mds",
@@ -276,7 +400,11 @@
                 "permit_no",
                 "permit_status_code",
                 "is_exploration",
-                "deleted_ind"
+                "deleted_ind",
+                "status_changed_timestamp",
+                "exemption_fee_status_code",
+                "exemption_fee_status_note",
+                "remaining_static_liability"
             ],
             "children": [
                 {
@@ -294,9 +422,217 @@
                         ],
                         "variant": "object"
                     }
+                },
+                {
+                    "table": "permit_status_code",
+                    "columns": [
+                        "permit_status_code",
+                        "description"
+                    ],
+                    "label": "status",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_status_code"
+                            ],
+                            "parent": [
+                                "permit_status_code"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "table": "exemption_fee_status",
+                    "columns": [
+                        "exemption_fee_status_code",
+                        "description"
+                    ],
+                    "label": "exemption_fee_status",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "exemption_fee_status_code"
+                            ],
+                            "parent": [
+                                "exemption_fee_status_code"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "table": "mine_type",
+                    "columns": [
+                        "mine_type_guid",
+                        "mine_tenure_type_code",
+                        "active_ind"
+                    ],
+                    "label": "site_properties",
+                    "relationship": {
+                        "type": "one_to_many",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_guid"
+                            ],
+                            "parent": [
+                                "permit_guid"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "mine_tenure_type_code",
+                            "columns": [
+                                "mine_tenure_type_code",
+                                "description"
+                            ],
+                            "label": "tenure",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "mine_tenure_type_code"
+                                    ],
+                                    "parent": [
+                                        "mine_tenure_type_code"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "table": "mine_type_detail_xref",
+                            "columns": [
+                                "mine_disturbance_code",
+                                "mine_commodity_code",
+                                "active_ind"
+                            ],
+                            "label": "details",
+                            "relationship": {
+                                "type": "one_to_many",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "mine_type_guid"
+                                    ],
+                                    "parent": [
+                                        "mine_type_guid"
+                                    ]
+                                }
+                            },
+                            "children": [
+                                {
+                                    "table": "mine_disturbance_code",
+                                    "columns": [
+                                        "mine_disturbance_code",
+                                        "description"
+                                    ],
+                                    "label": "disturbance",
+                                    "relationship": {
+                                        "type": "one_to_one",
+                                        "variant": "object",
+                                        "foreign_key": {
+                                            "child": [
+                                                "mine_disturbance_code"
+                                            ],
+                                            "parent": [
+                                                "mine_disturbance_code"
+                                            ]
+                                        }
+                                    }
+                                },
+                                {
+                                    "table": "mine_commodity_code",
+                                    "columns": [
+                                        "mine_commodity_code",
+                                        "description"
+                                    ],
+                                    "label": "commodity",
+                                    "relationship": {
+                                        "type": "one_to_one",
+                                        "variant": "object",
+                                        "foreign_key": {
+                                            "child": [
+                                                "mine_commodity_code"
+                                            ],
+                                            "parent": [
+                                                "mine_commodity_code"
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "table": "bond",
+                    "columns": [
+                        "bond_id",
+                        "amount",
+                        "bond_status_code"
+                    ],
+                    "label": "bonds",
+                    "relationship": {
+                        "type": "one_to_many",
+                        "variant": "object",
+                        "through_tables": [
+                            "bond_permit_xref"
+                        ]
+                    }
+                },
+                {
+                    "table": "mine_party_appt",
+                    "columns": [
+                        "mine_party_appt_type_code",
+                        "start_date",
+                        "end_date",
+                        "deleted_ind"
+                    ],
+                    "label": "appointments",
+                    "relationship": {
+                        "type": "one_to_many",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_id"
+                            ],
+                            "parent": [
+                                "permit_id"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "party",
+                            "columns": [
+                                "first_name",
+                                "party_name",
+                                "party_type_code"
+                            ],
+                            "label": "party",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "party_guid"
+                                    ],
+                                    "parent": [
+                                        "party_guid"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
                 }
             ]
-        }
+        },
+        "mine_search": true
     },
     {
         "database": "mds",
@@ -339,7 +675,8 @@
                     }
                 }
             ]
-        }
+        },
+        "mine_search": true
     },
     {
         "database": "mds",
@@ -434,7 +771,8 @@
                     }
                 }
             ]
-        }
+        },
+        "mine_search": true
     },
     {
         "database": "mds",
@@ -445,7 +783,8 @@
                 "now_application_guid",
                 "now_number",
                 "mine_guid",
-                "application_type_code"
+                "application_type_code",
+                "now_application_id"
             ],
             "children": [
                 {
@@ -455,8 +794,12 @@
                         "now_application_status_code",
                         "notice_of_work_type_code",
                         "property_name",
+                        "description_of_land",
+                        "work_plan",
                         "submitted_date",
-                        "received_date"
+                        "received_date",
+                        "proposed_start_date",
+                        "proposed_end_date"
                     ],
                     "label": "application",
                     "relationship": {
@@ -470,7 +813,28 @@
                                 "now_application_id"
                             ]
                         }
-                    }
+                    },
+                    "children": [
+                        {
+                            "table": "now_application_status",
+                            "columns": [
+                                "description"
+                            ],
+                            "label": "status",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "now_application_status_code"
+                                    ],
+                                    "parent": [
+                                        "now_application_status_code"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
                 },
                 {
                     "table": "mine",
@@ -494,6 +858,328 @@
                     }
                 }
             ]
-        }
+        },
+        "mine_search": true
+    },
+    {
+        "database": "mds",
+        "index": "permit_amendments",
+        "nodes": {
+            "table": "permit_amendment",
+            "columns": [
+                "permit_amendment_id",
+                "permit_amendment_guid",
+                "mine_guid",
+                "permit_amendment_status_code",
+                "permit_amendment_type_code",
+                "received_date",
+                "issue_date",
+                "authorization_end_date",
+                "description",
+                "preamble_text",
+                "deleted_ind",
+                "liability_adjustment",
+                "security_received_date",
+                "security_not_required",
+                "security_not_required_reason",
+                "issuing_inspector_title",
+                "regional_office"
+            ],
+            "children": [
+                {
+                    "table": "permit",
+                    "columns": [
+                        "permit_id",
+                        "permit_guid",
+                        "permit_no",
+                        "permit_status_code",
+                        "is_exploration",
+                        "deleted_ind",
+                        "status_changed_timestamp"
+                    ],
+                    "label": "permit",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_id"
+                            ],
+                            "parent": [
+                                "permit_id"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "permit_status_code",
+                            "columns": [
+                                "permit_status_code",
+                                "description"
+                            ],
+                            "label": "status",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "permit_status_code"
+                                    ],
+                                    "parent": [
+                                        "permit_status_code"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "table": "mine",
+                    "columns": [
+                        "mine_guid",
+                        "mine_name",
+                        "mine_no"
+                    ],
+                    "label": "mine",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "mine_guid"
+                            ],
+                            "parent": [
+                                "mine_guid"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "table": "permit_conditions",
+                    "columns": [
+                        "permit_condition_id",
+                        "permit_condition_guid",
+                        "condition",
+                        "condition_category_code",
+                        "condition_type_code",
+                        "permit_condition_status_code",
+                        "parent_permit_condition_id",
+                        "step",
+                        "display_order",
+                        "meta",
+                        "deleted_ind"
+                    ],
+                    "label": "conditions",
+                    "relationship": {
+                        "type": "one_to_many",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_amendment_id"
+                            ],
+                            "parent": [
+                                "permit_amendment_id"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "permit_condition_category",
+                            "columns": [
+                                "condition_category_code",
+                                "description"
+                            ],
+                            "label": "category",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "condition_category_code"
+                                    ],
+                                    "parent": [
+                                        "condition_category_code"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "table": "permit_condition_status_code",
+                            "columns": [
+                                "permit_condition_status_code",
+                                "description"
+                            ],
+                            "label": "status",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "permit_condition_status_code"
+                                    ],
+                                    "parent": [
+                                        "permit_condition_status_code"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "table": "permit_amendment_status_code",
+                    "columns": [
+                        "permit_amendment_status_code",
+                        "description"
+                    ],
+                    "label": "status",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_amendment_status_code"
+                            ],
+                            "parent": [
+                                "permit_amendment_status_code"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "table": "permit_amendment_type_code",
+                    "columns": [
+                        "permit_amendment_type_code",
+                        "description"
+                    ],
+                    "label": "amendment_type",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "permit_amendment_type_code"
+                            ],
+                            "parent": [
+                                "permit_amendment_type_code"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "mine_search": true
+    },
+    {
+        "database": "mds",
+        "index": "mine_reports",
+        "nodes": {
+            "table": "mine_report",
+            "columns": [
+                "mine_report_id",
+                "mine_report_guid",
+                "mine_report_definition_id",
+                "mine_guid",
+                "permit_id",
+                "permit_condition_category_code",
+                "received_date",
+                "due_date",
+                "submission_year",
+                "submitter_name",
+                "description_comment",
+                "deleted_ind"
+            ],
+            "children": [
+                {
+                    "table": "mine_report_definition",
+                    "columns": [
+                        "report_name"
+                    ],
+                    "label": "definition",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "mine_report_definition_id"
+                            ],
+                            "parent": [
+                                "mine_report_definition_id"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "table": "mine_report_submission",
+                    "columns": [
+                        "mine_report_submission_id",
+                        "mine_report_submission_guid",
+                        "mine_report_submission_status_code",
+                        "submission_date",
+                        "received_date",
+                        "due_date",
+                        "submission_year",
+                        "submitter_name",
+                        "description_comment",
+                        "is_latest"
+                    ],
+                    "label": "submissions",
+                    "relationship": {
+                        "type": "one_to_many",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "mine_report_id"
+                            ],
+                            "parent": [
+                                "mine_report_id"
+                            ]
+                        }
+                    },
+                    "children": [
+                        {
+                            "table": "mine_report_submission_status_code",
+                            "columns": [
+                                "description"
+                            ],
+                            "label": "status",
+                            "relationship": {
+                                "type": "one_to_one",
+                                "variant": "object",
+                                "foreign_key": {
+                                    "child": [
+                                        "mine_report_submission_status_code"
+                                    ],
+                                    "parent": [
+                                        "mine_report_submission_status_code"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "table": "mine",
+                    "columns": [
+                        "mine_guid",
+                        "mine_name",
+                        "mine_no"
+                    ],
+                    "label": "mine",
+                    "relationship": {
+                        "type": "one_to_one",
+                        "variant": "object",
+                        "foreign_key": {
+                            "child": [
+                                "mine_guid"
+                            ],
+                            "parent": [
+                                "mine_guid"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "mine_search": true
     }
 ]

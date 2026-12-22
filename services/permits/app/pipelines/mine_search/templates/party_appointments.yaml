@@ -1,0 +1,21 @@
+index: party_appointments
+records:
+  - source_type: party_appointment
+    type_label: Party appointment
+    vars:
+      - party_name: doc.party.party_name or doc.party.first_name
+    mine_guid: "{{ doc.mine_guid or doc.mine.mine_guid }}"
+    id: "{{ doc.mine_party_appt_id }}"
+    guid: "{{ doc.mine_party_appt_guid }}"
+    source_label: "{{ party_name }} {{ doc.mine_party_appt_type_code }} {{ doc.start_date }}"
+    deleted: doc.deleted_ind or doc.party.deleted_ind
+    breadcrumb:
+      - Mine: "{{ doc.mine | mine_label }}"
+    fields:
+      - Party: "{{ party_name }}"
+      - Appointment type code: "{{ doc.mine_party_appt_type_code }}"
+      - Start date: "{{ doc.start_date }}"
+      - End date: "{{ doc.end_date }}"
+      - Status: "{{ doc.status }}"
+      - Acknowledgement status: "{{ doc.mine_party_acknowledgement_status }}"
+      - Related permit id: "{{ doc.permit_id }}"

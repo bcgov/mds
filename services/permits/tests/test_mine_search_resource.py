@@ -127,6 +127,28 @@ def test_prune_mine_index_scopes_deletion_to_mine_and_item():
     )
 
 
+def test_prune_record_item_key_filters_by_record_id(monkeypatch):
+    search_client = MagicMock()
+    search_client.search.side_effect = [
+        [],
+    ]
+
+    with patch.object(
+        resource, "now_document_search_search_client", search_client
+    ), patch.object(resource, "_redis", MagicMock()):
+        result = asyncio.run(
+            resource.prune_mine_index(
+                MINE_GUID,
+                resource.PruneRequest(remove_keys=["permit:record:42"]),
+            )
+        )
+
+    assert result == {"status": "success", "removed": 0}
+    assert search_client.search.call_args_list[0].kwargs["filter"] == (
+        f"mine_guid eq '{MINE_GUID}' and source_type eq 'permit' and record_id eq '42'"
+    )
+
+
 def test_mine_index_status_returns_per_item_usage():
     usage = {
         "source_type": "mine_document",
