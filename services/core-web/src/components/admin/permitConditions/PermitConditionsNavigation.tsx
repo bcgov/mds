@@ -5,10 +5,8 @@ import { Menu } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import { includes } from "lodash";
 import * as routes from "@/constants/routes";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import { userHasRole } from "@mds/common/redux/selectors/authenticationSelectors";
 import { USER_ROLES } from "@mds/common/constants/environment";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { COMPLIANCE_TABS } from "../complianceCodes/ComplianceManagement";
 
 interface AdminNavigationProps {
@@ -17,12 +15,9 @@ interface AdminNavigationProps {
 }
 
 const PermitConditionsNavigation: FC<AdminNavigationProps> = (props) => {
-  const { isFeatureEnabled } = useFeatureFlag();
   const complianceRolePresent = useSelector(
     userHasRole(USER_ROLES.role_edit_compliance_codes)
   );
-  const complianceEnabled = isFeatureEnabled(Feature.HSRC_CODE_EDIT) && complianceRolePresent;
-  const enablePermitConditionTags = isFeatureEnabled(Feature.PERMIT_CONDITION_TAGS);
 
   const ifActiveButton = (route) => (includes(props.activeButton, route) ? "active-menu-btn" : "");
 
@@ -104,8 +99,8 @@ const PermitConditionsNavigation: FC<AdminNavigationProps> = (props) => {
         },
       ],
     },
-    complianceEnabled && complianceItem,
-    enablePermitConditionTags && tagsItem
+    complianceRolePresent && complianceItem,
+    tagsItem
   ].filter(Boolean);
 
   return (

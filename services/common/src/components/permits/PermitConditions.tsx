@@ -16,8 +16,6 @@ import {
   IPermitCondition,
 } from "@mds/common/interfaces/permits";
 import ScrollSidePageWrapper from "@mds/common/components/common/ScrollSidePageWrapper";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import CoreButton from "@mds/common/components/common/CoreButton";
 import {
   getPermitExtractionByGuid,
@@ -124,7 +122,6 @@ const PermitConditions: FC<PermitConditionProps> = ({
   selectedConditionId, // Add this line
 }) => {
   const isCore = useAppSelector(getIsCore);
-  const { isFeatureEnabled } = useFeatureFlag();
   const dispatch = useAppDispatch();
   const history = useHistory();
 
@@ -137,7 +134,6 @@ const PermitConditions: FC<PermitConditionProps> = ({
   mineGuid = mineGuid ?? mineGuidParam;
   permitGuid = permitGuid ?? permitGuidParam;
 
-  const pdfSplitViewEnabled = isFeatureEnabled(Feature.PERMIT_CONDITIONS_PDF_SPLIT_VIEW);
   const [isExpanded, setIsExpanded] = useState(false);
   const [viewPdf, setViewPdf] = useState(false);
   const [selectedCondition, setSelectedCondition] = useState<IPermitCondition | null>(null);
@@ -379,7 +375,6 @@ const PermitConditions: FC<PermitConditionProps> = ({
 
   const canViewPdfSplitScreen =
     viewPdf &&
-    pdfSplitViewEnabled &&
     (permitExtraction?.permit_amendment_document_guid || permitAmendmentDocumentGuid);
 
   const hasConditions = currentAmendment?.conditions?.length > 0;

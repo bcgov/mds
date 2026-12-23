@@ -11,7 +11,6 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import { useSelector } from "react-redux";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import { formatDate } from "@common/utils/helpers";
 import {
   getDropdownPermitStatusOptionsHash,
@@ -40,7 +39,6 @@ import {
 } from "@mds/common/components/common/CoreTableCommonColumns";
 import { userHasRole } from "@mds/common/redux/selectors/authenticationSelectors";
 import { USER_ROLES } from "@mds/common/constants/environment";
-import { Feature } from "@mds/common/utils/featureFlag";
 import DocumentCompression from "@mds/common/components/documents/DocumentCompression";
 import { MineDocument } from "@mds/common/models/documents/document";
 import { getPartyRelationships } from "@mds/common/redux/slices/partiesSlice";
@@ -198,7 +196,6 @@ export const MinePermitTable: React.FC<MinePermitTableProps> = ({
   onExpand,
 }) => {
   const history = useHistory();
-  const { isFeatureEnabled } = useFeatureFlag();
   const { id } = useParams<{ id: string }>();
   const [isCompressionModalVisible, setIsCompressionModalVisible] = useState(false);
   const [documentsToDownload, setDocumentsToDownload] = useState([]);
@@ -361,7 +358,7 @@ export const MinePermitTable: React.FC<MinePermitTableProps> = ({
   ];
 
   const actions: ITableAction[] = [
-    isFeatureEnabled(Feature.DIGITIZED_PERMITS) && {
+    {
       key: "view",
       label: "View",
       clickFunction: (_, record) =>

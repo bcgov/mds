@@ -14,7 +14,6 @@ jest.mock("@mds/common/providers/featureFlags/useFeatureFlag", () => ({
         isFeatureEnabled: (f: Feature) => {
             // Always enable modify permit conditions so tests focus on component logic
             if (f === Feature.MODIFY_PERMIT_CONDITIONS) return true;
-            if (f === Feature.PERMIT_CONDITION_TAGS) return true;
             return true;
         }
     })

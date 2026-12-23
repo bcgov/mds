@@ -17,8 +17,6 @@ import RenderRadioButtons from "../forms/RenderRadioButtons";
 import RenderSelect from "../forms/RenderSelect";
 import { Field, getFormValues, change } from "@mds/common/components/forms/form";
 import { PermitReportInfoBox } from "./ReportInfoBox";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { uniqBy } from "lodash";
 
 export const PermitReportCodeRequirement: FC<{
@@ -73,9 +71,7 @@ export const RenderPRRFields: FC<{
   const isCore = useAppSelector(getIsCore);
   const formValues = useAppSelector(getFormValues(formName)) as IMineReportSubmission;
   const latestAmendment = useAppSelector(getLatestAmendmentByPermitGuid(formValues?.permit_guid));
-  const { isFeatureEnabled } = useFeatureFlag();
   const hasValidatedReports =
-    isFeatureEnabled(Feature.PERMIT_CONDITIONS_PAGE) &&
     latestAmendment?.conditions_review_completed &&
     latestAmendment?.mine_report_permit_requirements?.length > 0;
 

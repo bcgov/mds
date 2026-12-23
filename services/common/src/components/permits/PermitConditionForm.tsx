@@ -35,8 +35,6 @@ import { getMineReportPermitRequirementsByAmendment } from "@mds/common/redux/se
 import { getStandardReportRequirements } from "@mds/common/redux/slices/mineReportPermitRequirementSlice";
 import { DeleteConditionModal } from "./DeleteConditionModal";
 import RenderMultiSelect from "../forms/RenderMultiSelect";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils";
 import { getPermitConditionTags } from "@mds/common/redux/slices/permitConditionTagSlice";
 import ConditionVariableText from "./ConditionVariableText";
 import ConditionTextEditor from "./ConditionTextEditor";
@@ -79,7 +77,6 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
     const dispatch = useAppDispatch();
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-    const { isFeatureEnabled } = useFeatureFlag();
     const permitConditionsValue = usePermitConditions();
     const {
         loading,
@@ -109,7 +106,6 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
     const listItemFormDirty = useAppSelector(isDirty(FORM.EDIT_PERMIT_CONDITION));
     const conditionTags: IPermitConditionTag[] = useAppSelector(getPermitConditionTags);
     const stepEditDisabled = isStandardConditionEditor || isNowEditor;
-    const enablePermitConditionTags = isFeatureEnabled(Feature.PERMIT_CONDITION_TAGS);
 
     const editingFormNameRef = useRef(editingFormName);
     useEffect(() => {
@@ -334,7 +330,7 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
                     </Typography.Paragraph>
                 </Col>
             </Row>
-            {enablePermitConditionTags && conditionTags &&
+            {conditionTags &&
                 <Row>
                     {condition?.condition_tags.map((tagGuid) => {
                         const tag = conditionTags.find((t) => t.permit_condition_tag_guid === tagGuid);
@@ -435,7 +431,7 @@ const PermitConditionForm: FC<PermitConditionFormProps> = ({
                                                 : "Add Report Requirement"}
                                         </Button>
                                     </Col>
-                                    {enablePermitConditionTags && conditionTags &&
+                                    {conditionTags &&
                                         (<Col className="condition-tag-select">
                                             <Field
                                                 name="condition_tags"
