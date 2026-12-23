@@ -366,8 +366,7 @@ class TestCreateNewRecurringReportRequests:
             assert report.submission_year == expected_year
             assert report.mine_report_status_code == 'NON' # Report Requested
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_can_filter_to_a_single_permit(self, _mock_feature_flag, db_session):
+    def test_task_can_filter_to_a_single_permit(self, db_session):
         first_mine, first_permit = create_mine_and_permit(num_permit_amendments=1)
         second_mine, second_permit = create_mine_and_permit(num_permit_amendments=1)
         today = date.today()
@@ -410,8 +409,7 @@ class TestCreateNewRecurringReportRequests:
         assert first_reports > 0
         assert second_reports == 0
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_fully_regenerates_existing_report_requests_for_a_single_permit(self, _mock_feature_flag, db_session):
+    def test_task_fully_regenerates_existing_report_requests_for_a_single_permit(self, db_session):
         first_mine, first_permit = create_mine_and_permit(num_permit_amendments=1)
         second_mine, second_permit = create_mine_and_permit(num_permit_amendments=1)
         today = date.today()
@@ -481,8 +479,7 @@ class TestCreateNewRecurringReportRequests:
         assert second_active_reports == 1
         assert second_deleted_reports == 0
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_filter_does_not_delete_existing_reports_without_regeneration(self, _mock_feature_flag, db_session):
+    def test_task_filter_does_not_delete_existing_reports_without_regeneration(self, db_session):
         mine, permit = create_mine_and_permit(num_permit_amendments=1)
         today = date.today()
 
@@ -523,8 +520,7 @@ class TestCreateNewRecurringReportRequests:
         assert active_reports == 1
         assert deleted_reports == 0
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_only_uses_latest_validated_requirements_per_mine_for_amalgamated_permits(self, _mock_feature_flag, db_session):
+    def test_task_only_uses_latest_validated_requirements_per_mine_for_amalgamated_permits(self, db_session):
         first_mine, permit = create_mine_and_permit(num_permit_amendments=0)
         second_mine = MineFactory()
         permit._all_mines.append(second_mine)
@@ -594,8 +590,7 @@ class TestCreateNewRecurringReportRequests:
         assert latest_first_mine_reports == 1
         assert second_mine_reports == 1
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_skips_creation_when_latest_authorization_end_date_has_passed(self, _mock_feature_flag, db_session):
+    def test_task_skips_creation_when_latest_authorization_end_date_has_passed(self, db_session):
         _mine, permit = create_mine_and_permit(num_permit_amendments=2)
         today = date.today()
         latest_permit_amendment = max(
@@ -634,8 +629,7 @@ class TestCreateNewRecurringReportRequests:
         assert result['total_deleted'] == 0
         assert reports == 0
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_can_filter_to_a_permit_without_context_mine(self, _mock_feature_flag, db_session):
+    def test_task_can_filter_to_a_permit_without_context_mine(self, db_session):
         _mine, permit = create_mine_and_permit(num_permit_amendments=1)
         permit._context_mine = None
         today = date.today()
@@ -663,8 +657,7 @@ class TestCreateNewRecurringReportRequests:
         assert result['total_deleted'] == 0
         assert reports == 1
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
-    def test_task_does_not_create_reports_when_latest_permit_amendment_is_not_amalgamated(self, _mock_feature_flag, db_session):
+    def test_task_does_not_create_reports_when_latest_permit_amendment_is_not_amalgamated(self, db_session):
         _mine, permit = create_mine_and_permit(num_permit_amendments=1)
         today = date.today()
 
@@ -691,9 +684,8 @@ class TestCreateNewRecurringReportRequests:
         assert result['total_deleted'] == 0
         assert reports == 0
 
-    @mock.patch('app.api.mines.reports.tasks.is_feature_enabled', return_value=True)
     @mock.patch('app.api.mines.permits.permit.models.permit.Permit.find_by_permit_guid', return_value=None)
-    def test_task_returns_error_for_unknown_permit_filter(self, _mock_find_permit, _mock_feature_flag):
+    def test_task_returns_error_for_unknown_permit_filter(self, _mock_find_permit):
         result = create_new_recurring_report_requests(permit_guid='missing-permit-guid')
 
         assert result == {'status': 'error', 'reason': 'permit not found'}

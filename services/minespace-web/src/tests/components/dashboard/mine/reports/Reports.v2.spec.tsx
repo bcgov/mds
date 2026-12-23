@@ -10,18 +10,7 @@ import {
   complianceReportReducerType,
   reportParamsGetAll,
 } from "@mds/common/redux/slices/complianceReportsSlice";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { reportReducerType } from "@mds/common/redux/slices/reportSlice";
-
-// Force the v2 reports UI by turning on the feature flag for this test suite
-jest.mock("@mds/common/providers/featureFlags/useFeatureFlag", () => ({
-  useFeatureFlag: () => ({
-    isFeatureEnabled: (f: Feature) => {
-      if (f === Feature.REPORT_MANAGEMENT_V2) return true;
-      return true;
-    },
-  }),
-}));
 
 const initialState = {
   [reportReducerType]: { mineReports: MOCK.MINE_REPORTS, reportsPageData: MOCK.PAGE_DATA },

@@ -18,8 +18,6 @@ import { IMineReport } from "@mds/common/interfaces/reports/mineReport.interface
 import { MINE_REPORT_STATUS_HASH } from "@mds/common/constants/strings";
 import { useAppSelector as useSelector } from "@mds/common/redux/rootState";
 import { EditOutlined } from "@ant-design/icons";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils";
 import { PERMIT_VIEW } from "@/constants/routes";
 import * as Strings from "@mds/common/constants/strings";
 
@@ -55,8 +53,6 @@ export const reportStatusSeverity = (status: MINE_REPORT_SUBMISSION_CODES) => {
 
 export const ReportsTable: FC<ReportsTableProps> = (props) => {
   const mineReportDefinitionHash = useSelector(getMineReportDefinitionHash);
-  const { isFeatureEnabled } = useFeatureFlag();
-  const showOverdueLabel = isFeatureEnabled(Feature.REPORT_MANAGEMENT_V2);
   const actions = [
     {
       key: "view",
@@ -115,7 +111,7 @@ export const ReportsTable: FC<ReportsTableProps> = (props) => {
       sortField: "mine_report_status_code",
       sorter: nullableStringSorter("mine_report_status_code"),
       render: (text: MINE_REPORT_SUBMISSION_CODES, report: IMineReport) => {
-        if (report.is_overdue && showOverdueLabel) {
+        if (report.is_overdue) {
           return <Badge status="error" text="Overdue" />;
         }
 

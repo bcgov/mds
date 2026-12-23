@@ -5,7 +5,6 @@ from app.api.mines.mine.models.mine import Mine
 from app.api.mines.reports.models.mine_report import MineReport
 from app.api.mines.reports.models.mine_report_definition import MineReportDefinition
 from app.api.mines.reports.report_helpers import ReportFilterHelper
-from app.api.utils.feature_flag import Feature, is_feature_enabled
 from app.extensions import db
 from app.tasks.celery import celery
 from dateutil.relativedelta import relativedelta
@@ -220,10 +219,6 @@ def create_new_recurring_report_requests(permit_guid=None, regenerate=False):
     This task finds all recurring requirements and creates missing reports
     for the next year, ensuring no duplicates are created.
     """
-    if not is_feature_enabled(Feature.RECURRING_REPORTS):
-        print("Task exiting early - feature flag is disabled")
-        return {"status": "skipped", "reason": "feature flag disabled"} 
-    
     print("Starting creation of recurring report requests...")
     current_date = datetime.now().date()
 
@@ -280,10 +275,6 @@ def create_new_recurring_crr_report_requests():
     This task finds all recurring CRR reports and creates missing reports
     for the next year, ensuring no duplicates are created.
     """
-    if not is_feature_enabled(Feature.RECURRING_CRR_REPORTS):
-        print("Task exiting early - feature flag is disabled")
-        return {"status": "skipped", "reason": "feature flag disabled"} 
-    
     print("Starting creation of recurring CRR report requests...")
     current_date = datetime.now().date()
     one_year_from_now = current_date + relativedelta(years=1)
