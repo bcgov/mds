@@ -1,7 +1,6 @@
 import AddVarianceModal from "@/components/modalContent/variances/AddVarianceModal";
 import ViewVarianceModal from "@/components/modalContent/variances/ViewVarianceModal";
 import EditVarianceModal from "@/components/modalContent/variances/EditVarianceModal";
-import AddTailingsModal from "@/components/modalContent/tailing/AddTailingsModal";
 import AddContactModal from "@/components/modalContent/contacts/AddContactModal";
 import ViewNoticeOfDepartureModal from "@/components/modalContent/noticeOfDeparture/ViewNoticeOfDepartureModal";
 import EditNoticeOfDepartureModal from "@/components/modalContent/noticeOfDeparture/EditNoticeOfDepartureModal";
@@ -15,7 +14,6 @@ export const modalConfig = {
   ADD_VARIANCE: AddVarianceModal,
   VIEW_VARIANCE: ViewVarianceModal,
   EDIT_VARIANCE: EditVarianceModal,
-  ADD_TAILINGS: AddTailingsModal,
   ADD_CONTACT: AddContactModal,
   VIEW_NOTICE_OF_DEPARTURE: ViewNoticeOfDepartureModal,
   EDIT_NOTICE_OF_DEPARTURE: EditNoticeOfDepartureModal,

@@ -11,7 +11,6 @@ from app.api.constants import MINESPACE_TSF_UPDATE_EMAIL
 from app.api.services.email_service import EmailService
 from app.api.ministry_contacts.models.distribution_list import DistributionListNames
 from app.api.utils.models_mixins import AuditMixin, HistoryMixin, Base, DraftMixin
-from app.api.utils.feature_flag import Feature, is_feature_enabled
 from app.config import Config
 from app.extensions import db
 from app.api.dams.models.dam import Dam
@@ -160,7 +159,7 @@ class MineTailingsStorageFacility(AuditMixin, HistoryMixin, DraftMixin, Base):
             facility_type=facility_type,
             tailings_storage_facility_type=tailings_storage_facility_type,
             mines_act_permit_no=mines_act_permit_no,
-            is_draft=is_feature_enabled(Feature.TSF_V2)
+            is_draft=True
         )
         mine.mine_tailings_storage_facilities.append(new_tsf)
         if add_to_session:

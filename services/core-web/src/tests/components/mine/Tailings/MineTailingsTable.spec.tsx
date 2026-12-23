@@ -25,14 +25,7 @@ describe("MineTailingsTable", () => {
   it("renders properly", () => {
     const component = render(
       <ReduxWrapper initialState={initialState}>
-        <MineTailingsTable
-          tailings={[TSF]}
-          isLoaded={true}
-          openEditTailingsModal={jest.fn()}
-          handleEditTailings={jest.fn()}
-          tsfV2Enabled={true}
-          canEditTSF={true}
-        />
+        <MineTailingsTable tailings={[TSF]} isLoaded={true} canEditTSF={true} />
       </ReduxWrapper>
     );
     expect(component).toMatchSnapshot();

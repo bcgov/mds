@@ -1,4 +1,4 @@
-import { Button, Typography } from "antd";
+import { Typography } from "antd";
 import {
   CONSEQUENCE_CLASSIFICATION_CODE_HASH,
   DAM_OPERATING_STATUS_HASH,
@@ -12,24 +12,17 @@ import { useHistory } from "react-router-dom";
 import React, { FC, useContext } from "react";
 import { getHighestConsequence } from "@common/utils/helpers";
 import { storeDam } from "@mds/common/redux/slices/damSlice";
-import { EDIT_PENCIL } from "@/constants/assets";
 import { EDIT_DAM } from "@/constants/routes";
-import AuthorizationWrapper from "@/components/common/wrappers/AuthorizationWrapper";
 import CoreTable from "@mds/common/components/common/CoreTable";
-import { Feature } from "@mds/common/utils/featureFlag";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
 import { renderActionsColumn } from "@mds/common/components/common/CoreTableCommonColumns";
 import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 import { useAppDispatch, useAppSelector } from "@mds/common/redux/rootState";
 import { ColumnsType } from "antd/lib/table";
-import { ColumnType } from "antd/es/table";
 import { IMine, ITailingsStorageFacility } from "@mds/common/interfaces";
 import { SidebarContext } from "@mds/common/components/common/SidebarWrapper";
 
 interface TailingsTableProps {
   tailings: ITailingsStorageFacility[];
-  openEditTailingsModal: (event, onSubmit, record: ITailingsStorageFacility) => void;
-  handleEditTailings: (values: ITailingsStorageFacility) => void;
   editTailings: (event, mineTsf: ITailingsStorageFacility, isEditMode: boolean) => void;
   canEditTSF: boolean;
   isLoaded: boolean;
@@ -39,15 +32,12 @@ export const TailingsTable: FC<TailingsTableProps> = (props) => {
   const history = useHistory();
   const { mine } = useContext<{ mine: IMine }>(SidebarContext);
   const { mine_guid } = mine;
-  const { isFeatureEnabled } = useFeatureFlag();
   const dispatch = useAppDispatch();
 
   const TSFOperatingStatusCodeHash = useAppSelector(getTSFOperatingStatusCodeOptionsHash);
   const itrmExemptionStatusCodeHash = useAppSelector(getITRBExemptionStatusCodeOptionsHash);
 
-  const { editTailings, tailings, openEditTailingsModal, handleEditTailings, canEditTSF } = props;
-
-  const tsfV2Enabled = isFeatureEnabled(Feature.TSF_V2);
+  const { editTailings, tailings, canEditTSF } = props;
 
   const handleEditDam = (event, dam, isEditMode, canEditDam) => {
     event.preventDefault();
@@ -61,27 +51,6 @@ export const TailingsTable: FC<TailingsTableProps> = (props) => {
       canEditDam
     );
     history.push(url);
-  };
-
-  const renderOldTSFActions = (): ColumnType<any> => {
-    return {
-      dataIndex: "edit",
-      fixed: "right",
-      render: (text, record) => {
-        return (
-          <div title="" style={{ textAlign: "right" }}>
-            <AuthorizationWrapper>
-              <Button
-                type="link"
-                onClick={(event) => openEditTailingsModal(event, handleEditTailings, record)}
-              >
-                <img src={EDIT_PENCIL} alt="Edit" />
-              </Button>
-            </AuthorizationWrapper>
-          </div>
-        );
-      },
-    };
   };
 
   const newTSFActions = [
@@ -210,7 +179,7 @@ export const TailingsTable: FC<TailingsTableProps> = (props) => {
       render: (text) => <div title="Notes">{text ?? EMPTY_FIELD}</div>,
       sorter: (a, b) => (a.notes > b.notes ? -1 : 1),
     },
-    ...(tsfV2Enabled ? [renderActionsColumn({ actions: newTSFActions })] : [renderOldTSFActions()]),
+    renderActionsColumn({ actions: newTSFActions }),
   ];
 
   const expandedColumns = [
@@ -241,17 +210,12 @@ export const TailingsTable: FC<TailingsTableProps> = (props) => {
       rowKey={(record) => record.mine_tailings_storage_facility_guid}
       emptyText="This mine has no tailing storage facilities data."
       dataSource={tailings}
-      // FEATURE FLAG: TSF
-      expandProps={
-        tsfV2Enabled
-          ? {
-              recordDescription: "associated dams",
-              getDataSource: (record) => record.dams,
-              subTableColumns: expandedColumns,
-              fixedColumns: true,
-            }
-          : null
-      }
+      expandProps={{
+        recordDescription: "associated dams",
+        getDataSource: (record) => record.dams,
+        subTableColumns: expandedColumns,
+        fixedColumns: true,
+      }}
     />
   );
 };

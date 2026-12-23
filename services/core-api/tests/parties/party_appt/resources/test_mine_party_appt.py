@@ -153,15 +153,11 @@ def test_find_expired_appointments_includes_multiple(setup_info):
 
 # termination reports generation tests
 
-def test_request_termination_report_if_required_no_end_date(monkeypatch, setup_info):
+def test_request_termination_report_if_required_no_end_date(setup_info):
     eor = setup_info['eor']
     eor.end_date = None
     eor.save()
 
-    monkeypatch.setattr(
-        'app.api.parties.party_appt.models.mine_party_appt.is_feature_enabled',
-        lambda feature: True
-    )
     # Should do nothing (no error, no report)
     assert eor.request_termination_report_if_required() is None
 
@@ -171,10 +167,6 @@ def test_request_termination_report_if_required_creates_report(monkeypatch, setu
     eor.end_date = datetime.utcnow()
     eor.save()
 
-    monkeypatch.setattr(
-        'app.api.parties.party_appt.models.mine_party_appt.is_feature_enabled',
-        lambda feature: True
-    )
     # Patch MineReportDefinition.find_one_by_section to return a mock with id
     class DummyDef:
         mine_report_definition_id = 123
@@ -204,10 +196,6 @@ def test_request_termination_report_if_required_not_found(monkeypatch, setup_inf
     eor.end_date = datetime.utcnow()
     eor.save()
 
-    monkeypatch.setattr(
-        'app.api.parties.party_appt.models.mine_party_appt.is_feature_enabled',
-        lambda feature: True
-    )
     # Patch MineReportDefinition.find_one_by_section to return None
     monkeypatch.setattr(
         'app.api.mines.reports.models.mine_report_definition.MineReportDefinition.find_one_by_section',

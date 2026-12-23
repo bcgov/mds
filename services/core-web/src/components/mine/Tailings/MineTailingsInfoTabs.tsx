@@ -1,12 +1,6 @@
 import React, { FC, useEffect, useState } from "react";
 import { Divider, Tabs } from "antd";
-import { fetchMineRecordById } from "@mds/common/redux/actionCreators/mineActionCreator";
-import {
-  createTailingsStorageFacility,
-  fetchTsfsByMineGuid,
-  getTsfsByMineGuid,
-  updateTailingsStorageFacility,
-} from "@mds/common/redux/slices/tailingsSlice";
+import { fetchTsfsByMineGuid, getTsfsByMineGuid } from "@mds/common/redux/slices/tailingsSlice";
 import {
   getConsequenceClassificationStatusCodeOptionsHash,
   getITRBExemptionStatusCodeOptionsHash,
@@ -14,11 +8,9 @@ import {
 } from "@mds/common/redux/selectors/staticContentSelectors";
 import { getMineReports, getReportsPageData } from "@mds/common/redux/selectors/reportSelectors";
 import { getMineById } from "@mds/common/redux/selectors/mineSelectors";
-import { closeModal, openModal } from "@mds/common/redux/actions/modalActions";
 import * as Strings from "@mds/common/constants/strings";
 import DamsPage from "@mds/common/components/tailings/dam/DamsPage";
 import MineReportTable from "@/components/mine/Reports/MineReportTable";
-import { modalConfig } from "@/components/modalContent/config";
 import MineTailingsMap from "@/components/maps/MineTailingsMap";
 import MineTailingsTable from "@/components/mine/Tailings/MineTailingsTable";
 import AddButton from "@/components/common/buttons/AddButton";
@@ -26,8 +18,6 @@ import LoadingWrapper from "@/components/common/wrappers/LoadingWrapper";
 import { SMALL_PIN, SMALL_PIN_SELECTED } from "@/constants/assets";
 import TailingsSummaryPageWrapper from "./TailingsSummaryPageWrapper";
 import { IMine, IMineReport } from "@mds/common/interfaces";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { userHasRole } from "@mds/common/redux/selectors/authenticationSelectors";
 import { USER_ROLES } from "@mds/common/constants/environment";
 import ResponsivePagination from "@mds/common/components/common/ResponsivePagination";
@@ -72,9 +62,6 @@ export const MineTailingsInfoTabs: FC<MineTailingsInfoTabsProps> = (props) => {
 
   const canEditTSF = useAppSelector(userHasRole(USER_ROLES.role_edit_tsf));
 
-  const { isFeatureEnabled } = useFeatureFlag();
-  const tsfV2Enabled = isFeatureEnabled(Feature.TSF_V2);
-
   useEffect(() => {
     Promise.all([
       dispatch(fetchMineReports({ mineGuid, reportsType: defaultParams.mineReportType })),
@@ -83,20 +70,6 @@ export const MineTailingsInfoTabs: FC<MineTailingsInfoTabsProps> = (props) => {
       setIsLoaded(true);
     });
   }, []);
-
-  const handleEditTailings = (values) => {
-    return dispatch(updateTailingsStorageFacility(values))
-      .then(() => {
-        dispatch(
-          fetchMineReports({
-            mineGuid,
-            reportsType: defaultParams.mineReportType,
-            params: defaultParams,
-          })
-        );
-      })
-      .then(() => dispatch(closeModal()));
-  };
 
   const handleRemoveReport = (report) => {
     return dispatch(
@@ -112,46 +85,8 @@ export const MineTailingsInfoTabs: FC<MineTailingsInfoTabsProps> = (props) => {
     );
   };
 
-  const openEditTailingsModal = (event, onSubmit, record) => {
-    const initialPartyValue = {
-      value: record.engineer_of_record?.party_guid,
-      label: record.engineer_of_record?.party.name,
-    };
-
-    event.preventDefault();
-    dispatch(
-      openModal({
-        props: {
-          initialValues: record,
-          initialPartyValue,
-          onSubmit,
-          title: `Edit ${record.mine_tailings_storage_facility_name}`,
-        },
-        content: modalConfig.ADD_TAILINGS,
-      })
-    );
-  };
-
   const handleReportFilterSubmit = (filterParams) => {
     setParams({ sort_field: filterParams.sort_field, sort_dir: filterParams.sort_dir });
-  };
-
-  const handleAddTailings = (values) => {
-    return dispatch(createTailingsStorageFacility({ mine_guid: mineGuid, ...values }))
-      .then(() => {
-        dispatch(fetchMineRecordById(mineGuid));
-        dispatch(
-          fetchMineReports({
-            mineGuid,
-            reportsType: defaultParams.mineReportType,
-            params: defaultParams,
-          })
-        );
-      })
-      .finally(() => {
-        dispatch(closeModal());
-        setIsLoaded(false);
-      });
   };
 
   const onPageChange = (page, per_page) => {
@@ -168,30 +103,12 @@ export const MineTailingsInfoTabs: FC<MineTailingsInfoTabsProps> = (props) => {
     );
   };
 
-  const handleCreateTailings = async (event) => {
-    if (tsfV2Enabled) {
-      navigateToCreateTailings(event);
-    } else {
-      openTailingsModal(event, handleAddTailings, "Add TSF");
-    }
-  };
-
   const navigateToCreateTailings = async (event) => {
     event.preventDefault();
     resetForm(FORM.ADD_TAILINGS_STORAGE_FACILITY);
 
     const url = ADD_TAILINGS_STORAGE_FACILITY.dynamicRoute(mine.mine_guid);
     history.push(url);
-  };
-
-  const openTailingsModal = (event, onSubmit, title) => {
-    event.preventDefault();
-    dispatch(
-      openModal({
-        props: { onSubmit, title, initialPartyValue: {} },
-        content: modalConfig.ADD_TAILINGS,
-      })
-    );
   };
 
   const tabItems = [
@@ -214,17 +131,10 @@ export const MineTailingsInfoTabs: FC<MineTailingsInfoTabsProps> = (props) => {
           <div className="inline-flex between">
             <h4 className="uppercase">Tailings Storage Facilities</h4>
             {canEditTSF && (
-              <AddButton onClick={(event) => handleCreateTailings(event)}>Add TSF</AddButton>
+              <AddButton onClick={(event) => navigateToCreateTailings(event)}>Add TSF</AddButton>
             )}
           </div>
-          <MineTailingsTable
-            tailings={tailings}
-            isLoaded={isLoaded}
-            openEditTailingsModal={openEditTailingsModal}
-            handleEditTailings={handleEditTailings}
-            tsfV2Enabled={tsfV2Enabled}
-            canEditTSF={canEditTSF}
-          />
+          <MineTailingsTable tailings={tailings} isLoaded={isLoaded} canEditTSF={canEditTSF} />
         </div>
       ),
     },

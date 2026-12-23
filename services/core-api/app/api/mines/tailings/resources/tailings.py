@@ -1,12 +1,8 @@
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 
-from app.api.utils.feature_flag import Feature, is_feature_enabled
 from app.api.mines.reports.models.mine_report import MineReport
 from app.api.mines.reports.models.mine_report_definition import MineReportDefinition
-from app.api.parties.party_appt.models.mine_party_appt import MinePartyAcknowledgedStatus
-
-from app.api.parties.party_appt.models.mine_party_appt import MinePartyAppointmentStatus
 
 from flask_restx import Resource, reqparse
 from werkzeug.exceptions import NotFound, BadRequest
@@ -14,7 +10,6 @@ from werkzeug.exceptions import NotFound, BadRequest
 from app.api.mines.mine.models.mine import Mine
 from app.api.mines.response_models import MINE_TSF_DETAIL_MODEL, MINE_TSF_MODEL
 from app.api.mines.tailings.models.tailings import MineTailingsStorageFacility, FacilityType
-from app.api.parties.party_appt.models.mine_party_appt import MinePartyAppointment
 from app.api.utils.access_decorators import VIEW_ALL, requires_any_of, EDIT_TSF, MINESPACE_PROPONENT, is_minespace_user
 from app.api.utils.resources_mixins import UserMixin
 from app.extensions import api
@@ -132,76 +127,47 @@ class MineTailingsStorageFacilityResource(Resource, UserMixin):
             if mine_tsf.engineer_of_record:
                 mine_tsf.engineer_of_record.end_date = datetime.now(tz=timezone.utc)
 
-            if is_minespace_user():
-                # EORs created through minespace should have a status of "pending"
-                new_status = MinePartyAppointmentStatus.pending
-                mine_party_acknowledgement_status = MinePartyAcknowledgedStatus.not_acknowledged
+            if is_minespace_user() and is_submitting:
+                calculated_due_date = datetime.now() + timedelta(hours=72)
+                mine_report_definition = MineReportDefinition.find_one_by_section('10', '4', '1', '2')
+                if not mine_report_definition:
+                    raise NotFound('EOR report definition not found by section')
 
-                if is_feature_enabled(Feature.TSF_V2):
-                    if is_submitting:
-                        calculated_due_date = datetime.now() + timedelta(hours=72)
-                        mine_report_definition = MineReportDefinition.find_one_by_section('10', '4', '1', '2')
-                        if not mine_report_definition:
-                            raise NotFound('EOR report definition not found by section')
+                # Create a report request for a new EOR letter
+                MineReport.create(
+                    mine_report_definition_id=mine_report_definition.mine_report_definition_id,
+                    mine_guid=mine.mine_guid,
+                    due_date=calculated_due_date,
+                    received_date=None,
+                    submission_year=calculated_due_date.year,
+                    description_comment=None,
+                    submitter_name=None,
+                    permit_id=None,
+                    add_to_session=True,
+                    system_created=True)
 
-                        # Create a report request for a new EOR letter
-                        MineReport.create(
-                            mine_report_definition_id=mine_report_definition.mine_report_definition_id,
-                            mine_guid=mine.mine_guid,
-                            due_date=calculated_due_date,
-                            received_date=None,
-                            submission_year=calculated_due_date.year,
-                            description_comment=None,
-                            submitter_name=None,
-                            permit_id=None,
-                            add_to_session=True,
-                            system_created=True)
-            else:
-                # TSF_V2 - this can probably be removed with the feature flag
-                mine_party_acknowledgement_status = MinePartyAcknowledgedStatus.acknowledged
-                new_status = MinePartyAppointmentStatus.active
+        tqp_party_guid = data.get('tqp_party_guid')
+        has_new_qp = tqp_party_guid != None and (mine_tsf.qualified_person is None or tqp_party_guid != str(mine_tsf.qualified_person.mine_party_appt_guid))
+        if has_new_qp:
 
-        # If feature is not enabled, save the appointment in here rather than it have been created
-        # within the TSF draft process
-        if not is_feature_enabled(Feature.TSF_V2):
-            new_eor = MinePartyAppointment.create(
-                mine=mine,
-                tsf=mine_tsf,
-                party_guid=eor_party_guid,
-                mine_party_appt_type_code='EOR',
-                processed_by=self.get_user_info(),
-                start_date=datetime.now(tz=timezone.utc),
-                status = new_status,
-                mine_party_acknowledgement_status=mine_party_acknowledgement_status
-            )
+            if is_minespace_user() and is_submitting:
+                calculated_due_date = datetime.now() + timedelta(hours=72)
+                mine_report_definition = MineReportDefinition.find_one_by_section('10', '4', '2', '1(c)')
+                if not mine_report_definition:
+                    raise NotFound('QP report definition not found by section')
 
-            related_guid = mine_tsf.mine_tailings_storage_facility_guid
-            new_eor.assign_related_guid('EOR', related_guid)
-            new_eor.save(commit=False)
-
-        if is_feature_enabled(Feature.TSF_V2):
-            tqp_party_guid = data.get('tqp_party_guid')
-            has_new_qp = tqp_party_guid != None and (mine_tsf.qualified_person is None or tqp_party_guid != str(mine_tsf.qualified_person.mine_party_appt_guid))
-            if has_new_qp:
-
-                if is_minespace_user() and is_submitting:
-                    calculated_due_date = datetime.now() + timedelta(hours=72)
-                    mine_report_definition = MineReportDefinition.find_one_by_section('10', '4', '2', '1(c)')
-                    if not mine_report_definition:
-                        raise NotFound('QP report definition not found by section')
-
-                    # Create a report request for a new EOR letter
-                    MineReport.create(
-                        mine_report_definition_id=mine_report_definition.mine_report_definition_id,
-                        mine_guid=mine.mine_guid,
-                        due_date=calculated_due_date,
-                        received_date=None,
-                        submission_year=calculated_due_date.year,
-                        description_comment=None,
-                        submitter_name=None,
-                        permit_id=None,
-                        add_to_session=True,
-                        system_created=True)
+                # Create a report request for a new EOR letter
+                MineReport.create(
+                    mine_report_definition_id=mine_report_definition.mine_report_definition_id,
+                    mine_guid=mine.mine_guid,
+                    due_date=calculated_due_date,
+                    received_date=None,
+                    submission_year=calculated_due_date.year,
+                    description_comment=None,
+                    submitter_name=None,
+                    permit_id=None,
+                    add_to_session=True,
+                    system_created=True)
 
         for key, value in data.items():
             if key in ('eor_party_guid'):
@@ -224,7 +190,7 @@ class MineTailingsStorageFacilityResource(Resource, UserMixin):
         if tailings_storage_facility_type != None:
             setattr(mine_tsf, 'tailings_storage_facility_type', tailings_storage_facility_type)
 
-        if is_submitting or is_feature_enabled(Feature.TSF_V2) == False:
+        if is_submitting:
             try:
                 mine_tsf.submit()
             except Exception as error:

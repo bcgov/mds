@@ -21,14 +21,7 @@ describe("TailingsTable", () => {
       <BrowserRouter>
         <ReduxWrapper initialState={initialState}>
           <SidebarProvider value={{ mine: mockMine }}>
-            <TailingsTable
-              isLoaded={true}
-              tailings={[TSF]}
-              openEditTailingsModal={jest.fn()}
-              handleEditTailings={jest.fn()}
-              editTailings={jest.fn()}
-              canEditTSF
-            />
+            <TailingsTable isLoaded={true} tailings={[TSF]} editTailings={jest.fn()} canEditTSF />
           </SidebarProvider>
         </ReduxWrapper>
       </BrowserRouter>
