@@ -13,8 +13,6 @@ import { fetchPermits } from "@mds/common/redux/actionCreators/permitActionCreat
 import { getMineById } from "@mds/common/redux/selectors/mineSelectors";
 import CommonPageHeader from "@mds/common/components/common/CommonPageHeader";
 import { fetchMineRecordById } from "@mds/common/redux/actionCreators/mineActionCreator";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { PresetStatusColorType } from "antd/es/_util/colors";
 import { Badge } from "antd";
 import { ActionMenuButton, deleteConfirmWrapper } from "@mds/common/components/common/ActionMenu";
@@ -63,10 +61,7 @@ const ViewPermit: FC = () => {
   const amendments = permit?.permit_amendments;
 
   const mine: IMine = useAppSelector(getMineById(id));
-  const { isFeatureEnabled } = useFeatureFlag();
-  const enablePermitConditionsTab = isCore
-    ? isFeatureEnabled(Feature.PERMIT_CONDITIONS_PAGE)
-    : isFeatureEnabled(Feature.PERMIT_CONDITIONS_PAGE) && isReviewComplete;
+  const enablePermitConditionsTab = isCore || isReviewComplete;
   const permitExtraction = useAppSelector(
     getPermitExtractionByGuid(latestAmendment?.permit_amendment_id)
   );

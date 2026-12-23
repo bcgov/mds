@@ -8,8 +8,6 @@ import CoreTable from "@mds/common/components/common/CoreTable";
 import {
   renderHighlightedTextColumn
 } from "@mds/common/components/common/CoreTableCommonColumns";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 
 /**
  * @class  PermitResultsTable - displays a table of mine search results
@@ -24,15 +22,13 @@ const propTypes = {
 const defaultProps = {};
 
 export const PermitResultsTable = (props) => {
-  const { isFeatureEnabled } = useFeatureFlag();
-
   const columns = [
     {
       title: "Permit No.",
       key: "permit_no",
       render: (record) => {
         const hasMine = record.mine && record.mine.length > 0 && record.mine[0]?.mine_guid;
-        if (isFeatureEnabled(Feature.DIGITIZED_PERMITS) && hasMine) {
+        if (hasMine) {
           return (
             <Link
               to={router.VIEW_MINE_PERMIT.dynamicRoute(

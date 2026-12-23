@@ -82,7 +82,6 @@ const PermitConditionViewEdit: FC<PermitConditionViewEditProps> = ({
   const conditionTags: IPermitConditionTag[] = useAppSelector(getPermitConditionTags);
   const isStandardConditions = isStandardConditionEditor;
   const canAddConditions = isStandardConditions || isExtracted || isNowEditor;
-  const areTagsEnabled = isFeatureEnabled(Feature.PERMIT_CONDITION_TAGS);
 
   const condWithoutConditionsText = defaultPermitConditionCategories?.map((cat) => {
     return {
@@ -94,7 +93,7 @@ const PermitConditionViewEdit: FC<PermitConditionViewEditProps> = ({
   const featureModifyConditions = isFeatureEnabled(Feature.MODIFY_PERMIT_CONDITIONS);
 
   useEffect(() => {
-    if (conditionTags?.length === 0 && areTagsEnabled) {
+    if (conditionTags?.length === 0) {
       dispatch(fetchPermitConditionTags(undefined));
     }
   }, [conditionTags]);
