@@ -26,8 +26,6 @@ import { userHasRole } from "@mds/common/redux/selectors/authenticationSelectors
 import { USER_ROLES } from "@mds/common/constants/environment";
 import { modalConfig } from "@/components/modalContent/config";
 import { INoticeOfWork } from "@mds/common/interfaces";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 
 interface NoticeOfWorkPageHeaderProps {
   noticeOfWork: INoticeOfWork;
@@ -37,7 +35,6 @@ interface NoticeOfWorkPageHeaderProps {
 
 export const NoticeOfWorkPageHeader: FC<NoticeOfWorkPageHeaderProps> = (props) => {
   const dispatch = useAppDispatch();
-  const { isFeatureEnabled } = useFeatureFlag();
 
   const inspectorsHash = useAppSelector(getInspectorsHash);
   const noticeOfWorkApplicationStatusOptionsHash = useAppSelector(
@@ -156,7 +153,7 @@ export const NoticeOfWorkPageHeader: FC<NoticeOfWorkPageHeaderProps> = (props) =
             <TagOutlined className="padding-sm--right" />
             {nowStatus}
           </Tag>
-          {isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER) && isExploration && (
+          {isExploration && (
             <Tag title={`Tier Category: ${nowTierCategoryName}`}>
               <TagOutlined className="padding-sm--right" />
               Timeline Tier: {nowTierCategoryName}

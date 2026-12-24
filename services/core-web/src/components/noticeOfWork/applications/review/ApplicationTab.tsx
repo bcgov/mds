@@ -38,8 +38,6 @@ import AssignTier from "@/components/noticeOfWork/applications/verification/Assi
 import ScrollContentWrapper from "@/components/noticeOfWork/applications/ScrollContentWrapper";
 import ReviewAdminAmendmentApplication from "@/components/noticeOfWork/applications/review/ReviewAdminAmendmentApplication";
 import { EDIT_OUTLINE } from "@/constants/assets";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import { INoticeOfWorkApplication } from "@mds/common/src/interfaces/noticeOfWorkApplication.interface";
 
 export interface ApplicationTabProps {
@@ -55,7 +53,6 @@ export const ApplicationTab: FC<ApplicationTabProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const location = useLocation();
-  const { isFeatureEnabled } = useFeatureFlag();
 
   const [isInspectorsLoaded, setIsInspectorsLoaded] = useState(true);
   const [isViewMode, setIsViewMode] = useState(true);
@@ -407,7 +404,7 @@ export const ApplicationTab: FC<ApplicationTabProps> = ({
                 isLoaded={isInspectorsLoaded}
               />
             </ScrollContentWrapper>
-            {isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER) && isExploration && (
+            {isExploration && (
               <ScrollContentWrapper id="tier-category" title="Assign Tier Category" isActive>
                 <AssignTier
                   noticeOfWork={noticeOfWork}

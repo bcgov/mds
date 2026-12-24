@@ -28,11 +28,7 @@ import {
   faCircleQuestion,
 } from "@fortawesome/pro-light-svg-icons";
 
-export const getMineDashboardRoutes = (
-  showApplications,
-  reportsBadgeCount?: number,
-  isMajorMine?: boolean
-) =>
+export const getMineDashboardRoutes = (reportsBadgeCount?: number, isMajorMine?: boolean) =>
   [
     {
       key: "overview",
@@ -40,7 +36,7 @@ export const getMineDashboardRoutes = (
       icon: <FontAwesomeIcon icon={faHouse} style={{ width: "24px" }} />,
       component: Overview,
     },
-    showApplications && {
+    {
       key: "applications",
       label: "Applications",
       icon: <FontAwesomeIcon icon={faFiles} style={{ width: "24px" }} />,

@@ -10,8 +10,6 @@ import { getApplicationStatusType } from "@mds/common/constants/badgeStatusTypes
 import { SortOrder } from "antd/es/table/interface";
 import { dateSorter, formatDate } from "@mds/common/redux/utils/helpers";
 import { downloadNowDocument } from "@mds/common/redux/utils/actionlessNetworkCalls";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils";
 import * as routes from "@/constants/routes";
 import InfoCircleOutlined from "@ant-design/icons/InfoCircleOutlined";
 import { NOW_APPLICATION_PROGRESS_STATUS_CODES } from "@mds/common/constants/enums";
@@ -51,7 +49,6 @@ const transformRowData = (applications: INoticeOfWork[]) =>
   }));
 
 export const NoticeOfWorkTable: FC<NoticeOfWorkTableProps> = ({ isLoaded, applications }) => {
-  const { isFeatureEnabled } = useFeatureFlag();
   const hasTypeMineralOrCoal = applications.some(
     (app) =>
       app.notice_of_work_type_description === "Mineral" ||
@@ -73,7 +70,7 @@ export const NoticeOfWorkTable: FC<NoticeOfWorkTableProps> = ({ isLoaded, applic
         a.notice_of_work_type_description > b.notice_of_work_type_description ? -1 : 1,
       render: (text) => <div title="Type">{text}</div>,
     },
-    ...(isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER) && hasTypeMineralOrCoal
+    ...(hasTypeMineralOrCoal
       ? [
           {
             title: (
@@ -166,29 +163,23 @@ export const NoticeOfWorkTable: FC<NoticeOfWorkTableProps> = ({ isLoaded, applic
           Strings.EMPTY_FIELD
         ),
     },
-    ...(isFeatureEnabled(Feature.MINESPACE_NOW_APPLICATION_DETAILS_VIEW)
-      ? [
-          {
-            title: "",
-            dataIndex: "project",
-            render: (text, record) => {
-              return (
-                <div>
-                  <Row gutter={1}>
-                    <Col span={12}>
-                      <Link
-                        to={routes.VIEW_NOTICE_OF_WORK.dynamicRoute(record.now_application_guid)}
-                      >
-                        View
-                      </Link>
-                    </Col>
-                  </Row>
-                </div>
-              );
-            },
-          },
-        ]
-      : []),
+    {
+      title: "",
+      dataIndex: "project",
+      render: (text, record) => {
+        return (
+          <div>
+            <Row gutter={1}>
+              <Col span={12}>
+                <Link to={routes.VIEW_NOTICE_OF_WORK.dynamicRoute(record.now_application_guid)}>
+                  View
+                </Link>
+              </Col>
+            </Row>
+          </div>
+        );
+      },
+    },
   ];
 
   return (
