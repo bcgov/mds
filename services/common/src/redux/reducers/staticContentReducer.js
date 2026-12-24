@@ -183,10 +183,6 @@ export const getSpatialBundlePurposeCodes = (state) =>
 
 const isStaticContentLoaded = (state) => {
   const staticContentExceptions = ["spatialBundlePurposeCodes"];
-  if (!isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER)) {
-    staticContentExceptions.push("noticeOfWorkTierOptions");
-  }
-
   if (!isFeatureEnabled(Feature.NOTICE_OF_WORK_NATIONS)) {
     staticContentExceptions.push("noticeOfWorkNationEventOptions", "noticeOfWorkNationStatusOptions");
   }

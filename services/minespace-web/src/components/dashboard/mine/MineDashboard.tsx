@@ -12,8 +12,6 @@ import { fetchMinistryContactsByRegion } from "@mds/common/redux/slices/minespac
 import { fetchPartyRelationships } from "@mds/common/redux/slices/partiesSlice";
 import NotFoundNotice from "@/components/common/NotFoundNotice";
 import { useAppDispatch } from "@mds/common/redux/rootState";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils";
 import {
   fetchMineReportStats,
   getMineReportStatsByMineGuid,
@@ -26,8 +24,6 @@ const MineDashboard: FC = () => {
   const defaultIsLoadedValue: boolean = mine?.mine_guid === id;
   const [isLoaded, setIsLoaded] = useState(defaultIsLoadedValue);
   const [mineNotFound, setMineNotFound] = useState(false);
-  const { isFeatureEnabled } = useFeatureFlag();
-  const showApplications = mine?.major_mine_ind || isFeatureEnabled(Feature.MINESPACE_NOW_STATUS);
 
   const loadData = async (mine_guid) => {
     return Promise.all([
@@ -71,11 +67,7 @@ const MineDashboard: FC = () => {
   const dynamicRoute = (key: string) => {
     return MINE_DASHBOARD.dynamicRoute(mine?.mine_guid, key, "");
   };
-  const items = getMineDashboardRoutes(
-    showApplications,
-    reportsBadgeCount,
-    mine?.major_mine_ind
-  ).map((item) => ({
+  const items = getMineDashboardRoutes(reportsBadgeCount, mine?.major_mine_ind).map((item) => ({
     ...item,
     path: dynamicRoute(item.key),
   }));

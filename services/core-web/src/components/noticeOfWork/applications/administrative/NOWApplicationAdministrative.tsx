@@ -2,8 +2,6 @@ import React, { FC } from "react";
 import { useAppSelector } from "@mds/common/redux/rootState";
 import { getNoticeOfWork } from "@mds/common/redux/selectors/noticeOfWorkSelectors";
 import { IGroupedDropdownList, INoticeOfWork, IOption } from "@mds/common/interfaces";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import NOWSecurities from "@/components/noticeOfWork/applications/administrative/NOWSecurities";
 import NOWDocuments from "@/components/noticeOfWork/applications/NOWDocuments";
 import ScrollContentWrapper from "@/components/noticeOfWork/applications/ScrollContentWrapper";
@@ -32,7 +30,6 @@ export const NOWApplicationAdministrative: FC<NOWApplicationAdministrativeProps>
   handleUpdateTier,
   isLoaded,
 }) => {
-  const { isFeatureEnabled } = useFeatureFlag();
   const noticeOfWork: INoticeOfWork = useAppSelector(getNoticeOfWork);
   const isExploration =
     noticeOfWork.notice_of_work_type_code === "MIN" ||
@@ -72,7 +69,7 @@ export const NOWApplicationAdministrative: FC<NOWApplicationAdministrativeProps>
           isLoaded={isLoaded}
         />
       </ScrollContentWrapper>
-      {isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER) && isExploration && (
+      {isExploration && (
         <ScrollContentWrapper id="tier-category" title="Tier Category" isLoaded={isLoaded}>
           <AssignTier
             noticeOfWork={noticeOfWork}

@@ -7,8 +7,6 @@ import AuthenticationGuard from "@/HOC/AuthenticationGuard";
 import * as routes from "@/constants/routes";
 import Loading from "@/components/common/Loading";
 import ColumnWrapper from "@/HOC/ColumnWrapper";
-import FeatureFlagGuard from "@/components/common/featureFlag.guard";
-import { Feature } from "@mds/common/utils";
 
 const Routes = () => (
   <Suspense fallback={<Loading></Loading>}>
@@ -103,9 +101,7 @@ const Routes = () => (
       <Route
         exact
         path={routes.VIEW_NOTICE_OF_WORK.route}
-        component={FeatureFlagGuard(Feature.MINESPACE_NOW_APPLICATION_DETAILS_VIEW)(
-          AuthenticationGuard()(routes.VIEW_NOTICE_OF_WORK.component)
-        )}
+        component={AuthenticationGuard()(routes.VIEW_NOTICE_OF_WORK.component)}
       />
       <Route
         path={routes.ADD_PROJECT_SUMMARY.route}

@@ -8,8 +8,6 @@ import { getNOWProgress } from "@mds/common/redux/selectors/noticeOfWorkSelector
 import NoticeOfWorkStagesTable from "./NoticeOfWorkStagesTable";
 import { INoticeOfWork } from "@mds/common/interfaces";
 import { NOW_APPLICATION_TIER_EXPLAINATION_LINK } from "@/constants/strings";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils";
 
 const { Paragraph } = Typography;
 
@@ -19,7 +17,6 @@ interface NoticeOfWorkOverviewTabProps {
 
 export const NoticeOfWorkOverviewTab: FC<NoticeOfWorkOverviewTabProps> = ({ noticeOfWork }) => {
   const noticeOfWorkProgress = useSelector(getNOWProgress) ?? {};
-  const { isFeatureEnabled } = useFeatureFlag();
   const isTypeMineralOrCoal = ["Mineral", "Coal"].includes(
     noticeOfWork?.notice_of_work_type_description
   );
@@ -68,9 +65,7 @@ export const NoticeOfWorkOverviewTab: FC<NoticeOfWorkOverviewTabProps> = ({ noti
   return (
     <Row gutter={[0, 16]}>
       <Col lg={{ span: 14 }} xl={{ span: 16 }}>
-        {isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER) &&
-        isTypeMineralOrCoal &&
-        noticeOfWork?.now_application_tier_code ? (
+        {isTypeMineralOrCoal && noticeOfWork?.now_application_tier_code ? (
           <Alert
             message={
               <Paragraph strong>Assigned Tier: {noticeOfWork?.now_application_tier_code}</Paragraph>

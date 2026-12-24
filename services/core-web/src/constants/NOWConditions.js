@@ -311,7 +311,6 @@ export const sideMenuOptions = (tab, hasPermitConditionsFlow = true, hasLegacyFu
         alwaysVisible: false,
         children: [],
         applicationType: ["NOW", "ADA"],
-        featureFlag: "NOTICE_OF_WORK_TIER",
       },
       {
         href: "progress-tracking",

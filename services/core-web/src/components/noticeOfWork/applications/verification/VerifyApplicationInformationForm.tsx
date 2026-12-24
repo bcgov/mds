@@ -16,8 +16,6 @@ import {
     fetchImportedNoticeOfWorkApplication,
     updateNoticeOfWorkApplication,
 } from "@mds/common/redux/actionCreators/noticeOfWorkActionCreator";
-import { useFeatureFlag } from "@mds/common/providers/featureFlags/useFeatureFlag";
-import { Feature } from "@mds/common/utils/featureFlag";
 import EditNOWMineAndLocation from "@/components/Forms/noticeOfWork/EditNOWMineAndLocation";
 import VerifyNoWContacts from "@/components/Forms/noticeOfWork/VerifyNoWContacts";
 import { getDropdownNoticeOfWorkTierOptions } from "@mds/common/redux/selectors/staticContentSelectors";
@@ -58,7 +56,6 @@ const selector = formValueSelector(FORM.VERIFY_NOW_APPLICATION_FORM);
 
 export const VerifyApplicationInformationForm: React.FC<VerifyApplicationInformationFormProps> = (props) => {
     const dispatch = useDispatch();
-    const { isFeatureEnabled } = useFeatureFlag();
     const noticeOfWorkTierOptions = useSelector(getDropdownNoticeOfWorkTierOptions);
     const isExploration =
         props.noticeOfWork?.notice_of_work_type_code === "MIN" ||
@@ -138,7 +135,7 @@ export const VerifyApplicationInformationForm: React.FC<VerifyApplicationInforma
             <EditNOWMineAndLocation latitude={latitude} longitude={longitude} />
             <br />
             <br />
-            {isFeatureEnabled(Feature.NOTICE_OF_WORK_TIER) && isExploration && (
+            {isExploration && (
                 <div className="margin-large--bottom">
                     <div className="field-title">
                         Tier Category
